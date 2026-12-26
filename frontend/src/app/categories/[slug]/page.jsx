@@ -1,59 +1,52 @@
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { api } from '@/lib/api';
-import CourseCard from '@/components/CourseCard';
+import { CourseCard } from '@/components/CourseCard';
+import { ButtonLink, EmptyState, PageHeader } from '@/components/ui';
 
-export async function generateMetadata({ params }) {
-  try {
-    const category = await api.categories.getBySlug(params.slug);
-    return { title: `${category.name} | Aprende Programando` };
-  } catch { return { title: 'Categoría' }; }
-}
-
-async function getCategory(slug) {
-  try { return await api.categories.getBySlug(slug); }
-  catch { return null; }
-}
+const getCategory = (slug) => api.categories.getBySlug(slug).catch(() => null);
 
 export async function generateStaticParams() {
-  try {
-    const categories = await api.categories.getAll();
-    if (!categories || categories.length === 0) return [{ slug: 'empty' }];
-    return categories.map((category) => ({
-      slug: category.slug,
-    }));
-  } catch (error) {
-    console.error('Error generating static params for categories:', error);
-    return [{ slug: 'empty' }];
-  }
+  const categories = await api.categories.getAll().catch(() => []);
+  return categories.length ? categories.map((c) => ({ slug: c.slug })) : [{ slug: 'empty' }];
+}
+
+export async function generateMetadata({ params }) {
+  const category = await getCategory(params.slug);
+  return category ? { title: `Cursos de ${category.name}`, description: category.description } : { title: 'Categoría no encontrada' };
 }
 
 export default async function CategoryPage({ params }) {
   const category = await getCategory(params.slug);
-
   if (!category) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold mb-4">Categoría no encontrada</h1>
-        <Link href="/categories" className="btn-primary">Ver todas las categorías</Link>
+      <div className="container-page py-16">
+        <EmptyState title="Categoría no encontrada" action={<ButtonLink href="/categories">Ver categorías</ButtonLink>} />
       </div>
     );
   }
 
+  const courses = category.courses.map((c) => ({ ...c, category: { name: category.name, slug: category.slug } }));
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-12">
-      <Link href="/categories" className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-8">
-        <ArrowLeft className="w-4 h-4" /> Volver a categorías
-      </Link>
-
-      <h1 className="text-4xl font-bold mb-4">{category.name}</h1>
-      <p className="text-gray-400 text-lg mb-8">{category.description}</p>
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {category.courses?.map((course) => (
-          <CourseCard key={course.id} course={course} />
-        ))}
+    <>
+      <PageHeader eyebrow="Categoría" title={category.name} description={category.description}>
+        <Link href="/categories" className="mt-6 inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
+          <ChevronLeft className="h-4 w-4" aria-hidden /> Todas las categorías
+        </Link>
+      </PageHeader>
+      <div className="container-page py-12">
+        {courses.length ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {courses.map((c) => <CourseCard key={c.slug} course={c} />)}
+          </div>
+        ) : (
+          <EmptyState
+            title="Todavía no hay cursos en esta categoría"
+            action={<ButtonLink href="/courses" variant="secondary">Ver todos los cursos</ButtonLink>}
+          />
+        )}
       </div>
-    </div>
+    </>
   );
 }

@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
       where,
       include: {
         category: { select: { name: true, slug: true, icon: true } },
-        _count: { select: { lessons: true } }
+        _count: { select: { lessons: { where: { published: true } } } }
       },
       orderBy: [{ featured: 'desc' }, { order: 'asc' }]
     });
@@ -34,12 +34,14 @@ router.get('/:slug', async (req, res) => {
         lessons: {
           where: { published: true },
           orderBy: { order: 'asc' },
-          select: { id: true, title: true, slug: true, duration: true, order: true }
-        }
+          select: { id: true, title: true, slug: true, duration: true, order: true, _count: { select: { exercises: true } } }
+        },
+        tracks: { include: { track: { select: { title: true, slug: true } } } }
       }
     });
     if (!course) return res.status(404).json({ error: 'Curso no encontrado' });
-    res.json(course);
+    const { tracks, ...rest } = course;
+    res.json({ ...rest, tracks: tracks.map((t) => t.track) });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

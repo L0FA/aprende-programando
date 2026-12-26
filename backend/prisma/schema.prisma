@@ -38,7 +38,61 @@ model Course {
   category    Category   @relation(fields: [categoryId], references: [id])
   lessons     Lesson[]
   enrollments Enrollment[]
+  tracks      TrackCourse[]
   @@index([slug])
+}
+
+// Carrera: secuencia ordenada de cursos (estilo career track)
+model Track {
+  id          String        @id @default(uuid())
+  title       String
+  slug        String        @unique
+  description String
+  outcome     String?
+  order       Int           @default(0)
+  published   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  courses     TrackCourse[]
+}
+
+model TrackCourse {
+  trackId  String
+  track    Track  @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  order    Int    @default(0)
+  @@id([trackId, courseId])
+}
+
+// type: CHOICE (answer = índice de la opción) | CODE (answer = salida esperada de console.log)
+model Exercise {
+  id          String   @id @default(uuid())
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  order       Int      @default(0)
+  type        String   @default("CHOICE")
+  prompt      String
+  options     String?
+  starterCode String?
+  answer      String
+  hint        String?
+  explanation String?
+  xp          Int      @default(5)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  completions ExerciseProgress[]
+  @@unique([lessonId, order])
+}
+
+model ExerciseProgress {
+  id         String   @id @default(uuid())
+  createdAt  DateTime @default(now())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  @@unique([userId, exerciseId])
 }
 
 model Lesson {
@@ -55,6 +109,7 @@ model Lesson {
   courseId  String
   course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   progress  LessonProgress[]
+  exercises Exercise[]
   @@index([slug])
 }
 
@@ -73,6 +128,7 @@ model User {
   updatedAt DateTime @updatedAt
   enrollments    Enrollment[]
   lessonProgress LessonProgress[]
+  exerciseProgress ExerciseProgress[]
   @@index([email])
 }
 

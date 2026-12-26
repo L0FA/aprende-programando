@@ -2,56 +2,115 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
+/*
+  Sistema de diseño
+  - Espaciado: escala de 4px de Tailwind (1, 2, 3, 4, 6, 8, 12, 16, 24).
+  - Radio: 8px (rounded-lg) en todo componente; rounded-full solo en barras de progreso y avatares.
+  - Sombras: ninguna en tarjetas (se separan con borde); shadow-overlay solo para menús y modales.
+  - Color: neutros + un acento verde. Rojo únicamente para errores.
+*/
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  :root {
+    --bg: 247 247 245;
+    --surface: 255 255 255;
+    --subtle: 240 240 236;
+    --line: 226 226 221;
+    --fg: 22 24 29;
+    --muted: 88 95 107;
+    --accent: 11 122 83;
+    --accent-fg: 255 255 255;
+    --accent-soft: 227 242 235;
+    --accent-text: 9 107 73;
+    --danger: 180 35 24;
+    --danger-soft: 253 236 234;
+    color-scheme: light;
   }
-  
+
+  .dark {
+    --bg: 14 16 19;
+    --surface: 22 25 30;
+    --subtle: 29 33 39;
+    --line: 44 49 57;
+    --fg: 236 238 241;
+    --muted: 156 163 175;
+    --accent: 61 211 154;
+    --accent-fg: 10 12 14;
+    --accent-soft: 20 48 38;
+    --accent-text: 92 222 172;
+    --danger: 248 113 104;
+    --danger-soft: 58 24 24;
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-white dark:bg-dark-300 text-gray-900 dark:text-gray-100 antialiased transition-colors duration-300;
-    font-family: 'Inter', system-ui, sans-serif;
+    @apply bg-bg font-sans text-base leading-7 text-fg antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-fg;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
+  }
+
+  ::selection {
+    @apply bg-accent/20;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  .btn-primary {
-    @apply px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-lg transition-all duration-200 shadow-lg shadow-primary-500/25;
+  .container-page {
+    @apply mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8;
   }
-  
-  .btn-secondary {
-    @apply px-6 py-3 bg-gray-100 dark:bg-dark-100 hover:bg-gray-200 dark:hover:bg-dark-200 text-gray-900 dark:text-white font-semibold rounded-lg border border-gray-200 dark:border-gray-700 transition-all duration-200;
-  }
-  
+
   .card {
-    @apply bg-white dark:bg-dark-100 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden hover:border-primary-500/50 dark:hover:border-primary-500/50 transition-all duration-300 shadow-sm hover:shadow-lg;
+    @apply rounded-lg border border-line bg-surface;
   }
-  
-  .tag {
-    @apply px-3 py-1 text-xs font-medium rounded-full bg-primary-100 dark:bg-primary-500/10 text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-500/20;
+
+  .card-link {
+    @apply card block transition-colors duration-150 hover:border-fg/30;
   }
-}
 
-/* Animaciones suaves */
-* {
-  @apply transition-colors duration-200;
-}
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wider text-muted;
+  }
 
-/* Scrollbar personalizado */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  .input {
+    @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+  }
 
-::-webkit-scrollbar-track {
-  @apply bg-gray-100 dark:bg-dark-200;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 dark:bg-gray-700 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-400 dark:bg-gray-600;
+  /* Contenido de lecciones (markdown) */
+  .markdown {
+    @apply text-base leading-7 text-fg;
+  }
+  .markdown > * + * { @apply mt-4; }
+  .markdown h1 { @apply mt-0 text-3xl font-semibold; }
+  .markdown h2 { @apply mt-8 text-2xl font-semibold; }
+  .markdown h3 { @apply mt-6 text-lg font-semibold; }
+  .markdown p, .markdown li { @apply text-fg/90; }
+  .markdown ul { @apply list-disc space-y-1 pl-6; }
+  .markdown ol { @apply list-decimal space-y-1 pl-6; }
+  .markdown a { @apply font-medium text-accent-text underline underline-offset-4; }
+  .markdown strong { @apply font-semibold text-fg; }
+  .markdown blockquote { @apply border-l-2 border-accent pl-4 text-muted; }
+  .markdown :not(pre) > code {
+    @apply rounded bg-subtle px-1 py-0.5 font-mono text-[0.875em] text-fg;
+  }
+  .markdown pre {
+    @apply overflow-x-auto rounded-lg border border-line bg-subtle p-4 font-mono text-sm leading-6;
+  }
+  .markdown table { @apply w-full border-collapse text-sm; }
+  .markdown th, .markdown td { @apply border border-line px-3 py-2 text-left; }
 }

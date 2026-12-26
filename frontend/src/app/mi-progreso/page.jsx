@@ -1,175 +1,125 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { ArrowRight, BookOpen, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import ProgressBar from '@/components/ProgressBar';
-import AnimatedCourseCard from '@/components/AnimatedCourseCard';
-import { BookOpen, Award } from 'lucide-react';
+import { CourseCard } from '@/components/CourseCard';
+import { Button, ButtonLink, EmptyState, ProgressBar, Skeleton, Stat } from '@/components/ui';
+import { api } from '@/lib/api';
 
 export default function ProgressPage() {
-  const { user, loading: authLoading } = useAuth();
-  const [enrollments, setEnrollments] = useState([]);
-  const [allCourses, setAllCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { user, loading: authLoading, openAuth } = useAuth();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!authLoading && user) {
-      loadData();
-    } else if (!authLoading && !user) {
-      setLoading(false);
-    }
-  }, [user, authLoading]);
+    document.title = 'Mi progreso · Aprende Programando';
+  }, []);
 
-  const loadData = async () => {
-    try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-      const [coursesRes] = await Promise.all([
-        fetch(`${API_URL}/api/courses`)
-      ]);
-      const courses = await coursesRes.json();
-      setAllCourses(courses);
-      
-      // Simular progreso (en producción vendría de la DB)
-      const withProgress = courses.map(course => ({
-        ...course,
-        progress: Math.floor(Math.random() * 100)
-      }));
-      setAllCourses(withProgress);
-    } catch (error) {
-      console.error('Error:', error);
-    }
-    setLoading(false);
-  };
+  useEffect(() => {
+    if (!user) return setData(null);
+    setError('');
+    Promise.all([api.progress.stats(), api.progress.overview()])
+      .then(([stats, courses]) => setData({ stats, courses }))
+      .catch((e) => setError(e.message || 'No se pudo cargar tu progreso'));
+  }, [user]);
 
-  if (authLoading || loading) {
+  if (!authLoading && !user) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full" />
+      <div className="container-page py-16">
+        <EmptyState
+          icon={TrendingUp}
+          title="Iniciá sesión para ver tu progreso"
+          description="Guardamos los capítulos que completás, los ejercicios que resolvés y la experiencia que vas sumando."
+          action={<Button onClick={() => openAuth('login')}>Iniciar sesión</Button>}
+        />
       </div>
     );
   }
 
-  if (!user) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <BookOpen className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-          Inicia sesión para ver tu progreso
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400 mb-8">
-          Accede a tu cuenta para continuar aprendiendo
-        </p>
-        <Link href="/" className="btn-primary">
-          Volver al inicio
-        </Link>
-      </div>
-    );
-  }
-
-  const enrolledCourses = allCourses.filter(c => c.progress > 0);
-  const totalProgress = enrolledCourses.length > 0
-    ? Math.round(enrolledCourses.reduce((acc, c) => acc + c.progress, 0) / enrolledCourses.length)
-    : 0;
-  const completedCourses = enrolledCourses.filter(c => c.progress === 100).length;
+  const loading = authLoading || (!data && !error);
+  const { stats, courses = [] } = data ?? {};
+  const inProgress = courses.filter((c) => c.progress < 100);
+  const finished = courses.filter((c) => c.progress === 100);
+  const resume = inProgress.find((c) => c.completedLessons > 0) ?? inProgress[0];
+  const rankSpan = stats?.xpToNextRank ? stats.xp + stats.xpToNextRank : null;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-12"
-      >
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-          ¡Hola, {user.name || 'Estudiante'}! 👋
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Aquí está tu progreso de aprendizaje
-        </p>
-      </motion.div>
-
-      <div className="grid md:grid-cols-3 gap-6 mb-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="card p-6"
-        >
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 rounded-full bg-primary-500/10 flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-primary-500" />
+    <>
+      <header className="border-b border-line bg-surface">
+        <div className="container-page py-12">
+          <p className="eyebrow mb-3">Mi progreso</p>
+          <h1 className="text-3xl font-semibold md:text-4xl">Hola, {user?.name || 'estudiante'}</h1>
+          {error && <p className="mt-4 text-sm text-danger" role="alert">{error}</p>}
+          {loading ? (
+            <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-14" />)}
             </div>
-            <div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">{allCourses.length}</p>
-              <p className="text-sm text-gray-500">Cursos disponibles</p>
-            </div>
-          </div>
-        </motion.div>
+          ) : stats && (
+            <>
+              <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+                <Stat value={stats.xp} label="XP total" />
+                <Stat value={stats.rank} label={`Rango · nivel ${stats.level}`} />
+                <Stat value={stats.completedLessons} label="capítulos completados" />
+                <Stat value={stats.solvedExercises} label="ejercicios resueltos" />
+              </div>
+              {rankSpan && (
+                <div className="mt-8 max-w-md">
+                  <div className="mb-2 flex justify-between text-sm">
+                    <span className="text-muted">Próximo rango: {stats.nextRankName}</span>
+                    <span className="tabular-nums text-muted">faltan {stats.xpToNextRank} XP</span>
+                  </div>
+                  <ProgressBar value={(stats.xp / rankSpan) * 100} label="Avance hacia el próximo rango" />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </header>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="card p-6"
-        >
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-12 h-12 rounded-full bg-yellow-500/10 flex items-center justify-center">
-              <Award className="w-6 h-6 text-yellow-500" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">{completedCourses}</p>
-              <p className="text-sm text-gray-500">Cursos completados</p>
-            </div>
+      <div className="container-page space-y-12 py-12">
+        {loading ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-56" />)}
           </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="card p-6"
-        >
-          <div className="mb-4">
-            <p className="text-sm text-gray-500 mb-1">Progreso general</p>
-            <p className="text-2xl font-bold text-primary-500">{totalProgress}%</p>
-          </div>
-          <ProgressBar progress={totalProgress} showLabel={false} />
-        </motion.div>
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-          Continuar aprendiendo
-        </h2>
-        
-        {enrolledCourses.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {enrolledCourses.map((course, index) => (
-              <motion.div
-                key={course.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 + index * 0.1 }}
-              >
-                <AnimatedCourseCard course={course} progress={course.progress} />
-              </motion.div>
-            ))}
-          </div>
+        ) : courses.length === 0 ? (
+          <EmptyState
+            icon={BookOpen}
+            title="Todavía no empezaste ningún curso"
+            description="Elegí una carrera y completá tu primer capítulo; tu avance va a aparecer acá."
+            action={<ButtonLink href="/carreras">Ver carreras</ButtonLink>}
+          />
         ) : (
-          <div className="text-center py-12">
-            <p className="text-gray-500 dark:text-gray-400 mb-6">
-              ¡Aún no has Started ningún curso! Empieza tu viaje de aprendizaje hoy.
-            </p>
-            <Link href="/courses" className="btn-primary">
-              Ver cursos disponibles
-            </Link>
-          </div>
+          <>
+            {resume?.nextLesson && (
+              <Link href={`/lesson/${resume.nextLesson.slug}`} className="card-link group flex items-center justify-between gap-4 p-6">
+                <div>
+                  <p className="eyebrow">Seguir donde quedaste</p>
+                  <p className="mt-2 font-semibold group-hover:text-accent-text">{resume.nextLesson.title}</p>
+                  <p className="text-sm text-muted">{resume.title}</p>
+                </div>
+                <ArrowRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />
+              </Link>
+            )}
+            {inProgress.length > 0 && (
+              <section>
+                <h2 className="mb-6 text-xl font-semibold">En curso</h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {inProgress.map((c) => <CourseCard key={c.slug} course={c} progress={c.progress} />)}
+                </div>
+              </section>
+            )}
+            {finished.length > 0 && (
+              <section>
+                <h2 className="mb-6 text-xl font-semibold">Terminados</h2>
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {finished.map((c) => <CourseCard key={c.slug} course={c} progress={100} />)}
+                </div>
+              </section>
+            )}
+          </>
         )}
-      </motion.div>
-    </div>
+      </div>
+    </>
   );
 }

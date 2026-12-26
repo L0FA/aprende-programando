@@ -1,44 +1,49 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
-async function fetchAPI(endpoint, options = {}) {
-  const isServer = typeof window === 'undefined';
-  const token = !isServer ? localStorage.getItem('token') : null;
+export const SESSION_KEY = 'user';
 
-  const headers = {
-    'Content-Type': 'application/json',
-    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-    ...options.headers,
-  };
-
+function getToken() {
+  if (typeof window === 'undefined') return null;
   try {
-    const res = await fetch(`${API_URL}/api${endpoint}`, {
-      ...options,
-      headers,
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || `Error ${res.status}: ${res.statusText}`);
-    }
-
-    return data;
-  } catch (error) {
-    console.error(`API Fetch Error [${endpoint}]:`, error);
-    throw error;
+    return JSON.parse(localStorage.getItem(SESSION_KEY))?.token ?? null;
+  } catch {
+    return null;
   }
 }
 
+async function fetchAPI(endpoint, options = {}) {
+  const token = getToken();
+  const res = await fetch(`${API_URL}/api${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(data.error || `Error ${res.status}`);
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+const post = (endpoint, body) => fetchAPI(endpoint, { method: 'POST', body: JSON.stringify(body ?? {}) });
+
 export const api = {
+  tracks: {
+    getAll: () => fetchAPI('/tracks'),
+    getBySlug: (slug) => fetchAPI(`/tracks/${slug}`),
+  },
   categories: {
     getAll: () => fetchAPI('/categories'),
     getBySlug: (slug) => fetchAPI(`/categories/${slug}`),
   },
   courses: {
-    getAll: (params = {}) => {
-      const query = new URLSearchParams(params).toString();
-      return fetchAPI(`/courses${query ? `?${query}` : ''}`);
-    },
+    getAll: () => fetchAPI('/courses'),
     getBySlug: (slug) => fetchAPI(`/courses/${slug}`),
   },
   lessons: {
@@ -46,8 +51,14 @@ export const api = {
     getBySlug: (slug) => fetchAPI(`/lessons/${slug}`),
   },
   auth: {
-    login: (credentials) => fetchAPI('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }),
-    register: (data) => fetchAPI('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
-    getMe: () => fetchAPI('/auth/me'),
-  }
+    login: (credentials) => post('/auth/login', credentials),
+    register: (data) => post('/auth/register', data),
+  },
+  progress: {
+    stats: () => fetchAPI('/progress/stats'),
+    overview: () => fetchAPI('/progress/overview'),
+    course: (courseId) => fetchAPI(`/progress/progress/${courseId}`),
+    completeLesson: (lessonId) => post(`/progress/lesson/${lessonId}/complete`),
+    checkExercise: (exerciseId, answer) => post(`/progress/exercise/${exerciseId}/check`, { answer }),
+  },
 };

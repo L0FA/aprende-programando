@@ -1,46 +1,58 @@
+import { IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import '@/styles/globals.css';
 import Navbar from '@/components/Navbar';
-import { ThemeProvider } from '@/components/ThemeProvider';
+import Footer from '@/components/Footer';
 import { AuthProvider } from '@/components/AuthProvider';
-import PageTransition from '@/components/PageTransition';
+import { THEME_SCRIPT } from '@/components/ThemeToggle';
+import { SITE_NAME, SITE_URL } from '@/lib/format';
+
+const display = Space_Grotesk({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-display', display: 'swap' });
+const body = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-body', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-mono', display: 'swap' });
+
+const DESCRIPTION =
+  'Cursos gratuitos de programación en español: HTML, CSS, JavaScript, React, Node.js, Python y videojuegos, organizados en carreras con ejercicios que se corrigen al instante.';
 
 export const metadata = {
-  title: 'Aprende Programando | Cursos de Código desde Cero',
-  description: 'Domina los editores de código, aprende IA y conviértete en desarrollador con cursos gratuitos.',
-  keywords: ['programación', 'cursos gratis', 'desarrollo web', 'inteligencia artificial', 'aprender código'],
-  authors: [{ name: 'Aprende Programando' }],
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME} · Carreras y cursos de programación gratis`, template: `%s · ${SITE_NAME}` },
+  description: DESCRIPTION,
+  keywords: ['programación', 'cursos gratis', 'aprender a programar', 'JavaScript', 'Python', 'desarrollo web', 'ejercicios de programación'],
   openGraph: {
-    title: 'Aprende Programando',
-    description: 'Domina los editores de código, aprende IA y conviértete en desarrollador.',
-    url: 'https://aprendeprogramando.com',
-    siteName: 'Aprende Programando',
-    locale: 'es_ES',
+    title: SITE_NAME,
+    description: DESCRIPTION,
+    url: '/',
+    siteName: SITE_NAME,
+    locale: 'es_AR',
     type: 'website',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Aprende Programando',
-    description: 'Cursos de código desde cero.',
-  },
-  viewport: 'width=device-width, initial-scale=1',
-  themeColor: '#4F46E5',
+  twitter: { card: 'summary_large_image', title: SITE_NAME, description: DESCRIPTION },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#16191e' },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className="dark">
-      <body className="bg-white dark:bg-dark-300 transition-colors duration-300">
-        <ThemeProvider>
-          <AuthProvider>
-            <Navbar />
-            <main className="min-h-screen">
-              <PageTransition>{children}</PageTransition>
-            </main>
-            <footer className="bg-gray-100 dark:bg-dark-200 border-t border-gray-200 dark:border-gray-800 py-8 mt-20 text-center text-gray-600 dark:text-gray-400 transition-colors duration-300">
-              <p>Aprende Programando © 2024</p>
-            </footer>
-          </AuthProvider>
-        </ThemeProvider>
+    <html lang="es" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
+          Saltar al contenido
+        </a>
+        <AuthProvider>
+          <Navbar />
+          <main id="contenido" className="min-h-[60vh]">{children}</main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

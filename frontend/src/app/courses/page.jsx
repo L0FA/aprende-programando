@@ -1,17 +1,38 @@
+import { Suspense } from 'react';
 import { api } from '@/lib/api';
-import CoursesPage from '@/components/CoursesGrid';
+import CourseExplorer from '@/components/CourseExplorer';
+import { PageHeader, Skeleton } from '@/components/ui';
 
+export const metadata = {
+  title: 'Cursos',
+  description: 'Catálogo de cursos gratuitos de programación: filtrá por tema, nivel o tecnología.',
+};
 
+function ExplorerSkeleton() {
+  return (
+    <div className="container-page grid gap-6 py-12 md:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-56" />)}
+    </div>
+  );
+}
 
-export const metadata = { title: 'Cursos | Aprende Programando' };
+export default async function CoursesPage() {
+  const [courses, categories] = await Promise.all([
+    api.courses.getAll().catch(() => []),
+    api.categories.getAll().catch(() => []),
+  ]);
 
-export default async function Page() {
-  let courses = [];
-  try {
-    courses = await api.courses.getAll();
-  } catch (error) {
-    console.error('Error:', error);
-  }
-
-  return <CoursesPage courses={courses} />;
+  return (
+    <>
+      <PageHeader
+        eyebrow="Cursos"
+        title="Catálogo de cursos"
+        description="Cada curso se divide en capítulos cortos con ejercicios. Si no sabés por dónde empezar, mirá las carreras."
+      />
+      {/* useSearchParams necesita un Suspense en la exportación estática */}
+      <Suspense fallback={<ExplorerSkeleton />}>
+        <CourseExplorer courses={courses} categories={categories.filter((c) => c.courseCount > 0)} />
+      </Suspense>
+    </>
+  );
 }

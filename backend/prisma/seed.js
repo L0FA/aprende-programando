@@ -1,7 +1,8 @@
 import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+// Usa el mismo cliente que la API: SQLite local o Turso si TURSO_URL está definida.
+import { prisma } from '../src/config/prisma.js';
+import { tracks } from './tracks.js';
+import { exercises } from './exercises.js';
 
 const categories = [
   { name: 'Fundamentos', slug: 'fundamentos', description: 'Conceptos básicos de programación', icon: 'book', order: 1 },
@@ -280,6 +281,40 @@ async function main() {
       }
     }
   }
+  for (const [lessonSlug, list] of Object.entries(exercises)) {
+    const lesson = await prisma.lesson.findUnique({ where: { slug: lessonSlug } });
+    if (!lesson) throw new Error(`Ejercicio apunta a una lección inexistente: ${lessonSlug}`);
+    for (const [i, ex] of list.entries()) {
+      const data = {
+        type: ex.type,
+        prompt: ex.prompt,
+        options: ex.options ? JSON.stringify(ex.options) : null,
+        starterCode: ex.starterCode ?? null,
+        answer: String(ex.answer),
+        hint: ex.hint ?? null,
+        explanation: ex.explanation ?? null,
+        xp: ex.type === 'CODE' ? 10 : 5,
+      };
+      await prisma.exercise.upsert({
+        where: { lessonId_order: { lessonId: lesson.id, order: i + 1 } },
+        update: data,
+        create: { ...data, order: i + 1, lessonId: lesson.id },
+      });
+    }
+  }
+  console.log('Ejercicios:', Object.values(exercises).flat().length);
+
+  for (const { courses: courseSlugs, ...trackFields } of tracks) {
+    const track = await prisma.track.upsert({ where: { slug: trackFields.slug }, update: trackFields, create: trackFields });
+    await prisma.trackCourse.deleteMany({ where: { trackId: track.id } });
+    for (const [i, slug] of courseSlugs.entries()) {
+      const course = await prisma.course.findUnique({ where: { slug } });
+      if (!course) throw new Error(`Carrera ${track.slug} apunta a un curso inexistente: ${slug}`);
+      await prisma.trackCourse.create({ data: { trackId: track.id, courseId: course.id, order: i + 1 } });
+    }
+    console.log('Carrera:', track.title, `(${courseSlugs.length} cursos)`);
+  }
+
   console.log('Seed completado!');
 }
 

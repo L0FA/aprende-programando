@@ -31,6 +31,10 @@ router.get('/:slug', async (req, res) => {
               select: { id: true, title: true, slug: true, order: true } 
             } 
           }
+        },
+        exercises: {
+          orderBy: { order: 'asc' },
+          select: { id: true, order: true, type: true, prompt: true, options: true, starterCode: true, hint: true, xp: true }
         }
       }
     });
@@ -39,6 +43,7 @@ router.get('/:slug', async (req, res) => {
     const idx = lesson.course.lessons.findIndex(l => l.id === lesson.id);
     res.json({
       ...lesson,
+      exercises: lesson.exercises.map((e) => ({ ...e, options: e.options ? JSON.parse(e.options) : null })),
       prevLesson: idx > 0 ? lesson.course.lessons[idx - 1] : null,
       nextLesson: idx < lesson.course.lessons.length - 1 ? lesson.course.lessons[idx + 1] : null
     });

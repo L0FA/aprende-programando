@@ -1,40 +1,51 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { Difficulty, ProgressBar } from './ui';
+import { plural, totalHours } from '@/lib/format';
 
-const difficultyColors = {
-  BEGINNER: 'bg-green-500/10 text-green-400 border-green-500/20',
-  INTERMEDIATE: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-  ADVANCED: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-  TECH_LEAD: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-  EXTREME: 'bg-red-500/10 text-red-400 border-red-500/20',
-};
-
-const difficultyLabel = {
-  BEGINNER: 'Principiante',
-  INTERMEDIATE: 'Intermedio',
-  ADVANCED: 'Avanzado',
-  TECH_LEAD: 'Tech Lead',
-  EXTREME: 'Extremo',
-};
-
-export default function CourseCard({ course }) {
+export function CourseCard({ course, progress }) {
   return (
-    <Link href={`/courses/${course.slug}`}>
-      <div className="card group cursor-pointer h-full flex flex-col">
-        <div className="aspect-video bg-gradient-to-br from-primary-500/20 to-purple-500/20 flex items-center justify-center">
-          <span className="text-4xl">{course.category?.icon === 'code' ? '💻' : course.category?.icon === 'brain' ? '🧠' : '📚'}</span>
+    <Link href={`/courses/${course.slug}`} className="card-link group flex h-full flex-col p-6">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <span className="eyebrow">{course.category?.name}</span>
+        <Difficulty value={course.difficulty} />
+      </div>
+      <h3 className="text-lg font-semibold group-hover:text-accent-text">{course.title}</h3>
+      <p className="mt-2 flex-1 text-sm text-muted">{course.description}</p>
+      <div className="mt-6 flex items-center gap-3 text-xs text-muted">
+        <span>{plural(course._count?.lessons ?? 0, 'capítulo', 'capítulos')}</span>
+        {course.duration && <><span aria-hidden>·</span><span>{course.duration}</span></>}
+      </div>
+      {progress !== undefined && (
+        <div className="mt-4 flex items-center gap-3">
+          <ProgressBar value={progress} label={`Progreso en ${course.title}`} />
+          <span className="text-xs font-medium tabular-nums text-muted">{progress}%</span>
         </div>
-        <div className="p-5 flex flex-col flex-1">
-          <div className="flex items-center gap-2 mb-3">
-            <span className={`tag ${difficultyColors[course.difficulty]}`}>{difficultyLabel[course.difficulty]}</span>
-            {course.featured && <span className="tag bg-yellow-500/10 text-yellow-400">⭐ Destacado</span>}
-          </div>
-          <h3 className="text-lg font-bold mb-2 group-hover:text-primary-400 transition-colors">{course.title}</h3>
-          <p className="text-gray-400 text-sm mb-4 flex-1">{course.description}</p>
-          <div className="flex items-center justify-between text-sm text-gray-500 border-t border-gray-800 pt-4">
-            <span>{course._count?.lessons || 0} lecciones</span>
-            {course.duration && <span>{course.duration}</span>}
-          </div>
-        </div>
+      )}
+    </Link>
+  );
+}
+
+export function TrackCard({ track }) {
+  const hours = totalHours(track.courses);
+  return (
+    <Link href={`/carreras/${track.slug}`} className="card-link group flex h-full flex-col p-6">
+      <p className="eyebrow mb-4">Carrera</p>
+      <h3 className="text-xl font-semibold group-hover:text-accent-text">{track.title}</h3>
+      <p className="mt-2 flex-1 text-sm text-muted">{track.description}</p>
+      <ol className="mt-6 flex flex-wrap gap-2" aria-label="Cursos de la carrera">
+        {track.courses.slice(0, 4).map((c) => (
+          <li key={c.slug} className="rounded-lg bg-subtle px-2 py-1 text-xs text-muted">{c.title}</li>
+        ))}
+        {track.courses.length > 4 && (
+          <li className="rounded-lg px-2 py-1 text-xs text-muted">+{track.courses.length - 4} más</li>
+        )}
+      </ol>
+      <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-sm">
+        <span className="text-muted">
+          {plural(track.courses.length, 'curso', 'cursos')}{hours > 0 && ` · ≈ ${hours} h`}
+        </span>
+        <ArrowRight className="h-4 w-4 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-accent-text" aria-hidden />
       </div>
     </Link>
   );

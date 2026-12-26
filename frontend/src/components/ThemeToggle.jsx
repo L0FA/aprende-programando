@@ -1,30 +1,29 @@
 'use client';
-import { Sun, Moon } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useTheme } from './ThemeProvider';
+import { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
+
+// El tema inicial lo aplica THEME_SCRIPT en <head> antes del primer pintado (sin parpadeo).
+export const THEME_SCRIPT = `try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
+  const [dark, setDark] = useState(null);
+
+  useEffect(() => setDark(document.documentElement.classList.contains('dark')), []);
+
+  const toggle = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle('dark', next);
+    try { localStorage.setItem('theme', next ? 'dark' : 'light'); } catch {}
+    setDark(next);
+  };
 
   return (
-    <motion.button
-      onClick={toggleTheme}
-      className="p-2 rounded-lg bg-dark-100 hover:bg-dark-200 border border-gray-700 transition-colors"
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      aria-label="Cambiar tema"
+    <button
+      onClick={toggle}
+      className="flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-fg"
+      aria-label={dark ? 'Usar tema claro' : 'Usar tema oscuro'}
     >
-      <motion.div
-        initial={false}
-        animate={{ rotate: theme === 'dark' ? 0 : 180 }}
-        transition={{ duration: 0.3 }}
-      >
-        {theme === 'dark' ? (
-          <Moon className="w-5 h-5 text-primary-400" />
-        ) : (
-          <Sun className="w-5 h-5 text-yellow-400" />
-        )}
-      </motion.div>
-    </motion.button>
+      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
   );
 }

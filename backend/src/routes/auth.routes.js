@@ -34,6 +34,9 @@ router.post('/register', async (req, res) => {
     if (!email || !password || !name) {
       return res.status(400).json({ error: 'Todos los campos son requeridos' });
     }
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+    }
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return res.status(400).json({ error: 'Email ya registrado' });
@@ -43,7 +46,8 @@ router.post('/register', async (req, res) => {
       data: { email, password: hashedPassword, name, role: 'USER' },
       select: { id: true, email: true, name: true, role: true }
     });
-    res.status(201).json(user);
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '7d' });
+    res.status(201).json({ token, user });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

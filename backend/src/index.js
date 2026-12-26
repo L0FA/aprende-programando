@@ -10,6 +10,7 @@ import { prisma } from './config/prisma.js';
 import categoryRoutes from './routes/category.routes.js';
 import courseRoutes from './routes/course.routes.js';
 import lessonRoutes from './routes/lesson.routes.js';
+import trackRoutes from './routes/track.routes.js';
 import { router as authRoutes } from './routes/auth.routes.js';
 
 const app = express();
@@ -40,6 +41,7 @@ app.use(express.json());
 app.use('/api/categories', categoryRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/lessons', lessonRoutes);
+app.use('/api/tracks', trackRoutes);
 app.use('/api/auth', authRoutes);
 
 const progressRoutes = (await import('./routes/progress.routes.js')).default;

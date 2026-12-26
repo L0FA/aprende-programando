@@ -1,68 +1,48 @@
 'use client';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { api, SESSION_KEY } from '@/lib/api';
+import AuthModal from './AuthModal';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState({ open: false, mode: 'login' });
 
   useEffect(() => {
-    const saved = localStorage.getItem('user');
-    if (saved) {
-      setUser(JSON.parse(saved));
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESSION_KEY));
+      // Sesiones viejas guardadas sin token no sirven para la API
+      if (saved?.token) setUser(saved);
+      else localStorage.removeItem(SESSION_KEY);
+    } catch {
+      localStorage.removeItem(SESSION_KEY);
     }
     setLoading(false);
   }, []);
 
-  const login = async (email, password) => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      
-      const userData = data.user || data;
-      const token = data.token;
-      
-      setUser({ ...userData, token });
-      localStorage.setItem('user', JSON.stringify({ ...userData, token }));
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
+  const startSession = ({ token, user: data }) => {
+    const session = { ...data, token };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    setUser(session);
   };
 
-  const register = async (email, password, name) => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      
-      const userData = data;
-      setUser({ ...userData, role: 'USER' });
-      localStorage.setItem('user', JSON.stringify({ ...userData, role: 'USER' }));
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
-  };
+  const login = async (email, password) => startSession(await api.auth.login({ email, password }));
+  const register = async (email, password, name) => startSession(await api.auth.register({ email, password, name }));
 
   const logout = () => {
+    localStorage.removeItem(SESSION_KEY);
     setUser(null);
-    localStorage.removeItem('user');
   };
 
+  const openAuth = useCallback((mode = 'login') => setModal({ open: true, mode }), []);
+  const closeAuth = useCallback(() => setModal((m) => ({ ...m, open: false })), []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, openAuth }}>
       {children}
+      <AuthModal open={modal.open} initialMode={modal.mode} onClose={closeAuth} />
     </AuthContext.Provider>
   );
 }

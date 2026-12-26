@@ -1,129 +1,162 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, CheckCircle, Lock } from 'lucide-react';
+import clsx from 'clsx';
 import ReactMarkdown from 'react-markdown';
-import { useAuth } from '@/components/AuthProvider';
-import ProgressBar from '@/components/ProgressBar';
+import { ArrowLeft, ArrowRight, Check, ChevronLeft } from 'lucide-react';
+import { useAuth } from './AuthProvider';
+import Exercise from './Exercise';
+import { Button, ButtonLink, ProgressBar } from './ui';
+import { api } from '@/lib/api';
+import { plural } from '@/lib/format';
 
 export default function LessonContent({ lesson }) {
-  const { user } = useAuth();
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const { user, openAuth } = useAuth();
   const [progress, setProgress] = useState(null);
+  const [completing, setCompleting] = useState(false);
+  const [notice, setNotice] = useState(null);
+
+  const lessons = lesson.course.lessons;
+  const index = lessons.findIndex((l) => l.id === lesson.id);
 
   useEffect(() => {
-    if (user?.token) {
-      checkProgress();
-    }
-  }, [user, lesson.id]);
+    setNotice(null);
+    if (!user) return setProgress(null);
+    api.progress.course(lesson.courseId).then(setProgress).catch(() => setProgress(null));
+  }, [user, lesson.courseId, lesson.id]);
 
-  const checkProgress = async () => {
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/progress/progress/${lesson.courseId}`,
-        { headers: { Authorization: `Bearer ${user.token}` } }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setProgress(data);
-      }
-    } catch (e) {}
-  };
+  const done = new Set(progress?.completedLessonIds ?? []);
+  const solved = new Set(progress?.solvedExerciseIds ?? []);
+  const isCompleted = done.has(lesson.id);
+  const solvedHere = lesson.exercises.filter((e) => solved.has(e.id)).length;
 
-  const handleComplete = async () => {
-    if (!user) return;
-    setIsLoading(true);
+  const markSolved = (id) =>
+    setProgress((p) => p && { ...p, solvedExerciseIds: [...new Set([...p.solvedExerciseIds, id])] });
+
+  const complete = async () => {
+    setCompleting(true);
+    setNotice(null);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/progress/lesson/${lesson.id}/complete`,
-        {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${user.token}` }
-        }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setIsCompleted(true);
-        alert(`¡Lección completada! +${data.xpEarned} XP\nAhora eres nivel ${data.level} - ${data.rank}`);
-        checkProgress();
-      }
+      const r = await api.progress.completeLesson(lesson.id);
+      const fresh = await api.progress.course(lesson.courseId);
+      setProgress(fresh);
+      setNotice(r.xpEarned ? { type: 'ok', text: `Capítulo completado · +${r.xpEarned} XP` } : null);
     } catch (e) {
-      alert('Error al completar la lección');
+      setNotice({ type: 'error', text: e.message || 'No se pudo guardar el progreso' });
+    } finally {
+      setCompleting(false);
     }
-    setIsLoading(false);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <Link href={`/courses/${lesson.course?.slug}`} className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-6">
-        <ArrowLeft className="w-4 h-4" /> Volver a {lesson.course?.title}
-      </Link>
+    <div className="container-page py-8">
+      <nav aria-label="Ruta" className="flex items-center gap-1 text-sm text-muted">
+        <ChevronLeft className="h-4 w-4" aria-hidden />
+        <Link href={`/courses/${lesson.course.slug}`} className="hover:text-fg">{lesson.course.title}</Link>
+      </nav>
 
-      {progress && (
-        <div className="mb-6 p-4 bg-dark-100 rounded-xl border border-gray-800">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-400">Progreso del curso</span>
-            <span className="text-sm font-medium text-primary-400">{progress.progress}%</span>
-          </div>
-          <ProgressBar progress={progress.progress} showLabel={false} />
-          <p className="text-xs text-gray-500 mt-2">{progress.completedLessons} de {progress.totalLessons} lecciones completadas</p>
-        </div>
-      )}
-
-      <div className="grid lg:grid-cols-4 gap-8">
-        <div className="lg:col-span-3">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold">{lesson.title}</h1>
-            {user && !isCompleted && (
-              <button
-                onClick={handleComplete}
-                disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
-              >
-                <CheckCircle className="w-5 h-5" />
-                {isLoading ? 'Completando...' : 'Completar Lección'}
-              </button>
+      <div className="mt-6 grid gap-12 lg:grid-cols-[16rem_1fr]">
+        <aside className="hidden lg:block" aria-label="Capítulos del curso">
+          <div className="sticky top-24">
+            <p className="eyebrow mb-3">Capítulos</p>
+            {progress && (
+              <div className="mb-4">
+                <ProgressBar value={progress.progress} label="Progreso del curso" />
+                <p className="mt-2 text-xs text-muted">{progress.completedLessons} de {progress.totalLessons} completados</p>
+              </div>
             )}
-            {user && isCompleted && (
-              <span className="flex items-center gap-2 px-4 py-2 bg-green-500/20 text-green-400 rounded-lg border border-green-500/30">
-                <CheckCircle className="w-5 h-5" />
-                Completada
-              </span>
-            )}
+            <ol className="space-y-1">
+              {lessons.map((l, i) => (
+                <li key={l.id}>
+                  <Link
+                    href={`/lesson/${l.slug}`}
+                    aria-current={l.id === lesson.id ? 'page' : undefined}
+                    className={clsx(
+                      'flex items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                      l.id === lesson.id ? 'bg-subtle font-medium text-fg' : 'text-muted hover:text-fg'
+                    )}
+                  >
+                    <span className="mt-0.5 w-4 shrink-0 font-mono text-xs">
+                      {done.has(l.id) ? <Check className="h-4 w-4 text-accent-text" aria-label="Completado" /> : i + 1}
+                    </span>
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
+        </aside>
 
-          <article className="prose prose-invert prose-lg max-w-none">
+        <div className="min-w-0 max-w-3xl">
+          <p className="eyebrow">Capítulo {index + 1} de {lessons.length}</p>
+          <article className="markdown mt-4">
             <ReactMarkdown>{lesson.content}</ReactMarkdown>
           </article>
 
-          <div className="flex items-center justify-between mt-12 pt-8 border-t border-gray-800">
-            {lesson.prevLesson ? (
-              <Link href={`/lesson/${lesson.prevLesson.slug}`} className="btn-secondary inline-flex items-center gap-2">
-                <ArrowLeft className="w-4 h-4" /> {lesson.prevLesson.title}
-              </Link>
-            ) : <div />}
-            {lesson.nextLesson ? (
-              <Link href={`/lesson/${lesson.nextLesson.slug}`} className="btn-primary inline-flex items-center gap-2">
-                Siguiente <ArrowRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <Link href={`/courses/${lesson.course?.slug}`} className="btn-primary">Finalizar curso</Link>
-            )}
-          </div>
-        </div>
+          {lesson.exercises.length > 0 && (
+            <section className="mt-12" aria-labelledby="ejercicios">
+              <div className="mb-6 flex flex-wrap items-end justify-between gap-2 border-t border-line pt-8">
+                <div>
+                  <h2 id="ejercicios" className="text-2xl font-semibold">Practicá</h2>
+                  <p className="mt-1 text-sm text-muted">
+                    {plural(lesson.exercises.length, 'ejercicio', 'ejercicios')}
+                    {user && ` · ${solvedHere} resuelto${solvedHere === 1 ? '' : 's'}`}
+                  </p>
+                </div>
+                {!user && (
+                  <p className="text-sm text-muted">
+                    <button onClick={() => openAuth('login')} className="font-medium text-accent-text hover:underline">Iniciá sesión</button>{' '}
+                    para sumar XP.
+                  </p>
+                )}
+              </div>
+              <div className="space-y-6">
+                {lesson.exercises.map((ex, i) => (
+                  <Exercise key={ex.id} exercise={ex} index={i} solved={solved.has(ex.id)} onSolved={markSolved} />
+                ))}
+              </div>
+            </section>
+          )}
 
-        <div className="lg:col-span-1">
-          <div className="bg-dark-100 rounded-xl p-6 border border-gray-800 sticky top-24">
-            <h3 className="font-bold mb-4">Contenido del Curso</h3>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {lesson.course?.lessons?.map((l, index) => (
-                <Link key={l.id} href={`/lesson/${l.slug}`} className={`block p-3 rounded-lg text-sm transition-colors ${l.id === lesson.id ? 'bg-primary-500/20 text-primary-400 border border-primary-500/30' : 'bg-dark-200 hover:bg-dark-300'}`}>
-                  <span className="text-xs text-gray-500 mr-2">{index + 1}.</span>{l.title}
-                </Link>
-              ))}
+          <section className="card mt-12 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium">{isCompleted ? 'Capítulo completado' : '¿Terminaste el capítulo?'}</p>
+              <p className="text-sm text-muted">
+                {isCompleted ? 'Ya cuenta para tu progreso del curso.' : 'Marcalo para guardar tu avance y sumar 10 XP.'}
+              </p>
+              {notice && (
+                <p className={clsx('mt-2 text-sm font-medium', notice.type === 'ok' ? 'text-accent-text' : 'text-danger')} role="status">
+                  {notice.text}
+                </p>
+              )}
             </div>
-          </div>
+            {user ? (
+              isCompleted ? (
+                <span className="inline-flex items-center gap-2 text-sm font-medium text-accent-text">
+                  <Check className="h-4 w-4" aria-hidden /> Completado
+                </span>
+              ) : (
+                <Button onClick={complete} loading={completing}>Marcar como completado</Button>
+              )
+            ) : (
+              <Button variant="secondary" onClick={() => openAuth('register')}>Crear cuenta para guardar</Button>
+            )}
+          </section>
+
+          <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Capítulos">
+            {lesson.prevLesson ? (
+              <ButtonLink href={`/lesson/${lesson.prevLesson.slug}`} variant="ghost">
+                <ArrowLeft className="h-4 w-4" aria-hidden /> Anterior
+              </ButtonLink>
+            ) : <span />}
+            {lesson.nextLesson ? (
+              <ButtonLink href={`/lesson/${lesson.nextLesson.slug}`} variant="secondary">
+                <span className="max-w-48 truncate">{lesson.nextLesson.title}</span> <ArrowRight className="h-4 w-4" aria-hidden />
+              </ButtonLink>
+            ) : (
+              <ButtonLink href={`/courses/${lesson.course.slug}`} variant="secondary">Volver al curso</ButtonLink>
+            )}
+          </nav>
         </div>
       </div>
     </div>
