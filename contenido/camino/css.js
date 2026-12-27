@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const MDN = 'https://developer.mozilla.org/es/docs/Web/CSS';
 
 export default {
   id: 'css',
@@ -16,9 +18,12 @@ export default {
         {
           titulo: 'Selectores',
           intro: 'Una regla CSS dice a qué elementos aplica (selector) y qué cambia: `p { color: red; }`.',
+          fuentes: [['MDN: Selectores CSS', `${MDN}/CSS_selectors`], ['MDN: color', `${MDN}/color`]],
           ejercicios: [
+            teoria('Reglas', 'CSS describe cómo se ve el HTML. Una regla tiene un selector (a qué elementos aplica) y, entre llaves, declaraciones con la forma `propiedad: valor;`.', 'p {\n  color: navy;\n  font-size: 18px;\n}'),
             elegir('¿Para qué sirve CSS?', ['Para darle estilo a las páginas', 'Para guardar datos', 'Para programar el servidor', 'Para estructurar el contenido']),
             completar('Pintá de rojo el texto de los párrafos.', 'p {\n  __: red;\n}', ['color', 'background', 'font', 'text-color'], ['color']),
+            teoria('Clases e ids', 'Además de elegir por etiqueta (`p`), podés elegir por clase con un punto (`.tarjeta`) o por id con un numeral (`#menu`). Las clases se reutilizan en muchos elementos; un id es único en la página.', '<div class="tarjeta">...</div>\n.tarjeta { padding: 16px; }'),
             elegir('¿Cómo se selecciona la clase "tarjeta"?', ['.tarjeta', '#tarjeta', 'tarjeta', '*tarjeta']),
             elegir('¿Cómo se selecciona el id "menu"?', ['#menu', '.menu', 'menu', '@menu']),
             ordenar('Ordená la regla.', ['h1 {', '  font-size: 32px;', '}']),
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Modelo de caja',
           intro: 'Todo elemento es una caja: contenido, `padding` (relleno), `border` (borde) y `margin` (separación).',
+          fuentes: [['MDN: Modelo de caja', `${MDN}/CSS_box_model/Introduction_to_the_CSS_box_model`], ['MDN: box-sizing', `${MDN}/box-sizing`]],
           ejercicios: [
+            teoria('Cajas adentro de cajas', 'Cada elemento es una caja con cuatro capas: el contenido, el `padding` (relleno entre el contenido y el borde), el `border` y el `margin` (espacio hacia afuera, que lo separa de los vecinos).'),
             elegir('¿Qué propiedad agrega espacio por dentro del borde?', ['padding', 'margin', 'border', 'gap']),
             elegir('¿Qué propiedad separa un elemento de los que tiene alrededor?', ['margin', 'padding', 'outline', 'spacing']),
             completar('Redondeá las esquinas.', '.boton {\n  __: 8px;\n}', ['border-radius', 'border', 'corner', 'radius'], ['border-radius']),
+            teoria('El ancho real', 'Por defecto, `width` mide solo el contenido y el padding y el borde se suman por fuera: una caja de 200px con 20px de padding termina midiendo 240px. Con `box-sizing: border-box` el ancho incluye todo, y las cuentas salen como esperás.', '* {\n  box-sizing: border-box;\n}'),
             completar('Hacé que el ancho incluya el padding y el borde.', '* {\n  box-sizing: __;\n}', ['border-box', 'content-box', 'padding-box', 'auto'], ['border-box']),
             elegir('¿Qué unidad depende del tamaño de letra de la raíz?', ['rem', 'px', 'cm', 'pt']),
           ],
@@ -38,12 +46,166 @@ export default {
         {
           titulo: 'Flexbox',
           intro: '`display: flex` pone a los hijos en fila (o columna) y deja alinearlos y separarlos fácil.',
+          fuentes: [['MDN: Conceptos básicos de Flexbox', `${MDN}/CSS_flexible_box_layout/Basic_concepts_of_flexbox`]],
           ejercicios: [
+            teoria('Una fila flexible', 'Con `display: flex` en el contenedor, sus hijos se acomodan en fila. `justify-content` los reparte a lo largo de la fila (el eje principal) y `align-items` los alinea en el otro eje. `gap` los separa.', '.menu {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 16px;\n}'),
             completar('Poné los hijos en fila.', '.fila {\n  display: __;\n}', ['flex', 'block', 'inline', 'table'], ['flex']),
             elegir('¿Qué propiedad reparte los hijos en el eje principal?', ['justify-content', 'align-items', 'text-align', 'float']),
             elegir('¿Qué propiedad alinea los hijos en el eje cruzado?', ['align-items', 'justify-content', 'vertical-align', 'flex-wrap']),
             completar('Separá los hijos 16px entre sí.', '.fila {\n  display: flex;\n  __: 16px;\n}', ['gap', 'margin', 'space', 'padding'], ['gap']),
             elegir('¿Qué valor de `flex-direction` pone los hijos en columna?', ['column', 'row', 'vertical', 'stack']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: tarjeta de perfil',
+          proyecto: true,
+          intro: 'Vas a darle estilo a una tarjeta con foto, nombre y botón, usando caja y Flexbox.',
+          fuentes: [['MDN: border-radius', `${MDN}/border-radius`], ['MDN: align-items', `${MDN}/align-items`]],
+          ejercicios: [
+            teoria('El plan', 'La tarjeta (`.tarjeta`) tiene una foto (`.foto`), un nombre y un botón. Vas a darle relleno y bordes redondeados, poner foto y texto en fila, hacer la foto circular y estilar el botón.'),
+            completar('Paso 1: relleno y esquinas redondeadas para la tarjeta.', '.tarjeta {\n  __: 24px;\n  __: 16px;\n}', ['padding', 'border-radius', 'margin', 'radius'], ['padding', 'border-radius']),
+            completar('Paso 2: foto y texto en fila, centrados en vertical.', '.tarjeta {\n  display: flex;\n  __: center;\n  gap: 16px;\n}', ['align-items', 'justify-content', 'text-align', 'vertical-align'], ['align-items']),
+            completar('Paso 3: foto circular de 64px.', '.foto {\n  width: 64px;\n  height: 64px;\n  border-radius: __;\n}', ['50%', '64px', 'circle', 'round'], ['50%']),
+            ordenar('Paso 4: ordená la regla del botón.', ['.boton {', '  background: #5a45e0;', '  color: white;', '  padding: 8px 16px;', '}']),
+            elegir('Paso 5: ¿por qué `border-radius: 50%` en un cuadrado da un círculo?', ['Porque redondea cada esquina hasta la mitad del lado', 'Porque 50% es el máximo permitido', 'Porque cambia el display', 'Solo funciona con imágenes']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'texto',
+      titulo: 'Texto y color',
+      descripcion: 'Tipografía legible, colores y contraste.',
+      lecciones: [
+        {
+          titulo: 'Tipografía',
+          intro: '`font-family`, `font-size`, `font-weight` y `line-height` definen cómo se lee un texto.',
+          fuentes: [['MDN: font-family', `${MDN}/font-family`], ['MDN: line-height', `${MDN}/line-height`]],
+          ejercicios: [
+            teoria('Texto legible', '`font-family` elige la letra y conviene terminarla con una familia genérica (`sans-serif`) por si la primera no está. `font-size` define el tamaño, `font-weight` el grosor (400 normal, 700 negrita) y `line-height` el espacio entre líneas: 1.5 es un buen punto de partida.', 'body {\n  font-family: "Atkinson Hyperlegible", sans-serif;\n  font-size: 1rem;\n  line-height: 1.5;\n}'),
+            completar('Agregá la familia genérica de respaldo.', 'body {\n  font-family: Arial, __;\n}', ['sans-serif', 'default', 'normal', 'system'], ['sans-serif']),
+            elegir('¿Qué valor de `font-weight` es negrita?', ['700', '400', '100', 'heavy']),
+            completar('Más aire entre líneas.', 'p {\n  __: 1.6;\n}', ['line-height', 'letter-spacing', 'font-size', 'margin'], ['line-height']),
+            elegir('¿Por qué conviene `rem` para el tamaño de letra?', ['Respeta el tamaño que la persona eligió en el navegador', 'Es más rápido', 'Se ve igual en todos lados', 'Es obligatorio']),
+          ],
+        },
+        {
+          titulo: 'Colores y fondos',
+          intro: 'Los colores se escriben con nombre, hex (`#5a45e0`), `rgb()` o `hsl()`. El contraste con el fondo importa.',
+          fuentes: [['MDN: Valores de color', `${MDN}/color_value`], ['MDN: background-color', `${MDN}/background-color`]],
+          ejercicios: [
+            teoria('Escribir colores', 'Un color hex tiene seis cifras: dos para el rojo, dos para el verde y dos para el azul (`#ff0000` es rojo puro). `rgb(255 0 0)` dice lo mismo con números. `background-color` pinta el fondo y `color` el texto.', '.aviso {\n  color: #1e1b3a;\n  background-color: rgb(255 244 214);\n}'),
+            elegir('¿Qué color es `#000000`?', ['Negro', 'Blanco', 'Rojo', 'Transparente']),
+            completar('Pintá el fondo.', '.boton {\n  __: #5a45e0;\n}', ['background-color', 'color', 'fill', 'bg'], ['background-color']),
+            teoria('Contraste', 'Un texto gris claro sobre blanco se ve elegante y nadie lo lee. Las pautas de accesibilidad (WCAG) piden un contraste de al menos 4.5 a 1 para texto normal. Los navegadores tienen herramientas que lo miden.'),
+            elegir('¿Qué combinación se lee mejor?', ['Texto casi negro sobre blanco', 'Gris claro sobre blanco', 'Amarillo sobre blanco', 'Azul oscuro sobre negro']),
+            elegir('¿Qué hace `opacity: 0.5`?', ['Deja el elemento a medio transparentar', 'Lo achica a la mitad', 'Lo oculta del todo', 'Cambia el color a gris']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: estilo de un artículo',
+          proyecto: true,
+          intro: 'Vas a dejar un artículo de blog cómodo de leer: ancho de línea, tipografía, títulos y citas.',
+          fuentes: [['MDN: max-width', `${MDN}/max-width`], ['MDN: Unidades y valores CSS', `${MDN}/CSS_Values_and_Units`]],
+          ejercicios: [
+            teoria('Medida de línea', 'Las líneas demasiado largas cansan: el ojo se pierde al volver al principio. Entre 60 y 75 caracteres por línea es lo cómodo, y la unidad `ch` (el ancho de un carácter) lo hace fácil: `max-width: 65ch`.'),
+            completar('Paso 1: limitá el ancho del artículo y centralo.', 'article {\n  __: 65ch;\n  margin: 0 auto;\n}', ['max-width', 'width', 'min-width', 'size'], ['max-width']),
+            completar('Paso 2: tipografía cómoda para el cuerpo.', 'article {\n  font-size: 1.125rem;\n  __: 1.7;\n}', ['line-height', 'font-weight', 'letter-spacing', 'gap'], ['line-height']),
+            ordenar('Paso 3: ordená la regla de los títulos.', ['article h2 {', '  font-size: 1.5rem;', '  margin-top: 2em;', '}']),
+            completar('Paso 4: la cita con un borde a la izquierda.', 'blockquote {\n  __: 4px solid #5a45e0;\n  padding-left: 16px;\n}', ['border-left', 'border', 'outline', 'margin-left'], ['border-left']),
+            elegir('Paso 5: ¿qué selector elige solo los enlaces dentro del artículo?', ['article a', 'a article', 'article + a', 'article.a']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'layout',
+      titulo: 'Diseño de páginas',
+      descripcion: 'Grid y páginas que se adaptan a cualquier pantalla.',
+      lecciones: [
+        {
+          titulo: 'Grid',
+          intro: '`display: grid` arma filas y columnas. `grid-template-columns` define las columnas y `fr` reparte el espacio.',
+          fuentes: [['MDN: Conceptos básicos de Grid', `${MDN}/CSS_grid_layout/Basic_concepts_of_grid_layout`]],
+          ejercicios: [
+            teoria('Una grilla', 'Flexbox acomoda en una dirección; Grid, en dos. En el contenedor definís las columnas con `grid-template-columns`. La unidad `fr` reparte el espacio libre: `1fr 2fr` hace dos columnas donde la segunda mide el doble.', '.galeria {\n  display: grid;\n  grid-template-columns: 1fr 1fr 1fr;\n  gap: 16px;\n}'),
+            completar('Activá la grilla.', '.galeria {\n  display: __;\n}', ['grid', 'flex', 'table', 'columns'], ['grid']),
+            elegir('¿Qué hace `grid-template-columns: 1fr 1fr`?', ['Dos columnas del mismo ancho', 'Una columna de 1px', 'Dos filas iguales', 'Una columna centrada']),
+            completar('Tres columnas iguales sin repetir.', '.galeria {\n  grid-template-columns: __(3, 1fr);\n}', ['repeat', 'times', 'columns', 'grid'], ['repeat']),
+            teoria('Columnas que se acomodan solas', '`repeat(auto-fit, minmax(200px, 1fr))` crea tantas columnas como entren, cada una de al menos 200px. En una pantalla ancha hay cuatro; en un celular, una. Todo sin media queries.'),
+            elegir('¿Qué hace `minmax(200px, 1fr)`?', ['La columna mide al menos 200px y como mucho una fracción del espacio', 'La columna mide exactamente 200px', 'Crea 200 columnas', 'Achica el texto']),
+          ],
+        },
+        {
+          titulo: 'Diseño adaptable',
+          intro: 'Las media queries aplican estilos según el ancho de la pantalla: `@media (min-width: 768px) { ... }`.',
+          fuentes: [['MDN: Media queries', `${MDN}/CSS_media_queries/Using_media_queries`], ['MDN: Diseño adaptable', 'https://developer.mozilla.org/es/docs/Learn/CSS/CSS_layout/Responsive_Design']],
+          ejercicios: [
+            teoria('Primero el celular', 'La mayoría navega desde el celular. Por eso conviene escribir primero los estilos para pantallas chicas y agregar con `@media (min-width: ...)` lo que cambia cuando hay más lugar. Se llama mobile first.', '.menu { flex-direction: column; }\n\n@media (min-width: 768px) {\n  .menu { flex-direction: row; }\n}'),
+            completar('Aplicá esto desde los 768px de ancho.', '@media (__: 768px) {\n  .menu { display: flex; }\n}', ['min-width', 'max-width', 'width', 'screen'], ['min-width']),
+            elegir('En mobile first, ¿qué estilos van sin media query?', ['Los de pantallas chicas', 'Los de escritorio', 'Ninguno', 'Solo los colores']),
+            elegir('¿Qué etiqueta del HTML hace falta para que el celular no achique la página?', ['<meta name="viewport" content="width=device-width, initial-scale=1">', '<meta charset="utf-8">', '<link rel="mobile">', '<body mobile>']),
+            completar('Que las imágenes nunca se salgan de su contenedor.', 'img {\n  __: 100%;\n  height: auto;\n}', ['max-width', 'width', 'min-width', 'size'], ['max-width']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: galería adaptable',
+          proyecto: true,
+          intro: 'Vas a armar una galería de fotos que muestra una columna en el celular y varias en pantallas grandes.',
+          fuentes: [['MDN: grid-template-columns', `${MDN}/grid-template-columns`], ['MDN: object-fit', `${MDN}/object-fit`]],
+          ejercicios: [
+            teoria('El plan', 'La galería usa Grid con columnas automáticas, separación entre fotos, imágenes que llenan su celda sin deformarse y un título que crece en pantallas grandes.'),
+            completar('Paso 1: la grilla con separación.', '.galeria {\n  display: grid;\n  __: 12px;\n}', ['gap', 'margin', 'spacing', 'padding'], ['gap']),
+            completar('Paso 2: columnas automáticas de al menos 180px.', '.galeria {\n  grid-template-columns: repeat(__, minmax(180px, 1fr));\n}', ['auto-fit', 'auto', '3', 'fill'], ['auto-fit']),
+            completar('Paso 3: fotos cuadradas que no se deforman.', '.galeria img {\n  width: 100%;\n  aspect-ratio: 1;\n  object-fit: __;\n}', ['cover', 'contain', 'fill', 'stretch'], ['cover']),
+            ordenar('Paso 4: ordená la media query que agranda el título en escritorio.', ['@media (min-width: 900px) {', '  h1 {', '    font-size: 3rem;', '  }', '}']),
+            elegir('Paso 5: ¿qué hace `object-fit: cover`?', ['Llena la caja recortando lo que sobra, sin deformar', 'Estira la imagen hasta llenar', 'Muestra la imagen entera con bandas vacías', 'Pone la imagen de fondo']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'interaccion',
+      titulo: 'Estados y temas',
+      descripcion: 'Hover, foco, transiciones, variables y modo oscuro.',
+      lecciones: [
+        {
+          titulo: 'Estados y transiciones',
+          intro: 'Las pseudoclases (`:hover`, `:focus-visible`) aplican estilos según lo que hace la persona. `transition` suaviza el cambio.',
+          fuentes: [['MDN: Pseudoclases', `${MDN}/Pseudo-classes`], ['MDN: transition', `${MDN}/transition`]],
+          ejercicios: [
+            teoria('Responder a la persona', '`:hover` aplica cuando el mouse está encima y `:focus-visible` cuando el elemento tiene el foco del teclado. Nunca saques el contorno de foco sin poner otro: quien navega con teclado se queda sin saber dónde está.\n\n`transition` hace que el cambio de estilo sea gradual.', '.boton { transition: background-color 150ms ease-out; }\n.boton:hover { background-color: #4a36c9; }\n.boton:focus-visible { outline: 3px solid #ffb619; }'),
+            completar('Cambiá el fondo al pasar el mouse.', '.boton__ {\n  background: #4a36c9;\n}', [':hover', ':active', '::before', ':visited'], [':hover']),
+            elegir('¿Por qué no hay que poner `outline: none` sin reemplazo?', ['Quien usa teclado pierde de vista dónde está el foco', 'Porque es más lento', 'Porque no funciona', 'Porque cambia el color del texto']),
+            completar('Que el cambio dure 200 milisegundos.', '.boton {\n  __: background-color 200ms;\n}', ['transition', 'animation', 'duration', 'delay'], ['transition']),
+            elegir('¿Qué pseudoclase aplica a un enlace ya visitado?', [':visited', ':hover', ':focus', ':checked']),
+          ],
+        },
+        {
+          titulo: 'Variables CSS',
+          intro: 'Las propiedades personalizadas (`--color-marca: #5a45e0;`) guardan valores que reutilizás con `var()`.',
+          fuentes: [['MDN: Propiedades personalizadas', `${MDN}/Using_CSS_custom_properties`], ['MDN: prefers-color-scheme', `${MDN}/@media/prefers-color-scheme`]],
+          ejercicios: [
+            teoria('Un valor, un lugar', 'Una variable CSS empieza con dos guiones y se suele definir en `:root`, así vale en toda la página. Se usa con `var(--nombre)`. Si mañana cambia el color de la marca, lo cambiás en un solo lugar.', ':root {\n  --marca: #5a45e0;\n}\n.boton {\n  background: var(--marca);\n}'),
+            completar('Usá la variable.', '.titulo {\n  color: __(--marca);\n}', ['var', 'use', 'get', '$'], ['var']),
+            elegir('¿Dónde conviene definir las variables globales?', [':root', 'body', '*', 'html body']),
+            teoria('Modo oscuro', 'La media query `prefers-color-scheme: dark` detecta si la persona eligió el tema oscuro en su sistema. Con variables, alcanza con redefinir los colores adentro de esa media query.', '@media (prefers-color-scheme: dark) {\n  :root {\n    --fondo: #13112a;\n    --texto: #eeedf8;\n  }\n}'),
+            completar('Detectá el tema oscuro del sistema.', '@media (prefers-color-scheme: __) {\n  :root { --fondo: #13112a; }\n}', ['dark', 'black', 'night', 'oscuro'], ['dark']),
+            elegir('¿Qué ventaja tienen las variables para un modo oscuro?', ['Se redefinen los colores en un lugar y todo cambia', 'Hacen la página más rápida', 'Son obligatorias para usar colores', 'Funcionan sin CSS']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: botón con tema claro y oscuro',
+          proyecto: true,
+          intro: 'Vas a hacer un botón accesible con variables, estados, transición y modo oscuro.',
+          fuentes: [['MDN: :focus-visible', `${MDN}/:focus-visible`], ['MDN: var()', `${MDN}/var`]],
+          ejercicios: [
+            teoria('El plan', 'Primero definís los colores en variables, después el botón los usa, le agregás hover y foco visibles con una transición, y al final redefinís las variables para el tema oscuro.'),
+            ordenar('Paso 1: ordená las variables de color.', [':root {', '  --boton: #5a45e0;', '  --boton-texto: #ffffff;', '}']),
+            completar('Paso 2: el botón usa las variables.', '.boton {\n  background: var(__);\n  color: var(--boton-texto);\n}', ['--boton', 'boton', '$boton', '--marca'], ['--boton']),
+            completar('Paso 3: foco visible para el teclado.', '.boton:__ {\n  outline: 3px solid #ffb619;\n  outline-offset: 2px;\n}', ['focus-visible', 'hover', 'active', 'visited'], ['focus-visible']),
+            completar('Paso 4: el cambio de color, suave.', '.boton {\n  __: background-color 150ms ease-out;\n}', ['transition', 'animation', 'transform', 'filter'], ['transition']),
+            ordenar('Paso 5: ordená el tema oscuro.', ['@media (prefers-color-scheme: dark) {', '  :root {', '    --boton: #8c7bff;', '    --boton-texto: #13112a;', '  }', '}']),
           ],
         },
       ],

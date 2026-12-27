@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const MDN = 'https://developer.mozilla.org/es/docs/Web/HTML';
 
 export default {
   id: 'html',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Etiquetas',
           intro: 'HTML marca el contenido con etiquetas: `<p>` abre un párrafo y `</p>` lo cierra.',
+          fuentes: [['MDN: Estructura de un documento HTML', `${MDN}/Element/html`], ['MDN: <p>', `${MDN}/Element/p`]],
           ejercicios: [
+            teoria('Marcar el contenido', 'HTML no es un lenguaje de programación: es un lenguaje de marcado. Envuelve cada parte del contenido en etiquetas que dicen qué es: un título, un párrafo, una lista.\n\nCasi todas tienen apertura y cierre, y el cierre lleva una barra.', '<h1>Mi página</h1>\n<p>Este es un párrafo.</p>'),
             elegir('¿Qué es HTML?', ['El lenguaje que estructura el contenido de una página', 'Un lenguaje para programar servidores', 'Una hoja de estilos', 'Una base de datos']),
             completar('Cerrá el párrafo.', '<p>Hola</__>', ['p', '/p', '<p>', 'br'], ['p']),
             elegir('¿Qué etiqueta es el título más importante?', ['<h1>', '<h6>', '<title>', '<head>']),
+            teoria('El esqueleto', 'Toda página tiene la misma estructura: `<!DOCTYPE html>` avisa que es HTML moderno, `<head>` guarda datos que no se ven (como el título de la pestaña) y `<body>` tiene todo lo que se muestra.'),
             ordenar('Ordená la estructura básica de una página.', ['<!DOCTYPE html>', '<html>', '<body>', '<h1>Hola</h1>', '</body>', '</html>']),
             elegir('¿Dónde va el contenido que se ve en la página?', ['Dentro de <body>', 'Dentro de <head>', 'Antes de <!DOCTYPE html>', 'Dentro de <title>']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Enlaces e imágenes',
           intro: 'Los atributos dan datos extra a una etiqueta: `href` es el destino de un enlace y `src` la ruta de una imagen.',
+          fuentes: [['MDN: <a>', `${MDN}/Element/a`], ['MDN: <img>', `${MDN}/Element/img`]],
           ejercicios: [
+            teoria('Atributos', 'Los atributos van dentro de la etiqueta de apertura, con la forma `nombre="valor"`. Un enlace necesita `href` (adónde lleva) y una imagen necesita `src` (qué archivo mostrar) y `alt` (qué hay en la imagen).', '<a href="https://developer.mozilla.org">MDN</a>\n<img src="gato.jpg" alt="Un gato durmiendo">'),
             completar('Completá el enlace.', '<a __="https://example.com">Ir</a>', ['href', 'src', 'link', 'url'], ['href']),
             completar('Completá la imagen con su ruta y su texto alternativo.', '<img __="gato.jpg" __="Un gato durmiendo">', ['src', 'alt', 'href', 'link'], ['src', 'alt']),
             elegir('¿Para qué sirve el atributo `alt`?', ['Describe la imagen para quien no puede verla', 'Cambia el tamaño', 'Le agrega un borde', 'La convierte en enlace']),
+            teoria('Accesibilidad desde el principio', 'Las personas que usan lectores de pantalla escuchan el `alt` en lugar de ver la imagen. Describí lo que importa de la imagen; si es solo decorativa, dejá `alt=""` para que la salteen.'),
             elegir('¿Qué atributo abre un enlace en otra pestaña?', ['target="_blank"', 'new="tab"', 'open="blank"', 'href="_new"']),
             elegir('¿Cuál de estas etiquetas no lleva cierre?', ['<img>', '<p>', '<a>', '<div>']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Listas y formularios',
           intro: '`<ul>` es una lista con viñetas y `<ol>` una numerada; cada ítem es un `<li>`. Los formularios usan `<input>`.',
+          fuentes: [['MDN: <ul>', `${MDN}/Element/ul`], ['MDN: <input>', `${MDN}/Element/input`]],
           ejercicios: [
+            teoria('Listas', '`<ul>` es una lista sin orden (con viñetas) y `<ol>` una numerada. Adentro, cada elemento va en un `<li>`. Usá `<ol>` cuando el orden importa, como en los pasos de una receta.', '<ul>\n  <li>Harina</li>\n  <li>Agua</li>\n</ul>'),
             elegir('¿Qué etiqueta crea una lista con viñetas?', ['<ul>', '<ol>', '<li>', '<list>']),
             ordenar('Ordená la lista numerada: primero "Prender el horno", después "Hornear".', ['<ol>', '  <li>Prender el horno</li>', '  <li>Hornear</li>', '</ol>']),
             completar('Hacé que el campo sea de email.', '<input __="email" placeholder="tu@mail.com">', ['type', 'name', 'kind', 'value'], ['type']),
             elegir('¿Qué etiqueta conecta un texto con su campo?', ['<label>', '<span>', '<legend>', '<caption>']),
             elegir('¿Qué botón envía un formulario?', ['<button type="submit">', '<button type="reset">', '<input type="text">', '<a href="#">']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: tu página personal',
+          proyecto: true,
+          intro: 'Vas a armar una página de presentación con título, foto, una lista de gustos y un enlace de contacto.',
+          fuentes: [['MDN: <body>', `${MDN}/Element/body`], ['MDN: <title>', `${MDN}/Element/title`]],
+          ejercicios: [
+            teoria('El plan', 'La página va a tener un título en la pestaña, un `<h1>` con tu nombre, una foto con su `alt`, una lista de cosas que te gustan y un enlace para escribirte. Lo armás de a partes.'),
+            ordenar('Paso 1: ordená el esqueleto con el título de la pestaña.', ['<!DOCTYPE html>', '<html lang="es">', '<head>', '  <title>Ada Lovelace</title>', '</head>', '<body>', '</body>', '</html>']),
+            completar('Paso 2: completá el encabezado y la foto.', '<__>Ada Lovelace</h1>\n<img src="ada.jpg" __="Retrato de Ada Lovelace">', ['h1', 'alt', 'title', 'h6', 'src'], ['h1', 'alt']),
+            ordenar('Paso 3: ordená la lista de gustos.', ['<h2>Me gusta</h2>', '<ul>', '  <li>Las matemáticas</li>', '  <li>Las máquinas</li>', '</ul>']),
+            completar('Paso 4: hacé que el enlace abra el correo.', '<a href="__:ada@example.com">Escribime</a>', ['mailto', 'mail', 'email', 'http'], ['mailto']),
+            elegir('Paso 5: ¿qué atributo de `<html>` le dice al navegador que la página está en español?', ['lang="es"', 'idioma="es"', 'locale="es"', 'charset="es"']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'semantica',
+      titulo: 'Estructura con sentido',
+      descripcion: 'Etiquetas que dicen qué es cada parte de la página.',
+      lecciones: [
+        {
+          titulo: 'Regiones de la página',
+          intro: '`<header>`, `<nav>`, `<main>` y `<footer>` marcan las grandes zonas de una página.',
+          fuentes: [['MDN: <main>', `${MDN}/Element/main`], ['MDN: <nav>', `${MDN}/Element/nav`]],
+          ejercicios: [
+            teoria('HTML semántico', 'Se podría armar todo con `<div>`, pero las etiquetas semánticas dicen qué es cada zona: `<header>` (encabezado), `<nav>` (navegación), `<main>` (el contenido principal, uno por página) y `<footer>` (pie).\n\nLos buscadores y los lectores de pantalla usan esa información para entender la página.', '<header>Logo</header>\n<nav>Menú</nav>\n<main>Contenido</main>\n<footer>Contacto</footer>'),
+            elegir('¿Qué etiqueta marca el contenido principal de la página?', ['<main>', '<body>', '<section>', '<content>']),
+            elegir('¿Cuántos `<main>` visibles puede tener una página?', ['Uno', 'Uno por sección', 'Los que quieras', 'Ninguno: es opcional y no se usa']),
+            ordenar('Ordená las zonas de arriba hacia abajo.', ['<header>', '<nav>', '<main>', '<footer>']),
+            completar('Marcá el menú de navegación.', '<__>\n  <a href="/">Inicio</a>\n  <a href="/blog">Blog</a>\n</nav>', ['nav', 'menu', 'header', 'links'], ['nav']),
+          ],
+        },
+        {
+          titulo: 'Secciones y artículos',
+          intro: '`<section>` agrupa un tema dentro de la página; `<article>` es algo que tiene sentido por sí solo, como una nota.',
+          fuentes: [['MDN: <article>', `${MDN}/Element/article`], ['MDN: <section>', `${MDN}/Element/section`]],
+          ejercicios: [
+            teoria('Section o article', 'Preguntate si ese bloque se podría publicar solo, en otro sitio: si sí, es un `<article>` (una nota, un comentario, una tarjeta de producto). Si es una parte temática de la página, es una `<section>`, y conviene que tenga su propio título.'),
+            elegir('Una nota de un blog que se podría compartir sola, ¿qué etiqueta usa?', ['<article>', '<section>', '<aside>', '<div>']),
+            elegir('¿Qué etiqueta va para contenido secundario, como una barra lateral?', ['<aside>', '<footer>', '<article>', '<small>']),
+            teoria('Jerarquía de títulos', 'Los títulos van de `<h1>` a `<h6>` y forman un índice: un `<h1>` para la página, `<h2>` para las secciones, `<h3>` para sus partes. No saltes niveles para conseguir un tamaño: el tamaño se cambia con CSS.'),
+            ordenar('Ordená el artículo con su título y su texto.', ['<article>', '  <h2>Receta de pan</h2>', '  <p>Mezclá harina y agua.</p>', '</article>']),
+            elegir('¿Qué etiqueta destaca un texto como importante?', ['<strong>', '<b>', '<big>', '<important>']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: página de una receta',
+          proyecto: true,
+          intro: 'Vas a estructurar la página de una receta con zonas semánticas, ingredientes y pasos.',
+          fuentes: [['MDN: <ol>', `${MDN}/Element/ol`], ['MDN: <header>', `${MDN}/Element/header`]],
+          ejercicios: [
+            teoria('El plan', 'La receta va a tener un `<header>` con el nombre del sitio, un `<main>` con un `<article>` para la receta (título, ingredientes y pasos) y un `<footer>`. Los ingredientes no tienen orden; los pasos sí.'),
+            ordenar('Paso 1: ordená las zonas de la página.', ['<header>Recetas de casa</header>', '<main>', '  <article>', '  </article>', '</main>', '<footer>Hecho con HTML</footer>']),
+            completar('Paso 2: los ingredientes no tienen orden. Elegí la lista correcta.', '<h2>Ingredientes</h2>\n<__>\n  <li>500 g de harina</li>\n  <li>300 ml de agua</li>\n</ul>', ['ul', 'ol', 'dl', 'li'], ['ul']),
+            completar('Paso 3: los pasos sí tienen orden.', '<h2>Pasos</h2>\n<__>\n  <li>Mezclar</li>\n  <li>Amasar</li>\n  <li>Hornear</li>\n</ol>', ['ol', 'ul', 'steps', 'li'], ['ol']),
+            elegir('Paso 4: el nombre de la receta es el título principal del artículo, debajo del sitio. ¿Qué etiqueta le va?', ['<h2>', '<h1> dentro de cada lista', '<title>', '<p>']),
+            elegir('Paso 5: ¿dónde va la fecha de publicación con un formato que entiendan las máquinas?', ['<time datetime="2026-12-27">27 de diciembre</time>', '<date>27/12</date>', '<p type="date">27/12</p>', '<span date>27/12</span>']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'tablas',
+      titulo: 'Tablas y medios',
+      descripcion: 'Datos en filas y columnas, imágenes con epígrafe, audio y video.',
+      lecciones: [
+        {
+          titulo: 'Tablas',
+          intro: 'Una tabla se arma por filas (`<tr>`) con celdas de encabezado (`<th>`) y de datos (`<td>`).',
+          fuentes: [['MDN: <table>', `${MDN}/Element/table`], ['MDN: <th>', `${MDN}/Element/th`]],
+          ejercicios: [
+            teoria('Filas y celdas', 'Las tablas son para datos que se comparan en filas y columnas, no para acomodar el diseño. Cada `<tr>` es una fila; `<th>` es una celda de encabezado y `<td>` una de datos. `<caption>` le pone un título.', '<table>\n  <caption>Precios</caption>\n  <tr><th>Producto</th><th>Precio</th></tr>\n  <tr><td>Pan</td><td>$1500</td></tr>\n</table>'),
+            elegir('¿Qué etiqueta es una fila?', ['<tr>', '<td>', '<th>', '<row>']),
+            elegir('¿Qué celda marca un encabezado de columna?', ['<th>', '<td>', '<thead>', '<header>']),
+            ordenar('Ordená una tabla de una fila de encabezado y una de datos.', ['<table>', '  <tr><th>Nombre</th><th>Edad</th></tr>', '  <tr><td>Ada</td><td>36</td></tr>', '</table>']),
+            completar('Ponele título a la tabla.', '<table>\n  <__>Notas del curso</caption>\n</table>', ['caption', 'title', 'legend', 'h2'], ['caption']),
+            elegir('¿Para qué no conviene usar tablas?', ['Para acomodar el diseño de la página', 'Para horarios', 'Para comparar precios', 'Para resultados de un torneo']),
+          ],
+        },
+        {
+          titulo: 'Imágenes, audio y video',
+          intro: '`<figure>` agrupa una imagen con su epígrafe (`<figcaption>`). `<audio>` y `<video>` reproducen archivos.',
+          fuentes: [['MDN: <figure>', `${MDN}/Element/figure`], ['MDN: <video>', `${MDN}/Element/video`]],
+          ejercicios: [
+            teoria('Figuras y medios', '`<figure>` envuelve una imagen (o un gráfico, o código) junto con su `<figcaption>`. `<video>` y `<audio>` reproducen archivos; con el atributo `controls` el navegador muestra los botones de play y volumen.', '<figure>\n  <img src="mapa.png" alt="Mapa del recorrido">\n  <figcaption>Recorrido de la maratón</figcaption>\n</figure>\n<video src="clase.mp4" controls></video>'),
+            elegir('¿Qué etiqueta es el epígrafe de una figura?', ['<figcaption>', '<caption>', '<legend>', '<label>']),
+            completar('Mostrá los controles del video.', '<video src="clase.mp4" __></video>', ['controls', 'play', 'buttons', 'autoplay'], ['controls']),
+            elegir('¿Qué etiqueta reproduce un podcast?', ['<audio>', '<sound>', '<mp3>', '<music>']),
+            ordenar('Ordená la figura con su imagen y su epígrafe.', ['<figure>', '  <img src="perro.jpg" alt="Perro corriendo">', '  <figcaption>Toby en la playa</figcaption>', '</figure>']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: ficha de un disco',
+          proyecto: true,
+          intro: 'Vas a armar la ficha de un álbum: tapa con epígrafe, tabla de canciones y un adelanto en audio.',
+          fuentes: [['MDN: <audio>', `${MDN}/Element/audio`], ['MDN: <thead>', `${MDN}/Element/thead`]],
+          ejercicios: [
+            teoria('El plan', 'La ficha va a tener la tapa en una `<figure>`, la lista de temas en una tabla con encabezado y duración, y un reproductor de audio con controles para escuchar un adelanto.'),
+            completar('Paso 1: la tapa con su epígrafe.', '<figure>\n  <img src="tapa.jpg" alt="Tapa del disco">\n  <__>Artaud (1973)</figcaption>\n</figure>', ['figcaption', 'caption', 'title', 'p'], ['figcaption']),
+            ordenar('Paso 2: ordená la fila de encabezados de la tabla.', ['<thead>', '  <tr>', '    <th>Tema</th>', '    <th>Duración</th>', '  </tr>', '</thead>']),
+            completar('Paso 3: una fila de datos.', '<tr>\n  <__>Todas las hojas son del viento</td>\n  <td>3:25</td>\n</tr>', ['td', 'th', 'tr', 'li'], ['td']),
+            completar('Paso 4: el adelanto con controles.', '<audio src="adelanto.mp3" __></audio>', ['controls', 'autoplay', 'loop', 'muted'], ['controls']),
+            elegir('Paso 5: ¿por qué no conviene `autoplay` en el audio?', ['Sonar sin que la persona lo pida molesta y estorba a quien usa lector de pantalla', 'Porque no existe', 'Porque solo funciona en video', 'Porque hace la página más lenta de cargar']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'formularios',
+      titulo: 'Formularios',
+      descripcion: 'Campos, etiquetas, opciones y validación sin JavaScript.',
+      lecciones: [
+        {
+          titulo: 'Campos y etiquetas',
+          intro: 'Cada `<input>` necesita un `<label>` asociado con `for` y un `name` para enviarse.',
+          fuentes: [['MDN: <label>', `${MDN}/Element/label`], ['MDN: <form>', `${MDN}/Element/form`]],
+          ejercicios: [
+            teoria('Etiquetar cada campo', 'El `<label>` dice qué se escribe en un campo. Se conecta con el atributo `for`, que tiene que coincidir con el `id` del input: así, tocar el texto pone el foco en el campo y los lectores de pantalla lo leen.\n\nEl `name` es el nombre con el que el dato viaja al enviar el formulario.', '<label for="email">Email</label>\n<input id="email" name="email" type="email">'),
+            completar('Conectá la etiqueta con su campo.', '<label __="nombre">Nombre</label>\n<input id="nombre" name="nombre">', ['for', 'id', 'name', 'to'], ['for']),
+            elegir('¿Qué atributo define con qué nombre se envía el dato?', ['name', 'id', 'label', 'value']),
+            elegir('¿Qué `type` muestra un teclado numérico en el celular?', ['number', 'text', 'digits', 'numeric']),
+            teoria('Opciones', 'Para elegir entre opciones hay tres herramientas: `<select>` con `<option>` (una lista desplegable), `type="radio"` (una sola opción a la vista) y `type="checkbox"` (varias a la vez).'),
+            ordenar('Ordená un desplegable de provincias.', ['<select name="provincia">', '  <option>Córdoba</option>', '  <option>Mendoza</option>', '</select>']),
+            elegir('Para elegir varios temas de interés a la vez, ¿qué usás?', ['type="checkbox"', 'type="radio"', 'Un <select> simple', 'type="text"']),
+          ],
+        },
+        {
+          titulo: 'Validación nativa',
+          intro: 'El navegador valida solo: `required`, `minlength`, `min`, `max` y los tipos `email` o `url`.',
+          fuentes: [['MDN: Validación de formularios', 'https://developer.mozilla.org/es/docs/Learn/Forms/Form_validation'], ['MDN: atributo required', `${MDN}/Attributes/required`]],
+          ejercicios: [
+            teoria('Validar sin programar', 'Antes de enviar, el navegador revisa los atributos: `required` (obligatorio), `minlength` (largo mínimo), `min` y `max` (rango de números) y el `type` (un `email` tiene que tener arroba). Si algo falla, muestra el error y no envía.\n\nIgual hay que volver a validar en el servidor: cualquiera puede saltear el navegador.', '<input type="email" name="email" required>\n<input type="number" name="edad" min="18" max="99">'),
+            completar('Hacé que el campo sea obligatorio.', '<input name="nombre" __>', ['required', 'needed', 'mandatory', 'validate'], ['required']),
+            completar('La contraseña tiene que tener al menos 8 caracteres.', '<input type="password" name="clave" __="8">', ['minlength', 'min', 'length', 'size'], ['minlength']),
+            elegir('¿Alcanza con validar en el navegador?', ['No: también hay que validar en el servidor', 'Sí, siempre', 'Sí, si el campo es required', 'Solo con type="email"']),
+            completar('Para textos largos, usá un área de texto.', '<__ name="mensaje" rows="4"></textarea>', ['textarea', 'input', 'text', 'area'], ['textarea']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: formulario de inscripción',
+          proyecto: true,
+          intro: 'Vas a armar la inscripción a un curso, con campos etiquetados, opciones y validación.',
+          fuentes: [['MDN: <select>', `${MDN}/Element/select`], ['MDN: <button>', `${MDN}/Element/button`]],
+          ejercicios: [
+            teoria('El plan', 'El formulario pide nombre (obligatorio), email (obligatorio y con formato), el turno del curso (mañana o tarde, una sola opción) y un botón para enviar. Cada campo, con su etiqueta.'),
+            completar('Paso 1: el formulario envía a `/inscripcion` con el método para datos nuevos.', '<form action="/inscripcion" method="__">\n</form>', ['post', 'get', 'send', 'put'], ['post']),
+            completar('Paso 2: el nombre, etiquetado y obligatorio.', '<label for="nombre">Nombre</label>\n<input id="nombre" name="nombre" __>', ['required', 'for', 'alt', 'href'], ['required']),
+            completar('Paso 3: el email con el tipo correcto.', '<label for="email">Email</label>\n<input id="email" name="email" type="__" required>', ['email', 'text', 'mail', 'url'], ['email']),
+            ordenar('Paso 4: el turno, una sola opción con botones de radio que comparten `name`.', ['<p>Turno</p>', '<label><input type="radio" name="turno" value="manana"> Mañana</label>', '<label><input type="radio" name="turno" value="tarde"> Tarde</label>']),
+            completar('Paso 5: el botón que envía.', '<button type="__">Inscribirme</button>', ['submit', 'reset', 'button', 'send'], ['submit']),
           ],
         },
       ],

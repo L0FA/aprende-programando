@@ -54,6 +54,8 @@ for (const l of lenguajes) {
             assert.ok(e.fichas.length > huecos, `${donde}: faltan fichas de distracción`);
             assert.equal(new Set(e.fichas).size, e.fichas.length, `${donde}: fichas repetidas`);
             for (const r of e.respuesta) assert.ok(e.fichas.includes(r), `${donde}: la respuesta "${r}" no está entre las fichas`);
+            // Cada ficha se usa una sola vez en la pantalla
+            assert.equal(new Set(e.respuesta).size, e.respuesta.length, `${donde}: la misma ficha en dos huecos`);
             break;
           }
           case 'ordenar':
