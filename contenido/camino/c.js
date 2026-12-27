@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const REF = 'https://en.cppreference.com/w/c';
 
 export default {
   id: 'c',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, C',
           intro: 'Un programa en C arranca en `main`. `printf` viene de la librería `stdio.h`.',
+          fuentes: [['cppreference: main (en inglés)', `${REF}/language/main_function`], ['Manual de C de GNU (en inglés)', 'https://www.gnu.org/software/gnu-c-manual/gnu-c-manual.html']],
           ejercicios: [
+            teoria('Cerca de la máquina', 'C se compila a código de máquina: el resultado corre muy rápido y sin nada en el medio. Por eso se usa en sistemas operativos y microcontroladores. A cambio, vos manejás detalles que otros lenguajes resuelven solos, como la memoria.', '#include <stdio.h>\n\nint main(void) {\n    printf("Hola mundo\\n");\n    return 0;\n}'),
             completar('Terminá el mensaje con un salto de línea.', 'printf("Hola mundo__");', ['\\n', '/n', '\\t', 'nl'], ['\\n']),
             completar('Incluí la librería de entrada y salida.', '#include <__>', ['stdio.h', 'iostream', 'stdlib', 'print.h'], ['stdio.h']),
             ordenar('Ordená el programa.', ['#include <stdio.h>', 'int main(void) {', '    printf("Hola\\n");', '    return 0;', '}']),
+            teoria('El valor de main', '`main` devuelve un número al sistema operativo: 0 significa "terminé bien" y cualquier otro valor, que hubo un problema. Los scripts y otros programas usan ese número para saber cómo te fue.'),
             elegir('¿Qué devuelve `main` cuando todo salió bien?', ['0', '1', '-1', 'true']),
             elegir('¿Cómo se ejecuta un programa en C?', ['Se compila a código de máquina y después se corre', 'Lo interpreta el navegador', 'Se ejecuta dentro de Python', 'No hace falta compilarlo']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Tipos y printf',
           intro: '`int`, `double` y `char` son tipos básicos. En `printf`, `%d` muestra un entero y `%f` un decimal.',
+          fuentes: [['cppreference: printf (en inglés)', `${REF}/io/fprintf`], ['cppreference: tipos aritméticos (en inglés)', `${REF}/language/arithmetic_types`]],
           ejercicios: [
+            teoria('Tipos y formatos', 'Los tipos básicos son `int` (enteros), `double` (decimales) y `char` (un carácter, entre comillas simples). `printf` no adivina el tipo: cada valor necesita su marcador en el texto, `%d` para enteros, `%f` para decimales, `%c` para caracteres y `%s` para textos.', 'int edad = 30;\ndouble altura = 1.65;\nprintf("%d años, %.2f m\\n", edad, altura);'),
             elegir('¿Qué tipo guarda un número entero?', ['int', 'integer', 'num', 'whole']),
             completar('Mostrá la edad.', 'int edad = 30;\nprintf("%__\\n", edad);', ['d', 's', 'f', 'c'], ['d']),
             elegir('¿Qué formato de printf muestra un double?', ['%f', '%d', '%s', '%c']),
+            teoria('Constantes', '`const` hace que una variable no se pueda modificar después de inicializarla. Si el código intenta cambiarla, el compilador lo rechaza.'),
             elegir("¿Qué tipo guarda un solo carácter como 'a'?", ['char', 'string', 'letter', 'byte']),
             completar('Declará una constante.', '__ int MAXIMO = 100;', ['const', 'final', 'let', 'fixed'], ['const']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Bucles y punteros',
           intro: 'Un puntero guarda la dirección de memoria de otra variable. `&x` es la dirección de x.',
+          fuentes: [['cppreference: punteros (en inglés)', `${REF}/language/pointer`], ['cppreference: for (en inglés)', `${REF}/language/for`]],
           ejercicios: [
+            teoria('Direcciones', 'Cada variable vive en una posición de la memoria. `&x` da esa dirección y un puntero (`int *p`) la guarda. Con `*p` leés o cambiás el valor que está ahí. Es lo que hace a C poderoso y también fácil de romper.', 'int x = 5;\nint *p = &x;\n*p = 8;          // ahora x vale 8\nprintf("%d\\n", x);'),
             ordenar('Ordená el bucle que muestra 0, 1 y 2.', ['for (int i = 0; i < 3; i++) {', '    printf("%d\\n", i);', '}']),
             elegir('¿Qué guarda un puntero?', ['Una dirección de memoria', 'Un texto', 'Una función nueva', 'Un número decimal']),
             completar('Guardá en `p` la dirección de `x`.', 'int x = 5;\nint *p = __x;', ['&', '*', '#', '@'], ['&']),
+            teoria('Textos en C', 'C no tiene un tipo de texto: un texto es un array de `char` que termina con el carácter nulo `\'\\0\'`. Las funciones de texto recorren hasta encontrarlo.'),
             elegir('¿Cómo se marca el final de un texto en C?', ["Con el carácter '\\0'", 'Con un punto', 'Con punto y coma', 'No se marca']),
             completar('Restale 1 a `n` en cada vuelta.', 'while (n > 0) {\n    n__;\n}', ['--', '++', '**', '//'], ['--']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: tabla de conversión',
+          proyecto: true,
+          intro: 'Vas a escribir un programa que muestra una tabla de kilómetros a millas con formato alineado.',
+          fuentes: [['cppreference: especificadores de formato (en inglés)', `${REF}/io/fprintf`]],
+          ejercicios: [
+            teoria('El plan', 'Una constante guarda el factor de conversión (1 km = 0.621371 millas). Un `for` recorre de 5 en 5 hasta 50 y `printf` muestra cada fila con dos decimales y columnas alineadas.'),
+            completar('Paso 1: el factor de conversión, que no cambia.', '__ double KM_A_MILLAS = 0.621371;', ['const', 'final', 'static', 'let'], ['const']),
+            ordenar('Paso 2: ordená el bucle de 5 en 5.', ['for (int km = 5; km <= 50; km += 5) {', '    double millas = km * KM_A_MILLAS;', '    printf("%3d km = %6.2f mi\\n", km, millas);', '}']),
+            completar('Paso 3: el marcador de un decimal con dos cifras.', 'printf("%.2__\\n", millas);', ['f', 'd', 's', 'c'], ['f']),
+            elegir('Paso 4: ¿qué hace el `3` en `%3d`?', ['Reserva 3 lugares para alinear el número', 'Muestra 3 decimales', 'Repite 3 veces', 'Multiplica por 3']),
+            elegir('Paso 5: ¿cuántas filas muestra el bucle?', ['10', '50', '5', '11']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'funciones',
+      titulo: 'Funciones y arrays',
+      descripcion: 'Dividir el programa en funciones y trabajar con arrays y cadenas.',
+      lecciones: [
+        {
+          titulo: 'Funciones',
+          intro: 'Una función declara qué devuelve y qué recibe. El prototipo la anuncia antes de usarla.',
+          fuentes: [['cppreference: funciones (en inglés)', `${REF}/language/functions`]],
+          ejercicios: [
+            teoria('Dividir en partes', 'Una función tiene tipo de retorno, nombre y parámetros con tipo. C lee el archivo de arriba hacia abajo: si usás una función antes de definirla, hay que anunciarla con un prototipo, que es la primera línea sin el cuerpo.', 'double promedio(int a, int b);  // prototipo\n\nint main(void) {\n    printf("%.1f\\n", promedio(4, 7));\n    return 0;\n}\n\ndouble promedio(int a, int b) {\n    return (a + b) / 2.0;\n}'),
+            completar('La función no devuelve nada.', '__ saludar(void) {\n    printf("Hola\\n");\n}', ['void', 'int', 'null', 'empty'], ['void']),
+            elegir('¿Para qué sirve un prototipo?', ['Para usar una función antes de su definición', 'Para hacerla más rápida', 'Para que sea privada', 'Para documentarla']),
+            elegir('¿Por qué `(a + b) / 2.0` y no `/ 2`?', ['Con 2.0 la división da decimales; con 2 se trunca', 'Es lo mismo', 'Porque 2 da error', 'Para redondear']),
+            completar('Devolvé el cuadrado.', 'int cuadrado(int n) {\n    __ n * n;\n}', ['return', 'printf', 'give', 'yield'], ['return']),
+          ],
+        },
+        {
+          titulo: 'Arrays y cadenas',
+          intro: 'Un array reserva varios valores seguidos. Las cadenas son arrays de `char` y se manejan con `string.h`.',
+          fuentes: [['cppreference: arrays (en inglés)', `${REF}/language/array`], ['cppreference: cadenas de bytes (en inglés)', `${REF}/string/byte`]],
+          ejercicios: [
+            teoria('Arrays', 'Un array tiene tamaño fijo y no sabe cuánto mide: si leés fuera de sus límites, C no avisa y lee basura (o rompe el programa). Por eso el tamaño se pasa aparte a las funciones.', 'int notas[4] = {7, 4, 9, 6};\nfor (int i = 0; i < 4; i++) {\n    printf("%d\\n", notas[i]);\n}'),
+            completar('Declará un array de 5 enteros.', 'int numeros__;', ['[5]', '(5)', '{5}', '<5>'], ['[5]']),
+            elegir('¿Qué pasa si leés `notas[10]` en un array de 4?', ['C no avisa y el comportamiento es indefinido', 'Da 0', 'Error de compilación', 'Agranda el array']),
+            teoria('Cadenas seguras', '`strlen` cuenta caracteres hasta el `\\0`. Copiar textos con `strcpy` en un array chico pisa memoria ajena: es la causa de muchos agujeros de seguridad. `snprintf` copia con límite y siempre termina la cadena.', 'char nombre[8];\nsnprintf(nombre, sizeof nombre, "%s", "Ada Lovelace");\n// queda "Ada Lov", sin desbordar'),
+            completar('Contá los caracteres del texto.', 'size_t n = __(nombre);', ['strlen', 'length', 'size', 'count'], ['strlen']),
+            elegir('¿Por qué conviene `snprintf` en vez de `strcpy`?', ['Porque respeta el tamaño del destino', 'Porque es más corto', 'Porque convierte a mayúsculas', 'No hay diferencia']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: estadísticas de temperaturas',
+          proyecto: true,
+          intro: 'Con las temperaturas de una semana vas a calcular promedio, máxima y días de calor, cada cosa en su función.',
+          fuentes: [['cppreference: sizeof (en inglés)', `${REF}/language/sizeof`]],
+          ejercicios: [
+            teoria('El plan', 'Un array de 7 temperaturas y tres funciones que reciben el array y su tamaño: `promedio`, `maxima` y `dias_calor` (las de más de 30 grados). `main` las llama y muestra los resultados.'),
+            completar('Paso 1: la función recibe el array y cuántos elementos tiene.', 'double promedio(const double t[], __ n);', ['int', 'void', 'char', 'double[]'], ['int']),
+            ordenar('Paso 2: ordená el cuerpo del promedio.', ['double suma = 0;', 'for (int i = 0; i < n; i++) suma += t[i];', 'return suma / n;']),
+            completar('Paso 3: la máxima empieza por el primer valor.', 'double max = t[__];\nfor (int i = 1; i < n; i++) if (t[i] > max) max = t[i];', ['0', '1', 'n', '-1'], ['0']),
+            completar('Paso 4: el tamaño del array sin escribirlo a mano.', 'int n = sizeof temps / __ temps[0];', ['sizeof', 'strlen', 'length', 'count'], ['sizeof']),
+            elegir('Paso 5: ¿por qué el parámetro es `const double t[]`?', ['Para prometer que la función no modifica el array', 'Para que sea más rápido', 'Porque es obligatorio', 'Para copiarlo']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'memoria',
+      titulo: 'Memoria',
+      descripcion: 'Punteros a fondo y memoria dinámica.',
+      lecciones: [
+        {
+          titulo: 'Punteros a fondo',
+          intro: 'Pasar un puntero a una función le permite modificar la variable original.',
+          fuentes: [['cppreference: operadores de acceso (en inglés)', `${REF}/language/operator_member_access`]],
+          ejercicios: [
+            teoria('Copias y originales', 'En C los argumentos se pasan por copia: si una función cambia su parámetro, el original no se entera. Para modificar el original se pasa su dirección y la función trabaja con el puntero.', 'void duplicar(int *n) {\n    *n = *n * 2;\n}\n\nint x = 4;\nduplicar(&x);   // x vale 8'),
+            completar('Pasá la dirección de x.', 'duplicar(__x);', ['&', '*', '#', ''], ['&']),
+            elegir('Si una función recibe `int n` y hace `n = 0`, ¿qué pasa con la variable original?', ['No cambia', 'Queda en 0', 'Da error', 'Se borra']),
+            teoria('NULL', 'Un puntero que no apunta a nada vale `NULL`. Usar `*p` cuando `p` es `NULL` rompe el programa, así que antes de usar un puntero que puede faltar, se revisa.', 'if (p != NULL) {\n    printf("%d\\n", *p);\n}'),
+            ordenar('Ordená el intercambio de dos valores.', ['void intercambiar(int *a, int *b) {', '    int tmp = *a;', '    *a = *b;', '    *b = tmp;', '}']),
+            elegir('¿Qué pasa al usar `*p` si p es NULL?', ['El programa se rompe', 'Devuelve 0', 'No pasa nada', 'Se crea la variable']),
+          ],
+        },
+        {
+          titulo: 'Memoria dinámica',
+          intro: '`malloc` pide memoria mientras corre el programa y `free` la devuelve.',
+          fuentes: [['cppreference: malloc (en inglés)', `${REF}/memory/malloc`], ['cppreference: free (en inglés)', `${REF}/memory/free`]],
+          ejercicios: [
+            teoria('Pedir y devolver', 'Cuando no sabés de antemano cuánta memoria vas a necesitar, `malloc` la pide al sistema y devuelve un puntero (o `NULL` si no hay). Esa memoria es tuya hasta que la devolvés con `free`. Si te olvidás, el programa pierde memoria: es una fuga.', 'int *datos = malloc(n * sizeof *datos);\nif (datos == NULL) return 1;\n/* usar datos[0] ... datos[n - 1] */\nfree(datos);'),
+            completar('Pedí lugar para n enteros.', 'int *v = __(n * sizeof(int));', ['malloc', 'new', 'alloc', 'reserve'], ['malloc']),
+            completar('Devolvé la memoria.', '__(v);', ['free', 'delete', 'release', 'drop'], ['free']),
+            elegir('¿Qué devuelve `malloc` si no hay memoria?', ['NULL', '0 bytes', 'Un error de compilación', 'Memoria de otro programa']),
+            elegir('¿Qué es una fuga de memoria?', ['Memoria pedida que nunca se libera', 'Un puntero a NULL', 'Un array chico', 'Una variable sin usar']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: lista que crece',
+          proyecto: true,
+          intro: 'Vas a programar un array dinámico que duplica su capacidad cuando se llena, como hacen las listas de otros lenguajes.',
+          fuentes: [['cppreference: realloc (en inglés)', `${REF}/memory/realloc`]],
+          ejercicios: [
+            teoria('El plan', 'Una lista guarda un puntero a los datos, cuántos hay y cuánto lugar tiene. Al agregar, si está llena, `realloc` agranda el bloque al doble. Al final se libera todo.'),
+            ordenar('Paso 1: ordená la estructura de la lista.', ['typedef struct {', '    int *datos;', '    int cantidad;', '    int capacidad;', '} Lista;']),
+            completar('Paso 2: si está llena, duplicá la capacidad.', 'if (l->cantidad == l->capacidad) {\n    l->capacidad *= 2;\n    l->datos = __(l->datos, l->capacidad * sizeof(int));\n}', ['realloc', 'malloc', 'free', 'resize'], ['realloc']),
+            completar('Paso 3: guardá el valor al final y sumá uno.', 'l->datos[l->__++] = valor;', ['cantidad', 'capacidad', 'datos', 'fin'], ['cantidad']),
+            completar('Paso 4: al terminar, liberá los datos.', 'free(l->__);', ['datos', 'cantidad', 'l', 'capacidad'], ['datos']),
+            elegir('Paso 5: ¿por qué duplicar y no sumar de a uno?', ['Para no llamar a realloc en cada agregado', 'Porque realloc solo duplica', 'Para gastar menos memoria', 'Da lo mismo']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'structs',
+      titulo: 'Structs y archivos',
+      descripcion: 'Agrupar datos en estructuras y guardarlos en archivos.',
+      lecciones: [
+        {
+          titulo: 'Structs',
+          intro: 'Un `struct` agrupa varios datos relacionados bajo un mismo tipo.',
+          fuentes: [['cppreference: struct (en inglés)', `${REF}/language/struct`]],
+          ejercicios: [
+            teoria('Agrupar datos', 'Un `struct` define un tipo nuevo con campos: un alumno tiene nombre, legajo y promedio. Con `typedef` le das un nombre corto. Los campos se leen con punto, o con flecha (`->`) si tenés un puntero.', 'typedef struct {\n    char nombre[40];\n    int legajo;\n    double promedio;\n} Alumno;\n\nAlumno a = {"Ada", 101, 8.5};\nprintf("%s\\n", a.nombre);'),
+            completar('Leé el campo del struct.', 'printf("%d\\n", alumno__legajo);', ['.', '->', '::', '#'], ['.']),
+            completar('Con un puntero se usa flecha.', 'Alumno *p = &alumno;\nprintf("%d\\n", p__legajo);', ['->', '.', '::', '*'], ['->']),
+            elegir('¿Qué hace `typedef`?', ['Le da un nombre nuevo a un tipo', 'Crea una variable', 'Reserva memoria', 'Importa una librería']),
+            elegir('¿Qué es `p->legajo`?', ['Lo mismo que (*p).legajo', 'Una resta', 'Una comparación', 'Un error']),
+          ],
+        },
+        {
+          titulo: 'Archivos',
+          intro: '`fopen` abre un archivo, `fprintf` y `fgets` escriben y leen, y `fclose` lo cierra.',
+          fuentes: [['cppreference: fopen (en inglés)', `${REF}/io/fopen`], ['cppreference: fgets (en inglés)', `${REF}/io/fgets`]],
+          ejercicios: [
+            teoria('Leer y escribir archivos', '`fopen(nombre, modo)` abre un archivo: `"w"` para escribir (lo pisa), `"a"` para agregar al final y `"r"` para leer. Devuelve `NULL` si falla. Después `fprintf` escribe como `printf`, `fgets` lee una línea y `fclose` cierra.', 'FILE *f = fopen("notas.txt", "w");\nif (f == NULL) return 1;\nfprintf(f, "Ada %d\\n", 9);\nfclose(f);'),
+            completar('Abrí el archivo para agregar al final.', 'FILE *f = fopen("log.txt", "__");', ['a', 'w', 'r', 'x'], ['a']),
+            elegir('¿Qué hace el modo "w" con un archivo que ya existe?', ['Lo vacía y escribe desde cero', 'Agrega al final', 'Da error', 'Lo lee']),
+            teoria('Siempre revisar y cerrar', 'Abrir un archivo puede fallar (no existe, no hay permiso), así que siempre se revisa si `fopen` devolvió `NULL`. Y siempre se cierra con `fclose`: hasta entonces, parte de lo escrito puede no estar en el disco.'),
+            completar('Cerrá el archivo.', '__(f);', ['fclose', 'close', 'free', 'fend'], ['fclose']),
+            elegir('¿Qué devuelve `fopen` si el archivo no existe y abrís en modo "r"?', ['NULL', 'Un archivo vacío', '0 bytes', 'Lo crea']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: registro de alumnos',
+          proyecto: true,
+          intro: 'Vas a guardar alumnos en un archivo de texto y volver a leerlos, usando structs.',
+          fuentes: [['cppreference: fscanf (en inglés)', `${REF}/io/fscanf`]],
+          ejercicios: [
+            teoria('El plan', 'Un array de `Alumno` se guarda en `alumnos.txt`, una línea por alumno con legajo y promedio. Después el programa abre el archivo en modo lectura y los vuelve a cargar.'),
+            completar('Paso 1: abrí el archivo para escribir y revisá el error.', 'FILE *f = fopen("alumnos.txt", "w");\nif (f == __) return 1;', ['NULL', '0', 'EOF', 'false'], ['NULL']),
+            ordenar('Paso 2: ordená la escritura de cada alumno.', ['for (int i = 0; i < n; i++) {', '    fprintf(f, "%d %.2f\\n", lista[i].legajo, lista[i].promedio);', '}', 'fclose(f);']),
+            completar('Paso 3: abrí el archivo para leer.', 'f = fopen("alumnos.txt", "__");', ['r', 'w', 'a', 'x'], ['r']),
+            completar('Paso 4: leé mientras haya datos.', 'while (fscanf(f, "%d %lf", &a.legajo, &a.promedio) == __) {\n    printf("%d: %.2f\\n", a.legajo, a.promedio);\n}', ['2', '1', '0', 'EOF'], ['2']),
+            elegir('Paso 5: ¿por qué se compara con 2?', ['fscanf devuelve cuántos valores pudo leer', 'Porque hay dos alumnos', 'Por convención', 'Para leer de a dos líneas']),
           ],
         },
       ],

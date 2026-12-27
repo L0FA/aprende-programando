@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const REF = 'https://en.cppreference.com/w/cpp';
 
 export default {
   id: 'cpp',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, C++',
           intro: '`std::cout << ...` muestra datos y `std::cin >> ...` los lee del teclado.',
+          fuentes: [['cppreference: std::cout (en inglés)', `${REF}/io/cout`]],
           ejercicios: [
+            teoria('C con superpoderes', 'C++ nació como una extensión de C: compila a código de máquina, es igual de rápido y suma clases, plantillas y una biblioteca estándar enorme. Se usa en motores de videojuegos, navegadores y programas que necesitan mucho rendimiento.', '#include <iostream>\n\nint main() {\n    std::cout << "Hola mundo" << std::endl;\n    return 0;\n}'),
             completar('Mostrá el mensaje.', 'std::cout __ "Hola mundo" << std::endl;', ['<<', '>>', '->', '::'], ['<<']),
             completar('Incluí la librería de entrada y salida.', '#include <__>', ['iostream', 'stdio', 'console', 'print'], ['iostream']),
             elegir('¿Qué hace `std::endl`?', ['Termina la línea', 'Termina el programa', 'Borra la pantalla', 'Lee del teclado']),
+            teoria('Flujos', '`std::cout` es la salida y `std::cin` la entrada. `<<` manda datos a la salida y `>>` los toma de la entrada: las flechas muestran hacia dónde viajan. `std::` indica que vienen de la biblioteca estándar.', 'int edad;\nstd::cin >> edad;\nstd::cout << "Tenés " << edad << " años\\n";'),
             elegir('¿Qué operador se usa con `std::cin` para leer?', ['>>', '<<', '=>', '<-']),
             ordenar('Ordená el programa.', ['#include <iostream>', 'int main() {', '    std::cout << "Hola";', '    return 0;', '}']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Tipos modernos',
           intro: '`std::string` guarda textos, `std::vector` es una lista que crece y `auto` deduce el tipo.',
+          fuentes: [['cppreference: std::string (en inglés)', `${REF}/string/basic_string`], ['cppreference: std::vector (en inglés)', `${REF}/container/vector`]],
           ejercicios: [
+            teoria('Lo que C no tenía', '`std::string` maneja textos sin preocuparte por el tamaño ni el `\\0`. `std::vector<T>` es un array que crece solo con `push_back`. `auto` deja que el compilador deduzca el tipo cuando es obvio.', 'std::string nombre = "Ada";\nstd::vector<int> notas = {7, 9};\nnotas.push_back(10);\nauto total = notas.size(); // 3'),
             completar('Declará un texto.', 'std::__ nombre = "Ada";', ['string', 'text', 'str', 'char'], ['string']),
             elegir('¿Qué palabra deduce el tipo automáticamente?', ['auto', 'var', 'let', 'any']),
             completar('Agregá el 10 al final del vector.', 'std::vector<int> notas;\nnotas.__(10);', ['push_back', 'push', 'append', 'add'], ['push_back']),
+            teoria('Referencias', 'Una referencia (`int& r = x;`) es otro nombre para la misma variable: cambiar `r` cambia `x`. Se usa mucho en parámetros, para que una función trabaje con el original sin copiarlo.'),
             elegir('¿Qué es `int& r = x;`?', ['Otro nombre para la misma variable x', 'Una copia de x', 'Un puntero nulo', 'Un error']),
             elegir('¿C++ puede usar código escrito en C?', ['Sí, en gran medida', 'No, nunca', 'Solo en Windows', 'Solo a través de Python']),
           ],
@@ -38,12 +46,164 @@ export default {
         {
           titulo: 'Clases',
           intro: 'Una clase agrupa datos y funciones. Al crear un objeto se ejecuta su constructor.',
+          fuentes: [['cppreference: clases (en inglés)', `${REF}/language/classes`], ['cppreference: for por rango (en inglés)', `${REF}/language/range-for`]],
           ejercicios: [
+            teoria('Datos y comportamiento', 'Una clase junta datos (atributos) y funciones (métodos). Lo que está en `public:` se usa desde afuera; lo que está en `private:`, solo desde adentro. La definición termina con llave y punto y coma.', 'class Perro {\npublic:\n    void ladrar() { std::cout << "Guau\\n"; }\n};\n\nPerro p;\np.ladrar();'),
             ordenar('Ordená la clase.', ['class Perro {', 'public:', '    void ladrar() { std::cout << "Guau"; }', '};']),
             elegir('¿Con qué termina la definición de una clase?', ['}; (llave y punto y coma)', '} (solo la llave)', 'end;', 'Un punto']),
             completar('Llamá al método del objeto.', 'Perro p;\np__ladrar();', ['.', '->', '::', '#'], ['.']),
             elegir('¿Qué se ejecuta al crear un objeto?', ['El constructor', 'El destructor', 'main', 'Nada']),
             completar('Recorré el vector.', 'for (int n __ notas) {\n    std::cout << n;\n}', [':', 'in', 'of', '='], [':']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: lista de compras',
+          proyecto: true,
+          intro: 'Vas a armar una lista de compras con `std::vector<std::string>`: agregar, mostrar numerado y contar.',
+          fuentes: [['cppreference: std::vector::push_back (en inglés)', `${REF}/container/vector/push_back`]],
+          ejercicios: [
+            teoria('El plan', 'La lista es un `std::vector<std::string>`. El programa agrega productos, los muestra numerados desde 1 y dice cuántos hay. Si la lista está vacía, lo avisa.'),
+            completar('Paso 1: la lista de textos.', 'std::vector<std::__> compras;', ['string', 'char', 'text', 'vector'], ['string']),
+            ordenar('Paso 2: ordená la carga de productos.', ['compras.push_back("Yerba");', 'compras.push_back("Pan");', 'compras.push_back("Queso");']),
+            completar('Paso 3: si está vacía, avisá.', 'if (compras.__()) {\n    std::cout << "No hay nada para comprar\\n";\n}', ['empty', 'size', 'null', 'clear'], ['empty']),
+            ordenar('Paso 4: ordená el listado numerado.', ['for (size_t i = 0; i < compras.size(); i++) {', '    std::cout << i + 1 << ". " << compras[i] << "\\n";', '}']),
+            elegir('Paso 5: ¿qué muestra la primera línea del listado?', ['1. Yerba', '0. Yerba', 'Yerba', '1. Pan']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'stl',
+      titulo: 'Biblioteca estándar',
+      descripcion: 'Contenedores, algoritmos y funciones lambda.',
+      lecciones: [
+        {
+          titulo: 'Contenedores',
+          intro: '`std::vector` guarda en orden y `std::map` asocia claves con valores, siempre ordenadas.',
+          fuentes: [['cppreference: std::map (en inglés)', `${REF}/container/map`], ['cppreference: contenedores (en inglés)', `${REF}/container`]],
+          ejercicios: [
+            teoria('Elegir el contenedor', 'La biblioteca estándar trae contenedores para cada caso: `std::vector` es la opción por defecto (elementos en orden, acceso rápido por posición) y `std::map` asocia claves con valores y las mantiene ordenadas. `std::unordered_map` hace lo mismo sin orden, más rápido.', 'std::map<std::string, int> stock;\nstock["tornillos"] = 120;\nstock["tuercas"] += 50;\nstd::cout << stock["tornillos"] << "\\n";'),
+            completar('Un mapa de nombre a edad.', 'std::__<std::string, int> edades;', ['map', 'vector', 'list', 'dict'], ['map']),
+            elegir('¿Qué contenedor conviene por defecto para una lista?', ['std::vector', 'std::map', 'std::list', 'Un array de C']),
+            completar('Recorré el mapa con desestructuración.', 'for (const auto& [nombre, edad] __ edades) {\n    std::cout << nombre << ": " << edad << "\\n";\n}', [':', 'in', 'of', '='], [':']),
+            elegir('¿En qué orden recorre un `std::map`?', ['Por clave, ordenado', 'En el orden en que se agregaron', 'Al azar', 'Por valor']),
+          ],
+        },
+        {
+          titulo: 'Algoritmos y lambdas',
+          intro: '`<algorithm>` trae `sort`, `find_if`, `count_if` y más. Una lambda es una función escrita en el lugar.',
+          fuentes: [['cppreference: algoritmos (en inglés)', `${REF}/algorithm`], ['cppreference: lambdas (en inglés)', `${REF}/language/lambda`]],
+          ejercicios: [
+            teoria('No reinventar', 'Ordenar, buscar o contar ya está resuelto en `<algorithm>`, probado y optimizado. Los algoritmos trabajan con rangos: desde `begin()` hasta `end()`. Muchos reciben una función que decide algo; una lambda la escribe en el lugar.', 'std::sort(v.begin(), v.end());\nint pares = std::count_if(v.begin(), v.end(),\n    [](int n) { return n % 2 == 0; });'),
+            completar('Ordená el vector.', 'std::__(notas.begin(), notas.end());', ['sort', 'order', 'arrange', 'qsort'], ['sort']),
+            completar('Completá la lambda.', 'auto doble = [](int n) { __ n * 2; };', ['return', 'yield', 'give', '=>'], ['return']),
+            elegir('¿Qué significa el `[]` al principio de una lambda?', ['Qué variables de afuera captura', 'Que devuelve un array', 'Que no recibe parámetros', 'Que es privada']),
+            completar('Ordená de mayor a menor con una lambda.', 'std::sort(v.begin(), v.end(), [](int a, int b) { return a __ b; });', ['>', '<', '==', '>='], ['>']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: ranking de puntajes',
+          proyecto: true,
+          intro: 'Vas a armar la tabla de posiciones de un juego: ordenar jugadores por puntaje y buscar uno.',
+          fuentes: [['cppreference: std::find_if (en inglés)', `${REF}/algorithm/find`]],
+          ejercicios: [
+            teoria('El plan', 'Cada jugador es un `struct` con nombre y puntaje, guardados en un vector. Vas a ordenarlo de mayor a menor con una lambda, mostrar el podio y buscar a un jugador por nombre.'),
+            ordenar('Paso 1: ordená el struct del jugador.', ['struct Jugador {', '    std::string nombre;', '    int puntaje;', '};']),
+            completar('Paso 2: ordená por puntaje, de mayor a menor.', 'std::sort(t.begin(), t.end(), [](const Jugador& a, const Jugador& b) {\n    return a.puntaje __ b.puntaje;\n});', ['>', '<', '==', '!='], ['>']),
+            completar('Paso 3: mostrá solo los tres primeros.', 'for (size_t i = 0; i < std::__(t.size(), size_t{3}); i++) {\n    std::cout << i + 1 << ". " << t[i].nombre << "\\n";\n}', ['min', 'max', 'size', 'clamp'], ['min']),
+            completar('Paso 4: buscá a "Ada".', 'auto it = std::__(t.begin(), t.end(), [](const Jugador& j) { return j.nombre == "Ada"; });', ['find_if', 'count_if', 'sort', 'search'], ['find_if']),
+            elegir('Paso 5: ¿cómo sabés si `find_if` no lo encontró?', ['Si it == t.end()', 'Si it es NULL', 'Si it == 0', 'Lanza una excepción']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'objetos',
+      titulo: 'Objetos',
+      descripcion: 'Constructores, encapsulamiento, herencia y polimorfismo.',
+      lecciones: [
+        {
+          titulo: 'Constructores y encapsulamiento',
+          intro: 'El constructor inicializa el objeto; con lista de inicialización y `private` el objeto nace válido y se protege.',
+          fuentes: [['cppreference: constructores (en inglés)', `${REF}/language/constructor`], ['cppreference: especificadores de acceso (en inglés)', `${REF}/language/access`]],
+          ejercicios: [
+            teoria('Nacer completo', 'El constructor tiene el nombre de la clase y prepara el objeto. La lista de inicialización (después de los dos puntos) asigna los atributos antes de entrar al cuerpo. Los atributos privados solo se tocan desde los métodos de la clase.', 'class Cuenta {\npublic:\n    explicit Cuenta(std::string titular) : titular_(std::move(titular)) {}\n    double saldo() const { return saldo_; }\nprivate:\n    std::string titular_;\n    double saldo_ = 0;\n};'),
+            completar('Que el saldo solo se toque desde la clase.', 'class Cuenta {\n__:\n    double saldo_ = 0;\n};', ['private', 'public', 'static', 'hidden'], ['private']),
+            elegir('¿Qué indica `const` después de un método, como en `saldo() const`?', ['Que el método no modifica el objeto', 'Que devuelve una constante', 'Que es estático', 'Que no se puede llamar']),
+            completar('Lista de inicialización.', 'Punto(int x, int y) __ x_(x), y_(y) {}', [':', '=', '->', '::'], [':']),
+            elegir('¿Para qué sirve `explicit` en un constructor de un parámetro?', ['Evita conversiones automáticas sin querer', 'Lo hace público', 'Lo hace más rápido', 'Es obligatorio']),
+          ],
+        },
+        {
+          titulo: 'Herencia y virtual',
+          intro: 'Una clase hereda de otra con `: public Base`. Los métodos `virtual` se pueden reemplazar con `override`.',
+          fuentes: [['cppreference: funciones virtuales (en inglés)', `${REF}/language/virtual`], ['cppreference: clases derivadas (en inglés)', `${REF}/language/derived_class`]],
+          ejercicios: [
+            teoria('Polimorfismo', 'Si la base declara un método `virtual`, cada clase derivada puede dar su versión con `override`. Al llamar el método a través de una referencia o puntero a la base, se ejecuta la versión del objeto real. Una base con métodos virtuales necesita destructor virtual.', 'class Figura {\npublic:\n    virtual double area() const = 0;\n    virtual ~Figura() = default;\n};\nclass Cuadrado : public Figura {\npublic:\n    double area() const override { return lado * lado; }\n    double lado = 2;\n};'),
+            completar('El cuadrado hereda de Figura.', 'class Cuadrado : __ Figura { };', ['public', 'extends', 'inherits', 'virtual'], ['public']),
+            completar('Reemplazá el método de la base.', 'double area() const __ { return 3.14 * r * r; }', ['override', 'virtual', 'final', 'new'], ['override']),
+            elegir('¿Qué significa `= 0` en `virtual double area() const = 0;`?', ['Que es puro: las derivadas tienen que implementarlo', 'Que devuelve 0', 'Que está desactivado', 'Que es privado']),
+            elegir('¿Por qué la base necesita destructor virtual?', ['Para que se destruya bien el objeto derivado a través de la base', 'Por estilo', 'Para que compile', 'No hace falta nunca']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: figuras geométricas',
+          proyecto: true,
+          intro: 'Vas a calcular el área total de una colección de figuras distintas sin preguntar de qué tipo es cada una.',
+          fuentes: [['cppreference: clases abstractas (en inglés)', `${REF}/language/abstract_class`]],
+          ejercicios: [
+            teoria('El plan', 'La base abstracta `Figura` declara `area()`. `Circulo` y `Rectangulo` la implementan. Un vector de punteros a `Figura` suma todas las áreas con un solo bucle.'),
+            ordenar('Paso 1: ordená la base abstracta.', ['class Figura {', 'public:', '    virtual double area() const = 0;', '    virtual ~Figura() = default;', '};']),
+            completar('Paso 2: el rectángulo implementa su área.', 'double area() const override { return ancho __ alto; }', ['*', '+', '/', '-'], ['*']),
+            completar('Paso 3: un vector de figuras que se liberan solas.', 'std::vector<std::__<Figura>> figuras;', ['unique_ptr', 'shared', 'pointer', 'auto'], ['unique_ptr']),
+            ordenar('Paso 4: ordená la suma de áreas.', ['double total = 0;', 'for (const auto& f : figuras) {', '    total += f->area();', '}']),
+            elegir('Paso 5: ¿qué `area()` se llama para un círculo dentro del vector?', ['La de Circulo', 'La de Figura', 'Ninguna: da error', 'La primera que encuentra']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'memoria',
+      titulo: 'Memoria moderna',
+      descripcion: 'RAII, punteros inteligentes y plantillas.',
+      lecciones: [
+        {
+          titulo: 'RAII y punteros inteligentes',
+          intro: 'En C++ moderno los recursos se liberan solos al salir de alcance: eso es RAII. `std::unique_ptr` lo aplica a la memoria.',
+          fuentes: [['cppreference: RAII (en inglés)', `${REF}/language/raii`], ['cppreference: std::unique_ptr (en inglés)', `${REF}/memory/unique_ptr`]],
+          ejercicios: [
+            teoria('El destructor trabaja por vos', 'Cuando un objeto sale de alcance, se ejecuta su destructor. RAII aprovecha eso: el objeto toma un recurso (memoria, un archivo) al nacer y lo libera al morir, aunque haya un error en el medio. `std::vector`, `std::string` y los archivos ya funcionan así.', '{\n    std::ofstream archivo("datos.txt");\n    archivo << "hola";\n}  // acá el archivo se cierra solo'),
+            elegir('¿Cuándo se ejecuta el destructor de una variable local?', ['Al salir del bloque donde fue creada', 'Al terminar el programa', 'Nunca', 'Cuando lo llamás a mano']),
+            teoria('Punteros inteligentes', '`std::unique_ptr<T>` es el dueño único de un objeto en memoria dinámica y lo borra solo. Se crea con `std::make_unique`. Si hacen falta varios dueños, `std::shared_ptr` cuenta cuántos hay. En C++ moderno casi nunca se escribe `new` ni `delete`.', 'auto jugador = std::make_unique<Jugador>("Ada");\njugador->saltar();\n// se libera solo al salir de alcance'),
+            completar('Creá el objeto con un dueño único.', 'auto p = std::__<Jugador>("Ada");', ['make_unique', 'new', 'make_shared_ptr', 'alloc'], ['make_unique']),
+            elegir('¿Se puede copiar un `unique_ptr`?', ['No, solo moverlo: tiene un único dueño', 'Sí, como cualquier puntero', 'Solo si es const', 'Solo dentro de un vector']),
+            elegir('¿Qué conviene en vez de `new` y `delete` a mano?', ['std::make_unique y RAII', 'malloc y free', 'Variables globales', 'Nada: son lo moderno']),
+          ],
+        },
+        {
+          titulo: 'Plantillas',
+          intro: 'Una plantilla (`template`) escribe una función o clase una vez para muchos tipos.',
+          fuentes: [['cppreference: plantillas (en inglés)', `${REF}/language/templates`]],
+          ejercicios: [
+            teoria('Código para cualquier tipo', '`std::vector<int>` y `std::vector<std::string>` salen de la misma plantilla. Vos también podés escribirlas: el tipo va como parámetro entre `< >` y el compilador genera una versión por cada tipo que uses.', 'template <typename T>\nT mayor(T a, T b) {\n    return a > b ? a : b;\n}\n\nmayor(3, 7);        // int\nmayor(2.5, 1.0);    // double'),
+            completar('Declará la plantilla.', '__ <typename T>\nT doble(T x) { return x * 2; }', ['template', 'generic', 'typedef', 'class'], ['template']),
+            elegir('¿Qué tipo usa `mayor(2.5, 1.0)`?', ['double', 'int', 'T', 'auto']),
+            completar('Una clase plantilla de una caja.', 'template <typename T>\nclass Caja {\n    __ valor;\n};', ['T', 'auto', 'typename', 'void'], ['T']),
+            elegir('¿Cuándo se genera el código de una plantilla?', ['Al compilar, por cada tipo que se usa', 'Al ejecutar el programa', 'Nunca', 'Solo una vez para todos los tipos']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: inventario de un juego',
+          proyecto: true,
+          intro: 'Vas a escribir el inventario de un personaje: objetos que se liberan solos y una plantilla de pila.',
+          fuentes: [['cppreference: std::move (en inglés)', `${REF}/utility/move`]],
+          ejercicios: [
+            teoria('El plan', 'Cada objeto del inventario es un `unique_ptr<Item>` dentro de un vector: al soltarlo o terminar el juego, se libera solo. Además vas a escribir una plantilla `Pila<T>` para deshacer acciones.'),
+            completar('Paso 1: el inventario es dueño de sus ítems.', 'std::vector<std::unique_ptr<Item>> __;', ['inventario', 'new', 'delete', 'Item'], ['inventario']),
+            completar('Paso 2: agregá una espada.', 'inventario.push_back(std::__<Item>("Espada"));', ['make_unique', 'make_shared', 'new', 'copy'], ['make_unique']),
+            completar('Paso 3: pasá un ítem a otro personaje moviéndolo.', 'otro.push_back(std::__(inventario[0]));', ['move', 'copy', 'swap', 'give'], ['move']),
+            ordenar('Paso 4: ordená la plantilla de pila.', ['template <typename T>', 'class Pila {', '    std::vector<T> datos;', 'public:', '    void apilar(T x) { datos.push_back(std::move(x)); }', '};']),
+            elegir('Paso 5: después de mover `inventario[0]`, ¿qué queda en esa posición?', ['Un unique_ptr vacío', 'Una copia de la espada', 'Nada: la posición se borra sola', 'Un error de compilación']),
           ],
         },
       ],
