@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const TS = 'https://www.typescriptlang.org/docs/handbook';
 
 export default {
   id: 'typescript',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Tipos básicos',
           intro: 'El tipo va después del nombre y dos puntos: `let edad: number = 30;`.',
+          fuentes: [['Handbook: tipos de todos los días', `${TS}/2/everyday-types.html`]],
           ejercicios: [
+            teoria('JavaScript con tipos', 'TypeScript es JavaScript más anotaciones de tipo. Un compilador las revisa antes de ejecutar y te avisa si, por ejemplo, pasás un texto donde se esperaba un número. Después las borra y queda JavaScript común.', 'let edad: number = 30;\nlet nombre: string = "Ada";\nlet activo: boolean = true;'),
             elegir('¿Qué le agrega TypeScript a JavaScript?', ['Tipos que se revisan antes de ejecutar', 'Un navegador nuevo', 'Una base de datos', 'Estilos']),
             completar('Indicá que `edad` es un número.', 'let edad__ number = 30;', [':', '=', '->', 'as'], [':']),
             elegir('¿De qué tipo es `"hola"`?', ['string', 'String[]', 'text', 'char']),
+            teoria('Inferencia', 'No hace falta anotar todo: si escribís `let x = 5`, TypeScript deduce que `x` es `number`. Las anotaciones se ponen donde agregan información, sobre todo en los parámetros de las funciones.'),
             elegir('¿Qué pasa con `let n: number = "5";`?', ['Error de tipos al compilar', 'Funciona igual', 'n vale 5', 'Se convierte a número solo']),
             completar('Declará una lista de números.', 'const notas: __ = [7, 9, 10];', ['number[]', 'number', 'array', 'list'], ['number[]']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Interfaces y tipos',
           intro: 'Una `interface` describe la forma de un objeto. `type` crea alias y uniones como `"a" | "b"`.',
+          fuentes: [['Handbook: tipos de objeto', `${TS}/2/objects.html`]],
           ejercicios: [
+            teoria('La forma de un objeto', 'Una `interface` enumera las propiedades que tiene que tener un objeto y sus tipos. Si falta una o sobra un dato mal escrito, el compilador avisa. Un `?` después del nombre la hace opcional.', 'interface Usuario {\n  nombre: string;\n  email: string;\n  telefono?: string;\n}'),
             ordenar('Ordená: definí la interfaz y después usala.', ['interface Usuario {', '  nombre: string;', '}', 'const u: Usuario = { nombre: "Ada" };']),
             completar('Hacé opcional el teléfono.', 'interface Contacto {\n  nombre: string;\n  telefono__: string;\n}', ['?', '!', '*', '#'], ['?']),
             elegir('¿Para qué sirve una interface?', ['Describe la forma de un objeto', 'Crea un objeto nuevo', 'Importa un módulo', 'Define un estilo']),
+            teoria('Alias y uniones', '`type` le pone nombre a cualquier tipo. Con `|` armás una unión: un valor que puede ser una cosa u otra. Con textos literales, `"activo" | "baja"` limita los valores posibles y el editor los autocompleta.'),
             elegir('¿Qué palabra define un alias de tipo?', ['type', 'alias', 'def', 'typedef']),
             completar('Un estado que solo puede tener uno de tres valores.', 'type Estado = "activo" __ "pausado" | "baja";', ['|', '&', '||', 'or'], ['|']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Funciones tipadas',
           intro: 'Se tipan los parámetros y lo que devuelve: `function f(a: number): number`. Los genéricos (`<T>`) reciben un tipo.',
+          fuentes: [['Handbook: funciones', `${TS}/2/functions.html`], ['Handbook: genéricos', `${TS}/2/generics.html`]],
           ejercicios: [
+            teoria('Entradas y salidas tipadas', 'Cada parámetro lleva su tipo, y el tipo de retorno va después de los paréntesis. `void` significa que no devuelve nada útil.', 'function sumar(a: number, b: number): number {\n  return a + b;\n}\nfunction avisar(msj: string): void {\n  console.log(msj);\n}'),
             completar('Indicá qué devuelve la función.', 'function sumar(a: number, b: number)__ number {\n  return a + b;\n}', [':', '=>', '->', '='], [':']),
             elegir('¿Qué tipo de retorno tiene una función que no devuelve nada?', ['void', 'null', 'never', 'empty']),
             elegir('¿Qué es un genérico como `Array<T>`?', ['Un tipo que recibe otro tipo como parámetro', 'Una clase abstracta', 'Un error', 'Un tipo que no se revisa']),
             completar('Devolvé el mismo tipo que tienen los elementos.', 'function primero<T>(lista: T[]): __ {\n  return lista[0];\n}', ['T', 'T[]', 'any[]', 'void'], ['T']),
             elegir('¿Qué tipo apaga la revisión y conviene evitar?', ['any', 'unknown', 'never', 'object']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: lista de tareas tipada',
+          proyecto: true,
+          intro: 'Vas a tipar el modelo de una app de tareas: la tarea, su estado y las funciones que la manejan.',
+          fuentes: [['Handbook: uniones de literales', `${TS}/2/everyday-types.html#literal-types`]],
+          ejercicios: [
+            teoria('El plan', 'Una tarea tiene id, título, un estado que solo puede ser `"pendiente"` o `"hecha"` y una fecha opcional. Vas a escribir el tipo, una función que crea tareas y otra que cuenta las pendientes.'),
+            completar('Paso 1: el estado solo admite dos valores.', 'type EstadoTarea = "pendiente" __ "hecha";', ['|', '&', ',', 'or'], ['|']),
+            ordenar('Paso 2: ordená la interfaz de la tarea.', ['interface Tarea {', '  id: number;', '  titulo: string;', '  estado: EstadoTarea;', '  vence?: string;', '}']),
+            completar('Paso 3: la función recibe un título y devuelve una Tarea.', 'function crear(id: number, titulo: string): __ {\n  return { id, titulo, estado: "pendiente" };\n}', ['Tarea', 'void', 'string', 'any'], ['Tarea']),
+            completar('Paso 4: contá las pendientes.', 'function pendientes(lista: Tarea[]): number {\n  return lista.__((t) => t.estado === "pendiente").length;\n}', ['filter', 'map', 'find', 'reduce'], ['filter']),
+            elegir('Paso 5: ¿qué pasa con `crear(1, 42)`?', ['Error: 42 no es string', 'Crea la tarea con título 42', 'Devuelve undefined', 'Nada, TypeScript no revisa llamadas']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'estrechar',
+      titulo: 'Uniones y nulos',
+      descripcion: 'Trabajar con valores que pueden ser de varios tipos o faltar.',
+      lecciones: [
+        {
+          titulo: 'Estrechar tipos',
+          intro: 'Con una unión, TypeScript te obliga a averiguar qué tipo tenés antes de usarlo: eso se llama estrechar.',
+          fuentes: [['Handbook: narrowing', `${TS}/2/narrowing.html`]],
+          ejercicios: [
+            teoria('¿Cuál de los dos?', 'Si un valor es `string | number`, no podés llamar a `.toUpperCase()` directamente: podría ser un número. Un `if (typeof x === "string")` estrecha el tipo: adentro del if, TypeScript sabe que es texto.', 'function mostrar(x: string | number) {\n  if (typeof x === "string") {\n    return x.toUpperCase();\n  }\n  return x.toFixed(2);\n}'),
+            completar('Estrechá al tipo texto.', 'if (__ valor === "string") {\n  valor.trim();\n}', ['typeof', 'instanceof', 'type', 'is'], ['typeof']),
+            elegir('Dentro de `if (typeof x === "number")`, ¿qué tipo tiene x?', ['number', 'string | number', 'any', 'unknown']),
+            teoria('Uniones con etiqueta', 'Cuando los objetos de una unión comparten una propiedad literal (por ejemplo `tipo: "ok"` o `tipo: "error"`), revisarla estrecha el objeto entero. Es la forma más clara de modelar resultados.', 'type Resultado =\n  | { tipo: "ok"; datos: string }\n  | { tipo: "error"; mensaje: string };'),
+            elegir('Con `if (r.tipo === "error")`, ¿qué propiedad podés usar adentro?', ['r.mensaje', 'r.datos', 'Las dos', 'Ninguna']),
+            completar('Un valor desconocido que hay que revisar antes de usar.', 'function procesar(entrada: __) {\n  if (typeof entrada === "string") { /* ... */ }\n}', ['unknown', 'any', 'void', 'never'], ['unknown']),
+          ],
+        },
+        {
+          titulo: 'null y undefined',
+          intro: 'Con `strictNullChecks`, un valor que puede faltar se tipa como `T | undefined` y hay que contemplarlo.',
+          fuentes: [['Handbook: null y undefined', `${TS}/2/everyday-types.html#null-and-undefined`]],
+          ejercicios: [
+            teoria('Cuando falta un valor', 'Buscar algo en una lista puede no encontrarlo: `find` devuelve `T | undefined`. Con la configuración estricta, TypeScript no te deja usar el resultado sin revisar que exista. Es uno de los errores que más evita.', 'const u = usuarios.find((x) => x.id === 3);\nif (u) {\n  console.log(u.nombre);\n}'),
+            elegir('¿Qué devuelve `lista.find(...)` si no encuentra nada?', ['undefined', 'null', 'false', 'Un error']),
+            completar('Leé el nombre solo si existe el usuario.', 'console.log(usuario__.nombre);', ['?', '!', '*', '&'], ['?']),
+            teoria('Valores por defecto', '`??` devuelve el lado derecho solo cuando el izquierdo es `null` o `undefined`. A diferencia de `||`, no reemplaza un `0` ni un texto vacío, que pueden ser valores válidos.', 'const cantidad = pedido.cantidad ?? 1;'),
+            completar('Usá 1 si la cantidad no vino.', 'const cantidad = pedido.cantidad __ 1;', ['??', '||', '?:', '&&'], ['??']),
+            elegir('Con `cantidad = 0`, ¿qué devuelve `cantidad ?? 1`?', ['0', '1', 'undefined', 'null']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: respuesta de una API',
+          proyecto: true,
+          intro: 'Vas a tipar la respuesta de un servicio del clima, que puede traer datos o un error.',
+          fuentes: [['Handbook: uniones discriminadas', `${TS}/2/narrowing.html#discriminated-unions`]],
+          ejercicios: [
+            teoria('El plan', 'La API responde `{ ok: true, temperatura, ciudad }` o `{ ok: false, error }`. Vas a modelar las dos formas en una unión, estrecharla para mostrar el mensaje correcto y manejar un dato que puede faltar.'),
+            ordenar('Paso 1: ordená la unión de las dos respuestas.', ['type Respuesta =', '  | { ok: true; temperatura: number; ciudad: string }', '  | { ok: false; error: string };']),
+            completar('Paso 2: estrechá por la propiedad `ok`.', 'function mostrar(r: Respuesta): string {\n  if (r.__) {\n    return `${r.ciudad}: ${r.temperatura}°`;\n  }\n  return `Error: ${r.error}`;\n}', ['ok', 'error', 'tipo', 'data'], ['ok']),
+            completar('Paso 3: la sensación térmica puede no venir; usá la temperatura en ese caso.', 'const sensacion = datos.sensacion __ datos.temperatura;', ['??', '||', '&&', '?.'], ['??']),
+            elegir('Paso 4: ¿por qué `r.error` da error si va antes del `if (r.ok)`?', ['Porque todavía podría ser la respuesta correcta, que no tiene error', 'Porque error es una palabra reservada', 'Porque falta un import', 'No da error']),
+            elegir('Paso 5: ¿qué ventaja tiene esta unión sobre un objeto con todo opcional?', ['No deja combinaciones imposibles, como ok con error', 'Es más corta de escribir', 'Hace la API más rápida', 'Ninguna']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'clases',
+      titulo: 'Clases',
+      descripcion: 'Clases con tipos, visibilidad e interfaces que se implementan.',
+      lecciones: [
+        {
+          titulo: 'Clases tipadas',
+          intro: 'Las clases de TypeScript declaran sus propiedades con tipo y pueden marcarlas `private` o `readonly`.',
+          fuentes: [['Handbook: clases', `${TS}/2/classes.html`]],
+          ejercicios: [
+            teoria('Moldes de objetos', 'Una clase es un molde para crear objetos con los mismos datos y métodos. En TypeScript las propiedades se declaran con su tipo, y el `constructor` las inicializa cuando hacés `new`.', 'class Producto {\n  nombre: string;\n  precio: number;\n  constructor(nombre: string, precio: number) {\n    this.nombre = nombre;\n    this.precio = precio;\n  }\n}\nconst p = new Producto("Yerba", 3000);'),
+            completar('Creá un objeto a partir de la clase.', 'const p = __ Producto("Yerba", 3000);', ['new', 'create', 'make', 'class'], ['new']),
+            elegir('¿Qué método se ejecuta al crear el objeto?', ['constructor', 'init', 'start', 'new']),
+            teoria('Visibilidad', '`private` hace que una propiedad solo se use dentro de la clase; `readonly` impide cambiarla después de crearla. Así el objeto protege sus datos: el saldo de una cuenta no debería poder cambiarse desde afuera.', 'class Cuenta {\n  readonly id: number;\n  private saldo = 0;\n}'),
+            completar('Que `saldo` no se pueda tocar desde afuera.', 'class Cuenta {\n  __ saldo = 0;\n}', ['private', 'public', 'static', 'hidden'], ['private']),
+            elegir('¿Qué hace `readonly`?', ['Impide reasignar la propiedad después de crearla', 'La oculta', 'La hace opcional', 'La vuelve un método']),
+          ],
+        },
+        {
+          titulo: 'Implementar interfaces',
+          intro: 'Con `implements`, una clase promete cumplir una interfaz y el compilador lo verifica.',
+          fuentes: [['Handbook: implements', `${TS}/2/classes.html#implements-clauses`]],
+          ejercicios: [
+            teoria('Un contrato', 'Una interfaz puede describir lo que una clase tiene que ofrecer. Si escribís `class Email implements Notificador` y te olvidás un método, no compila. Sirve para tener varias clases intercambiables.', 'interface Notificador {\n  enviar(msj: string): void;\n}\nclass Email implements Notificador {\n  enviar(msj: string) { /* ... */ }\n}'),
+            completar('La clase promete cumplir la interfaz.', 'class Sms __ Notificador {\n  enviar(msj: string) {}\n}', ['implements', 'extends', 'uses', 'is'], ['implements']),
+            elegir('¿Qué pasa si falta un método de la interfaz?', ['No compila', 'Se agrega vacío solo', 'Funciona igual', 'Falla al ejecutar']),
+            elegir('¿Qué palabra hereda de otra clase?', ['extends', 'implements', 'inherits', 'super']),
+            ordenar('Ordená la clase que implementa la interfaz.', ['class Push implements Notificador {', '  enviar(msj: string) {', '    console.log(msj);', '  }', '}']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: cuenta bancaria',
+          proyecto: true,
+          intro: 'Vas a escribir una clase de cuenta que no permita saldos negativos ni cambios desde afuera.',
+          fuentes: [['Handbook: miembros de clase', `${TS}/2/classes.html#class-members`]],
+          ejercicios: [
+            teoria('El plan', 'La cuenta tiene un titular que no cambia, un saldo privado, y métodos para depositar, extraer (sin quedar en negativo) y consultar el saldo.'),
+            ordenar('Paso 1: ordená las propiedades.', ['class Cuenta {', '  readonly titular: string;', '  private saldo = 0;', '}']),
+            completar('Paso 2: el constructor recibe el titular.', 'constructor(titular: string) {\n  __.titular = titular;\n}', ['this', 'self', 'cuenta', 'super'], ['this']),
+            completar('Paso 3: extraer solo si alcanza.', 'extraer(monto: number): boolean {\n  if (monto > this.saldo) __ false;\n  this.saldo -= monto;\n  return true;\n}', ['return', 'throw', 'break', 'yield'], ['return']),
+            completar('Paso 4: consultar sin poder modificar.', 'verSaldo(): __ {\n  return this.saldo;\n}', ['number', 'void', 'string', 'Cuenta'], ['number']),
+            elegir('Paso 5: ¿qué pasa con `cuenta.saldo = 1000000` desde afuera?', ['Error: saldo es privado', 'Se cambia el saldo', 'Se crea otra propiedad', 'Nada']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'avanzado',
+      titulo: 'Tipos avanzados',
+      descripcion: 'Tipos utilitarios, keyof y genéricos con restricciones.',
+      lecciones: [
+        {
+          titulo: 'Tipos utilitarios',
+          intro: '`Partial`, `Pick`, `Omit` y `Record` crean tipos nuevos a partir de otros.',
+          fuentes: [['Handbook: tipos utilitarios', `${TS}/utility-types.html`]],
+          ejercicios: [
+            teoria('Tipos a partir de tipos', 'TypeScript trae transformaciones listas: `Partial<T>` hace todo opcional (útil para actualizaciones), `Pick<T, "a" | "b">` se queda con algunas propiedades, `Omit<T, "a">` saca algunas y `Record<K, V>` arma un objeto con claves de un tipo y valores de otro.', 'type Actualizacion = Partial<Usuario>;\ntype Publico = Omit<Usuario, "email">;'),
+            completar('Todas las propiedades opcionales.', 'function actualizar(id: number, cambios: __<Usuario>) {}', ['Partial', 'Pick', 'Required', 'Readonly'], ['Partial']),
+            elegir('¿Qué hace `Omit<Usuario, "clave">`?', ['Usuario sin la propiedad clave', 'Solo la propiedad clave', 'Usuario con clave opcional', 'Un error']),
+            completar('Un objeto de precios por nombre de producto.', 'const precios: __<string, number> = { yerba: 3000 };', ['Record', 'Map', 'Object', 'Dict'], ['Record']),
+            elegir('¿Qué utilitario se queda solo con nombre y email?', ['Pick<Usuario, "nombre" | "email">', 'Omit<Usuario, "nombre">', 'Partial<Usuario>', 'Record<"nombre", Usuario>']),
+          ],
+        },
+        {
+          titulo: 'keyof y restricciones',
+          intro: '`keyof T` es la unión de las claves de un tipo. `<T extends X>` limita qué tipos acepta un genérico.',
+          fuentes: [['Handbook: keyof', `${TS}/2/keyof-types.html`], ['Handbook: restricciones de genéricos', `${TS}/2/generics.html#generic-constraints`]],
+          ejercicios: [
+            teoria('Las claves como tipo', '`keyof Usuario` es `"nombre" | "email" | ...`. Combinado con un genérico, permite funciones que solo aceptan claves que existen, y que además devuelven el tipo correcto de cada una.', 'function leer<T, K extends keyof T>(obj: T, clave: K): T[K] {\n  return obj[clave];\n}'),
+            elegir('Si `Punto` tiene `x` e `y`, ¿qué es `keyof Punto`?', ['"x" | "y"', 'number', 'Punto[]', 'string']),
+            completar('Que el genérico solo acepte objetos con `id`.', 'function porId<T __ { id: number }>(lista: T[], id: number) {}', ['extends', 'implements', 'is', 'in'], ['extends']),
+            teoria('Para qué restringir', 'Un genérico sin restricción acepta cualquier cosa, y entonces adentro no podés usar ninguna propiedad. Con `extends { id: number }` le prometés a TypeScript que todo lo que entre tiene `id`, y podés usarlo.'),
+            elegir('¿Qué pasa con `leer(usuario, "telefonoo")` si esa clave no existe?', ['Error: no es una clave de Usuario', 'Devuelve undefined', 'Crea la clave', 'Nada']),
+            elegir('¿Qué tipo devuelve `leer(punto, "x")` si x es number?', ['number', 'string', 'keyof Punto', 'unknown']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: repositorio genérico',
+          proyecto: true,
+          intro: 'Vas a escribir un almacén en memoria que sirve para cualquier entidad con `id`: usuarios, productos o lo que sea.',
+          fuentes: [['Handbook: clases genéricas', `${TS}/2/generics.html#generic-classes`]],
+          ejercicios: [
+            teoria('El plan', 'Una sola clase `Repositorio<T>` para todas las entidades. Solo exige que tengan `id`. Tiene métodos para guardar, buscar por id y actualizar con cambios parciales.'),
+            completar('Paso 1: el genérico exige un id numérico.', 'class Repositorio<T __ { id: number }> {\n  private items: T[] = [];\n}', ['extends', 'implements', 'keyof', 'in'], ['extends']),
+            completar('Paso 2: buscar puede no encontrar nada.', 'buscar(id: number): T | __ {\n  return this.items.find((i) => i.id === id);\n}', ['undefined', 'void', 'never', 'any'], ['undefined']),
+            completar('Paso 3: actualizar con cambios parciales.', 'actualizar(id: number, cambios: __<T>) {\n  const item = this.buscar(id);\n  if (item) Object.assign(item, cambios);\n}', ['Partial', 'Pick', 'Omit', 'Record'], ['Partial']),
+            ordenar('Paso 4: ordená el uso con productos.', ['interface Producto { id: number; nombre: string }', 'const repo = new Repositorio<Producto>();', 'repo.actualizar(1, { nombre: "Mate" });']),
+            elegir('Paso 5: ¿qué pasa con `new Repositorio<string>()`?', ['Error: string no tiene id', 'Funciona igual', 'Crea un repositorio vacío de textos', 'Devuelve undefined']),
           ],
         },
       ],

@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const PG = 'https://www.postgresql.org/docs/current';
 
 export default {
   id: 'sql',
@@ -16,9 +18,12 @@ export default {
         {
           titulo: 'SELECT',
           intro: '`SELECT columnas FROM tabla` lee datos. `WHERE` filtra y `ORDER BY` ordena.',
+          fuentes: [['PostgreSQL: SELECT', `${PG}/sql-select.html`], ['SQLite: SELECT', 'https://sqlite.org/lang_select.html']],
           ejercicios: [
+            teoria('Tablas y consultas', 'Una base de datos relacional guarda la información en tablas: cada fila es un registro (un cliente) y cada columna un dato (su nombre, su ciudad). SQL es el lenguaje para pedirle cosas.\n\n`SELECT` dice qué columnas querés y `FROM` de qué tabla. Por costumbre las palabras de SQL se escriben en mayúscula.', "SELECT nombre, ciudad\nFROM clientes;"),
             elegir('¿Qué hace SELECT?', ['Lee datos de una tabla', 'Borra una tabla', 'Crea una base de datos', 'Cambia una contraseña']),
             completar('Traé todas las columnas de `usuarios`.', 'SELECT __ FROM usuarios;', ['*', 'ALL', 'todo', '%'], ['*']),
+            teoria('Filtrar y ordenar', '`WHERE` deja solo las filas que cumplen una condición; los textos van entre comillas simples. `ORDER BY` ordena el resultado: `ASC` de menor a mayor (es el valor por defecto) y `DESC` al revés.', "SELECT nombre FROM clientes\nWHERE ciudad = 'Córdoba'\nORDER BY nombre;"),
             ordenar('Ordená la consulta.', ['SELECT nombre', 'FROM clientes', "WHERE ciudad = 'Córdoba';"]),
             elegir('¿Qué cláusula filtra filas?', ['WHERE', 'FROM', 'ORDER BY', 'GROUP BY']),
             completar('Ordená por precio de mayor a menor.', 'SELECT * FROM productos ORDER BY precio __;', ['DESC', 'ASC', 'DOWN', 'MAYOR'], ['DESC']),
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Insertar y actualizar',
           intro: '`INSERT INTO` agrega filas, `UPDATE ... SET` las cambia y `DELETE` las borra. Siempre con `WHERE`.',
+          fuentes: [['PostgreSQL: INSERT', `${PG}/sql-insert.html`], ['PostgreSQL: UPDATE', `${PG}/sql-update.html`]],
           ejercicios: [
+            teoria('Escribir datos', '`INSERT INTO tabla (columnas) VALUES (valores)` agrega una fila. `UPDATE tabla SET columna = valor WHERE ...` cambia filas existentes. `DELETE FROM tabla WHERE ...` las borra.', "INSERT INTO productos (nombre, precio) VALUES ('Yerba', 3500);\nUPDATE productos SET precio = 4000 WHERE id = 1;"),
             completar('Agregá un producto.', "INSERT __ productos (nombre, precio) VALUES ('Yerba', 3500);", ['INTO', 'TO', 'IN', 'ON'], ['INTO']),
             elegir('¿Qué sentencia modifica filas que ya existen?', ['UPDATE', 'INSERT', 'ALTER', 'SELECT']),
             completar('Cambiá el precio del producto 1.', 'UPDATE productos __ precio = 4000 WHERE id = 1;', ['SET', 'PUT', 'VALUES', 'TO'], ['SET']),
+            teoria('El WHERE que salva', 'Un `UPDATE` o un `DELETE` sin `WHERE` afecta a todas las filas de la tabla, y no hay "deshacer". Una buena costumbre: escribí primero el `SELECT` con el mismo `WHERE` y mirá qué filas trae antes de modificar.'),
             elegir('¿Qué pasa con `DELETE FROM productos;` sin WHERE?', ['Borra todas las filas', 'No hace nada', 'Borra solo la primera fila', 'Siempre da error']),
             ordenar('Ordená la sentencia que desactiva al cliente 7.', ['UPDATE clientes', 'SET activo = 0', 'WHERE id = 7;']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Agrupar y unir',
           intro: '`COUNT`, `SUM` y `AVG` resumen datos; `GROUP BY` los agrupa y `JOIN` combina tablas.',
+          fuentes: [['PostgreSQL: funciones de agregado', `${PG}/tutorial-agg.html`], ['PostgreSQL: joins entre tablas', `${PG}/tutorial-join.html`]],
           ejercicios: [
+            teoria('Resumir', 'Las funciones de agregado convierten muchas filas en un número: `COUNT` cuenta, `SUM` suma, `AVG` promedia, `MIN` y `MAX` buscan extremos. Con `GROUP BY` el resumen se hace por grupo, por ejemplo un total por ciudad.', 'SELECT ciudad, COUNT(*)\nFROM clientes\nGROUP BY ciudad;'),
             elegir('¿Qué función cuenta filas?', ['COUNT', 'SUM', 'TOTAL', 'NUM']),
             completar('Contá clientes por ciudad.', 'SELECT ciudad, COUNT(*) FROM clientes __ ciudad;', ['GROUP BY', 'ORDER BY', 'WHERE', 'JOIN'], ['GROUP BY']),
             elegir('¿Qué función calcula el promedio?', ['AVG', 'MEAN', 'PROM', 'MID']),
+            teoria('Unir tablas', 'Los datos se reparten en tablas para no repetirlos: los pedidos guardan el `cliente_id`, no el nombre. `JOIN ... ON` vuelve a juntarlas, emparejando las filas donde la condición se cumple.'),
             completar('Uní los pedidos con sus clientes.', 'SELECT * FROM pedidos __ clientes ON pedidos.cliente_id = clientes.id;', ['JOIN', 'UNION', 'WITH', 'LINK'], ['JOIN']),
             ordenar('Ordená la consulta.', ['SELECT ciudad, COUNT(*)', 'FROM clientes', 'GROUP BY ciudad', 'ORDER BY ciudad;']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: consultas de una tienda',
+          proyecto: true,
+          intro: 'La tienda tiene `productos(id, nombre, precio, categoria)`. Vas a responder preguntas del negocio con SQL.',
+          fuentes: [['PostgreSQL: consultar una tabla', `${PG}/tutorial-select.html`]],
+          ejercicios: [
+            teoria('Las preguntas', 'El dueño quiere saber: qué productos cuestan menos de 2000, cuáles son los tres más caros, cuántos hay por categoría y el precio promedio de las bebidas. Cada pregunta es una consulta.'),
+            completar('Paso 1: productos de menos de 2000, solo nombre y precio.', 'SELECT nombre, precio\nFROM productos\n__ precio < 2000;', ['WHERE', 'HAVING', 'IF', 'WHEN'], ['WHERE']),
+            ordenar('Paso 2: los tres más caros.', ['SELECT nombre, precio', 'FROM productos', 'ORDER BY precio DESC', 'LIMIT 3;']),
+            completar('Paso 3: cuántos productos hay por categoría.', 'SELECT categoria, __(*)\nFROM productos\nGROUP BY categoria;', ['COUNT', 'SUM', 'AVG', 'MAX'], ['COUNT']),
+            completar('Paso 4: precio promedio de las bebidas.', "SELECT __(precio)\nFROM productos\nWHERE categoria = 'bebidas';", ['AVG', 'COUNT', 'SUM', 'MEAN'], ['AVG']),
+            elegir('Paso 5: ¿qué hace `LIMIT 3`?', ['Devuelve como mucho tres filas', 'Filtra precios menores a 3', 'Agrupa de a tres', 'Repite la consulta tres veces']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'tablas',
+      titulo: 'Diseñar tablas',
+      descripcion: 'Crear tablas, elegir tipos y proteger los datos con restricciones.',
+      lecciones: [
+        {
+          titulo: 'Crear tablas',
+          intro: '`CREATE TABLE` define las columnas, cada una con su tipo. La clave primaria identifica cada fila.',
+          fuentes: [['PostgreSQL: CREATE TABLE', `${PG}/sql-createtable.html`], ['PostgreSQL: tipos de datos', `${PG}/datatype.html`]],
+          ejercicios: [
+            teoria('Definir la forma', 'Antes de guardar datos hay que crear la tabla: su nombre y cada columna con su tipo. Los más comunes son `INTEGER` (enteros), `NUMERIC` (dinero, sin errores de redondeo), `VARCHAR(n)` o `TEXT` (textos), `DATE` y `BOOLEAN`.\n\nLa clave primaria (`PRIMARY KEY`) es la columna que identifica cada fila sin repetirse, casi siempre un `id`.', 'CREATE TABLE libros (\n  id INTEGER PRIMARY KEY,\n  titulo VARCHAR(200),\n  anio INTEGER\n);'),
+            completar('Creá la tabla.', '__ TABLE autores (\n  id INTEGER PRIMARY KEY,\n  nombre TEXT\n);', ['CREATE', 'NEW', 'MAKE', 'ADD'], ['CREATE']),
+            elegir('¿Qué tipo conviene para guardar precios?', ['NUMERIC', 'FLOAT', 'TEXT', 'BOOLEAN']),
+            elegir('¿Qué hace una clave primaria?', ['Identifica cada fila sin repetirse', 'Ordena la tabla', 'Encripta la columna', 'Hace la tabla más rápida de borrar']),
+            ordenar('Ordená la creación de la tabla de socios.', ['CREATE TABLE socios (', '  id INTEGER PRIMARY KEY,', '  nombre VARCHAR(100),', '  alta DATE', ');']),
+          ],
+        },
+        {
+          titulo: 'Restricciones',
+          intro: '`NOT NULL`, `UNIQUE`, `DEFAULT` y `FOREIGN KEY` impiden que entren datos inválidos.',
+          fuentes: [['PostgreSQL: restricciones', `${PG}/ddl-constraints.html`], ['PostgreSQL: claves foráneas', `${PG}/tutorial-fk.html`]],
+          ejercicios: [
+            teoria('Reglas en la base', 'Las restricciones hacen que la base rechace datos malos, venga de donde venga el error: `NOT NULL` obliga a completar, `UNIQUE` prohíbe repetidos (como un email), `DEFAULT` pone un valor si no viene ninguno y `CHECK` valida una condición.', 'CREATE TABLE usuarios (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  activo BOOLEAN DEFAULT TRUE,\n  edad INTEGER CHECK (edad >= 0)\n);'),
+            completar('Que el email sea obligatorio y no se repita.', 'email TEXT __ NULL UNIQUE', ['NOT', 'NO', 'NEVER', 'WITHOUT'], ['NOT']),
+            elegir('¿Qué restricción evita dos usuarios con el mismo email?', ['UNIQUE', 'NOT NULL', 'DEFAULT', 'PRIMARY'], { explicacion: 'Una clave primaria también es única, pero el email no suele ser la clave.' }),
+            teoria('Claves foráneas', 'Una clave foránea (`REFERENCES`) dice que una columna apunta a la clave de otra tabla: un préstamo apunta a un libro que existe. La base no deja cargar un préstamo de un libro inexistente.', 'CREATE TABLE prestamos (\n  id INTEGER PRIMARY KEY,\n  libro_id INTEGER REFERENCES libros(id)\n);'),
+            completar('Hacé que `libro_id` apunte a la tabla libros.', 'libro_id INTEGER __ libros(id)', ['REFERENCES', 'LINKS', 'POINTS', 'JOIN'], ['REFERENCES']),
+            elegir('¿Qué pasa si insertás un préstamo con un `libro_id` que no existe?', ['La base lo rechaza', 'Se crea el libro solo', 'Se guarda igual', 'Se borra la tabla']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: base de una biblioteca',
+          proyecto: true,
+          intro: 'Vas a diseñar las tablas de una biblioteca de barrio: libros, socios y préstamos.',
+          fuentes: [['PostgreSQL: modelado con claves foráneas', `${PG}/ddl-constraints.html#DDL-CONSTRAINTS-FK`]],
+          ejercicios: [
+            teoria('El modelo', 'Tres tablas: `libros` (título obligatorio), `socios` (email único) y `prestamos`, que une un socio con un libro y guarda la fecha de devolución, vacía mientras no lo devuelve.'),
+            ordenar('Paso 1: ordená la tabla de libros.', ['CREATE TABLE libros (', '  id INTEGER PRIMARY KEY,', '  titulo TEXT NOT NULL,', '  autor TEXT', ');']),
+            completar('Paso 2: los socios no pueden repetir email.', 'CREATE TABLE socios (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL __\n);', ['UNIQUE', 'DEFAULT', 'CHECK', 'KEY'], ['UNIQUE']),
+            completar('Paso 3: el préstamo apunta a un socio y a un libro.', 'CREATE TABLE prestamos (\n  id INTEGER PRIMARY KEY,\n  socio_id INTEGER __ socios(id),\n  libro_id INTEGER REFERENCES libros(id),\n  devuelto DATE\n);', ['REFERENCES', 'UNIQUE', 'NOT NULL', 'FROM'], ['REFERENCES']),
+            completar('Paso 4: los libros prestados y sin devolver.', 'SELECT libros.titulo\nFROM prestamos\nJOIN libros ON prestamos.libro_id = libros.id\nWHERE prestamos.devuelto IS __;', ['NULL', 'EMPTY', 'NONE', '0'], ['NULL']),
+            elegir('Paso 5: ¿por qué se escribe `IS NULL` y no `= NULL`?', ['Porque NULL significa "sin valor" y no se compara con =', 'Es lo mismo', 'Porque = es para textos', 'Porque NULL es una palabra reservada de JOIN']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'filtros',
+      titulo: 'Consultas avanzadas',
+      descripcion: 'Filtros combinados, búsqueda de texto, HAVING y subconsultas.',
+      lecciones: [
+        {
+          titulo: 'Filtros finos',
+          intro: '`AND`, `OR`, `IN`, `BETWEEN` y `LIKE` permiten filtros precisos.',
+          fuentes: [['PostgreSQL: operadores de comparación', `${PG}/functions-comparison.html`], ['PostgreSQL: LIKE', `${PG}/functions-matching.html`]],
+          ejercicios: [
+            teoria('Combinar condiciones', '`AND` y `OR` combinan condiciones; los paréntesis aclaran qué va con qué. `IN (a, b)` es "alguno de estos", `BETWEEN 10 AND 20` es un rango con los extremos incluidos y `LIKE` busca patrones en textos: `%` es "cualquier cosa".', "SELECT * FROM clientes\nWHERE ciudad IN ('Salta', 'Jujuy')\n  AND nombre LIKE 'A%';"),
+            completar('Clientes de Salta o de Jujuy.', "SELECT * FROM clientes WHERE ciudad __ ('Salta', 'Jujuy');", ['IN', 'LIKE', 'BETWEEN', 'ANY'], ['IN']),
+            completar('Nombres que empiezan con "Mar".', "SELECT * FROM clientes WHERE nombre LIKE 'Mar__';", ['%', '*', '?', '.'], ['%']),
+            elegir('¿`BETWEEN 10 AND 20` incluye al 10 y al 20?', ['Sí, incluye los dos extremos', 'No incluye ninguno', 'Solo el 10', 'Solo el 20']),
+            elegir("¿Qué trae `WHERE precio > 100 OR stock = 0`?", ['Las filas que cumplen al menos una de las dos', 'Solo las que cumplen las dos', 'Ninguna', 'Todas']),
+          ],
+        },
+        {
+          titulo: 'HAVING y subconsultas',
+          intro: '`HAVING` filtra grupos después de agrupar. Una subconsulta es un `SELECT` dentro de otro.',
+          fuentes: [['PostgreSQL: GROUP BY y HAVING', `${PG}/queries-table-expressions.html#QUERIES-GROUP`], ['PostgreSQL: subconsultas', `${PG}/functions-subquery.html`]],
+          ejercicios: [
+            teoria('WHERE o HAVING', '`WHERE` filtra filas antes de agrupar; `HAVING` filtra los grupos ya resumidos. Para "ciudades con más de 10 clientes" hace falta `HAVING`, porque la cuenta existe recién después del `GROUP BY`.', 'SELECT ciudad, COUNT(*)\nFROM clientes\nGROUP BY ciudad\nHAVING COUNT(*) > 10;'),
+            completar('Solo las categorías con más de 5 productos.', 'SELECT categoria, COUNT(*)\nFROM productos\nGROUP BY categoria\n__ COUNT(*) > 5;', ['HAVING', 'WHERE', 'IF', 'FILTER'], ['HAVING']),
+            elegir('¿Por qué no se puede usar `WHERE COUNT(*) > 5`?', ['Porque WHERE se aplica antes de agrupar', 'Porque COUNT no existe', 'Porque WHERE no admite números', 'Sí se puede']),
+            teoria('Una consulta adentro de otra', 'Una subconsulta calcula un valor que la consulta de afuera usa: por ejemplo, los productos más caros que el promedio. Va entre paréntesis.', 'SELECT nombre FROM productos\nWHERE precio > (SELECT AVG(precio) FROM productos);'),
+            ordenar('Ordená: productos más caros que el promedio.', ['SELECT nombre', 'FROM productos', 'WHERE precio > (', '  SELECT AVG(precio) FROM productos', ');']),
+            elegir('¿Qué devuelve `(SELECT MAX(precio) FROM productos)`?', ['Un solo valor: el precio más alto', 'Todas las filas', 'La tabla ordenada', 'El producto más barato']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: reporte de ventas',
+          proyecto: true,
+          intro: 'Con `ventas(id, vendedor, monto, fecha)` vas a armar el reporte del mes para la reunión.',
+          fuentes: [['PostgreSQL: funciones de fecha', `${PG}/functions-datetime.html`]],
+          ejercicios: [
+            teoria('El reporte', 'Te piden: las ventas de diciembre, el total por vendedor, los vendedores que superaron un millón y quién hizo la venta más grande. Cada punto suma una herramienta que ya viste.'),
+            completar('Paso 1: las ventas de diciembre de 2026.', "SELECT * FROM ventas\nWHERE fecha __ '2026-12-01' AND '2026-12-31';", ['BETWEEN', 'IN', 'LIKE', 'FROM'], ['BETWEEN']),
+            completar('Paso 2: total vendido por cada vendedor.', 'SELECT vendedor, __(monto)\nFROM ventas\nGROUP BY vendedor;', ['SUM', 'COUNT', 'AVG', 'MAX'], ['SUM']),
+            ordenar('Paso 3: solo los que vendieron más de un millón.', ['SELECT vendedor, SUM(monto)', 'FROM ventas', 'GROUP BY vendedor', 'HAVING SUM(monto) > 1000000;']),
+            completar('Paso 4: quién hizo la venta más grande.', 'SELECT vendedor FROM ventas\nWHERE monto = (SELECT __(monto) FROM ventas);', ['MAX', 'MIN', 'TOP', 'SUM'], ['MAX']),
+            elegir('Paso 5: ¿qué agregás para ordenar el total de mayor a menor?', ['ORDER BY SUM(monto) DESC', 'SORT monto', 'GROUP BY DESC', 'HAVING DESC']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'cuidar',
+      titulo: 'Cuidar los datos',
+      descripcion: 'Índices, transacciones y consultas seguras.',
+      lecciones: [
+        {
+          titulo: 'Índices',
+          intro: 'Un índice acelera las búsquedas por una columna, a cambio de espacio y de escrituras un poco más lentas.',
+          fuentes: [['PostgreSQL: introducción a los índices', `${PG}/indexes-intro.html`], ['PostgreSQL: CREATE INDEX', `${PG}/sql-createindex.html`]],
+          ejercicios: [
+            teoria('El índice de un libro', 'Sin índice, para encontrar un email la base revisa fila por fila. Un índice es como el índice de un libro: una lista ordenada que lleva directo a la fila. Conviene en columnas que se buscan mucho (`WHERE`, `JOIN`); cada índice ocupa espacio y hace un poco más lenta cada escritura.', 'CREATE INDEX idx_clientes_email ON clientes (email);'),
+            completar('Creá un índice sobre la columna email.', 'CREATE __ idx_email ON clientes (email);', ['INDEX', 'KEY', 'TABLE', 'SEARCH'], ['INDEX']),
+            elegir('¿En qué columna conviene un índice?', ['Una que se usa mucho en WHERE', 'Una que nunca se consulta', 'Todas, por las dudas', 'Ninguna: los índices son lentos']),
+            elegir('¿Qué cuesta tener un índice?', ['Espacio y escrituras un poco más lentas', 'Nada', 'Que las consultas sean más lentas', 'Que se pierdan datos']),
+            elegir('¿Una clave primaria necesita índice aparte?', ['No, la base ya le crea uno', 'Sí, siempre', 'Solo si es texto', 'Solo en SQLite']),
+          ],
+        },
+        {
+          titulo: 'Transacciones',
+          intro: 'Una transacción agrupa varias operaciones: o se hacen todas (`COMMIT`) o ninguna (`ROLLBACK`).',
+          fuentes: [['PostgreSQL: transacciones', `${PG}/tutorial-transactions.html`]],
+          ejercicios: [
+            teoria('Todo o nada', 'Una transferencia son dos pasos: restar en una cuenta y sumar en otra. Si el sistema se cae en el medio, la plata desaparece. Una transacción los agrupa: `BEGIN` empieza, `COMMIT` confirma todo junto y `ROLLBACK` deshace todo si algo falló.', 'BEGIN;\nUPDATE cuentas SET saldo = saldo - 100 WHERE id = 1;\nUPDATE cuentas SET saldo = saldo + 100 WHERE id = 2;\nCOMMIT;'),
+            completar('Confirmá los cambios.', 'BEGIN;\nUPDATE stock SET cantidad = cantidad - 1 WHERE id = 3;\n__;', ['COMMIT', 'SAVE', 'END', 'DONE'], ['COMMIT']),
+            elegir('¿Qué hace ROLLBACK?', ['Deshace todo lo que se hizo desde BEGIN', 'Repite la transacción', 'Borra la tabla', 'Confirma los cambios']),
+            teoria('Consultas con parámetros', 'Nunca armes una consulta pegando texto que escribió una persona: alguien puede escribir SQL y ejecutarlo en tu base (se llama inyección SQL). Los lenguajes ofrecen consultas con parámetros, donde los datos viajan aparte del SQL.', "-- Mal: se pega el texto tal cual\n\"SELECT * FROM usuarios WHERE email = '\" + email + \"'\"\n-- Bien: un parámetro\nSELECT * FROM usuarios WHERE email = $1;"),
+            elegir('¿Cómo se evita la inyección SQL?', ['Con consultas con parámetros', 'Escribiendo SQL en minúscula', 'Con índices', 'Con más transacciones']),
+            elegir('Si el segundo UPDATE de una transferencia falla, ¿qué conviene?', ['ROLLBACK, para que no quede a medias', 'COMMIT igual', 'Repetir solo el primero', 'Nada']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: transferencia segura',
+          proyecto: true,
+          intro: 'Vas a escribir la transferencia entre dos cuentas de una billetera, sin que la plata se pierda ni se duplique.',
+          fuentes: [['PostgreSQL: BEGIN', `${PG}/sql-begin.html`], ['PostgreSQL: CHECK', `${PG}/ddl-constraints.html#DDL-CONSTRAINTS-CHECK-CONSTRAINTS`]],
+          ejercicios: [
+            teoria('El plan', 'La tabla `cuentas(id, saldo)` no puede quedar con saldos negativos. La transferencia de 500 de la cuenta 1 a la 2 va en una transacción, y queda registrada en `movimientos`.'),
+            completar('Paso 1: que ningún saldo pueda ser negativo.', 'CREATE TABLE cuentas (\n  id INTEGER PRIMARY KEY,\n  saldo NUMERIC NOT NULL __ (saldo >= 0)\n);', ['CHECK', 'UNIQUE', 'WHERE', 'IF'], ['CHECK']),
+            ordenar('Paso 2: ordená la transferencia.', ['BEGIN;', 'UPDATE cuentas SET saldo = saldo - 500 WHERE id = 1;', 'UPDATE cuentas SET saldo = saldo + 500 WHERE id = 2;', 'COMMIT;']),
+            completar('Paso 3: registrá el movimiento dentro de la misma transacción.', 'INSERT __ movimientos (desde, hacia, monto) VALUES (1, 2, 500);', ['INTO', 'TO', 'IN', 'ON'], ['INTO']),
+            elegir('Paso 4: si la cuenta 1 tiene 300, ¿qué pasa con el primer UPDATE?', ['Lo rechaza el CHECK y hay que hacer ROLLBACK', 'Queda en -200', 'Se transfieren 300', 'Se crea otra cuenta']),
+            elegir('Paso 5: ¿por qué el INSERT del movimiento va antes del COMMIT?', ['Para que la transferencia y su registro se guarden juntos o ninguno', 'Por velocidad', 'Porque INSERT no funciona después de COMMIT', 'Da igual dónde vaya']),
           ],
         },
       ],
