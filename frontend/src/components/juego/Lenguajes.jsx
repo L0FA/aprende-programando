@@ -45,10 +45,16 @@ export default function Lenguajes({ lenguajes, mostrarSeguir = true }) {
         </Link>
       )}
       <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-        {lenguajes.map((l) => {
+        {lenguajes.map((l, i) => {
           const n = hechas(l);
           return (
-            <li key={l.id}>
+            <motion.li
+              key={l.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: (i % 3) * 0.07 }}
+            >
               <MotionLink
                 href={`/aprender/${l.id}`}
                 className="card-link group flex h-full flex-col p-5"
@@ -69,7 +75,7 @@ export default function Lenguajes({ lenguajes, mostrarSeguir = true }) {
                 <p className="mt-4 flex-1 text-sm leading-6 text-muted">{l.descripcion}</p>
                 {n > 0 && <ProgressBar value={(n / l.lecciones.length) * 100} label={`Avance en ${l.nombre}`} className="mt-4" />}
               </MotionLink>
-            </li>
+            </motion.li>
           );
         })}
       </ul>

@@ -289,7 +289,12 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
           >
             {esTeoria && <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text"><BookOpen className="h-4 w-4" aria-hidden /> Teoría</p>}
             <h1 className="mb-8 font-display text-xl font-semibold leading-8 md:text-2xl"><ConCodigo texto={ej.enunciado} /></h1>
-            <Widget ej={ej} onCambio={setRespuesta} bloqueado={Boolean(resultado)} />
+            <motion.div
+              animate={resultado && !resultado.correcto ? { x: [0, -10, 10, -6, 6, 0] } : { x: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <Widget ej={ej} onCambio={setRespuesta} bloqueado={Boolean(resultado)} />
+            </motion.div>
             {resultado?.consola && (
               <pre className={clsx('mt-4 whitespace-pre-wrap rounded-xl bg-subtle px-4 py-3 font-mono text-sm', resultado.consola.error && 'text-danger')}>
                 {resultado.consola.error ?? (resultado.consola.output || '(sin salida)')}

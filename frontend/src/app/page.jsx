@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Flame, Github, Route, Trophy, Zap } from 'lucide-react';
+import { ArrowRight, Flame, Github, Route, Trophy, Zap } from 'lucide-react';
+import Demo from '@/components/juego/Demo';
 import Lenguajes, { Insignia } from '@/components/juego/Lenguajes';
 import { TrackCard } from '@/components/CourseCard';
 import { ButtonLink } from '@/components/ui';
@@ -12,35 +13,6 @@ const MECANICAS = [
   { icono: Flame, titulo: 'Racha y meta diaria', texto: 'Elegís cuánto XP querés sumar por día. Si practicás todos los días, la racha crece.', tono: 'text-fuego' },
   { icono: Trophy, titulo: 'Liga semanal', texto: 'Con cuenta competís por XP con gente de tu liga. Los primeros suben y los últimos bajan, de Bronce a Diamante.', tono: 'text-accent-text' },
 ];
-
-// Muestra estática de un ejercicio, con la misma pinta que la lección real
-function Muestra() {
-  return (
-    <div className="card overflow-hidden" aria-label="Ejemplo de ejercicio">
-      <div className="flex items-center gap-3 px-6 pt-5">
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-subtle"><div className="h-full w-3/5 rounded-full bg-accent" /></div>
-        <span className="inline-flex items-center gap-1 text-sm font-bold text-sol-text"><Zap className="h-4 w-4 text-sol" fill="currentColor" aria-hidden />86</span>
-      </div>
-      <div className="px-6 py-6">
-        <p className="font-display text-lg font-semibold">Completá para mostrar el mensaje.</p>
-        <pre className="mt-4 rounded-xl border border-line bg-subtle p-4 font-mono text-sm leading-9">
-          <span className="mr-0.5 inline-flex min-w-12 justify-center rounded-md border-b-2 border-accent bg-surface px-2 leading-7">console.log</span>
-          {'("Hola mundo");'}
-        </pre>
-        <div className="mt-5 flex flex-wrap gap-3" aria-hidden>
-          <span className="ficha opacity-30">console.log</span>
-          <span className="ficha">print</span>
-          <span className="ficha">echo</span>
-          <span className="ficha">console</span>
-        </div>
-      </div>
-      <div className="flex items-center justify-between gap-4 bg-exito-soft px-6 py-4">
-        <p className="flex items-center gap-2 font-display text-lg font-semibold text-exito-text"><Check className="h-5 w-5" strokeWidth={3} aria-hidden />¡Bien!</p>
-        <span className="tecla h-10 bg-exito px-5 text-sm text-white dark:text-bg">Continuar</span>
-      </div>
-    </div>
-  );
-}
 
 export default async function Home() {
   const lenguajes = resumenLenguajes();
@@ -75,7 +47,7 @@ export default async function Home() {
               ))}
             </ul>
           </div>
-          <Muestra />
+          <Demo />
         </div>
       </section>
 

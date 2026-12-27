@@ -81,6 +81,12 @@ function Nodo({ leccion, numero, total, estado, x, y, alcanza, llena, refActual 
           <span className="absolute left-1/2 top-full h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-b-2 border-r-2 border-accent bg-surface" />
         </motion.span>
       )}
+      <motion.div
+        initial={{ scale: 0.5, opacity: 0 }}
+        whileInView={{ scale: 1, opacity: 1 }}
+        viewport={{ once: true, margin: '-30px' }}
+        transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+      >
       <Popover>
         <PopoverTrigger
           aria-label={etiqueta}
@@ -105,6 +111,7 @@ function Nodo({ leccion, numero, total, estado, x, y, alcanza, llena, refActual 
           <DetalleLeccion leccion={leccion} numero={numero} total={total} estado={estado} alcanza={alcanza} llena={llena} />
         </PopoverContent>
       </Popover>
+      </motion.div>
     </div>
   );
 }
@@ -112,12 +119,16 @@ function Nodo({ leccion, numero, total, estado, x, y, alcanza, llena, refActual 
 function Hito({ icono: Icono, logrado, titulo, x, y }) {
   return (
     <div className="absolute left-1/2 flex flex-col items-center" style={{ top: y, transform: `translate(calc(-50% + ${x}px), -36px)` }}>
-      <span
+      <motion.span
         className={clsx('flex h-[72px] w-[72px] items-center justify-center rounded-2xl', logrado ? 'bg-sol text-[#5c3b00]' : 'border-2 border-dashed border-line bg-surface text-muted')}
         style={logrado ? { boxShadow: '0 6px 0 rgb(var(--sol-text) / 0.6)' } : undefined}
+        initial={{ scale: 0.6, opacity: 0 }}
+        whileInView={logrado ? { scale: [0.6, 1.15, 1], opacity: 1, rotate: [0, -10, 10, -5, 0] } : { scale: 1, opacity: 1 }}
+        viewport={{ once: true, margin: '-30px' }}
+        transition={{ duration: logrado ? 0.8 : 0.3 }}
       >
         <Icono className="h-8 w-8" fill={logrado ? 'currentColor' : 'none'} aria-hidden />
-      </span>
+      </motion.span>
       <span className={clsx('mt-2 max-w-44 text-center text-sm font-semibold', logrado ? 'text-sol-text' : 'text-muted')}>{titulo}</span>
     </div>
   );

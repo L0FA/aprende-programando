@@ -3,6 +3,7 @@
 // y `corregir` decide si está bien. Mezclan opciones y fichas al montarse (solo en el navegador).
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
+import { motion } from 'motion/react';
 import { Loader2, Play, RotateCcw } from 'lucide-react';
 import { ejecutar, pythonListo } from '@/lib/runCode';
 
@@ -57,14 +58,26 @@ export function ConCodigo({ texto }) {
 /** Tarjeta de teoría: se lee y se sigue, no se corrige. Párrafos separados por una línea en blanco. */
 export function Teoria({ ej }) {
   return (
-    <div className="rounded-2xl border-2 border-accent/25 bg-accent-soft/50 p-5 sm:p-6">
+    <motion.div
+      className="rounded-2xl border-2 border-accent/25 bg-accent-soft/50 p-5 sm:p-6"
+      initial={{ opacity: 0, scale: 0.97, y: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+    >
       <div className="space-y-4 text-lg leading-8 text-fg">
         {ej.texto.split(/\n\n+/).map((p, i) => <p key={i}><ConCodigo texto={p} /></p>)}
       </div>
       {ej.codigo && (
-        <pre className="mt-5 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-sm leading-6 text-fg">{ej.codigo}</pre>
+        <motion.pre
+          className="mt-5 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-sm leading-6 text-fg"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.3 }}
+        >
+          {ej.codigo}
+        </motion.pre>
       )}
-    </div>
+    </motion.div>
   );
 }
 
