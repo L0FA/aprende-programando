@@ -152,7 +152,7 @@ export default {
           titulo: 'Proyecto: ficha de un disco',
           proyecto: true,
           intro: 'Vas a armar la ficha de un álbum: tapa con epígrafe, tabla de canciones y un adelanto en audio.',
-          fuentes: [['MDN: <audio>', `${MDN}/Element/audio`], ['MDN: <thead>', `${MDN}/Element/thead`]],
+          fuentes: [['MDN: <audio>', `${MDN}/Element/audio`], ['MDN: <thead>', 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/thead']],
           ejercicios: [
             teoria('El plan', 'La ficha va a tener la tapa en una `<figure>`, la lista de temas en una tabla con encabezado y duración, y un reproductor de audio con controles para escuchar un adelanto.'),
             completar('Paso 1: la tapa con su epígrafe.', '<figure>\n  <img src="tapa.jpg" alt="Tapa del disco">\n  <__>Artaud (1973)</figcaption>\n</figure>', ['figcaption', 'caption', 'title', 'p'], ['figcaption']),
@@ -186,7 +186,7 @@ export default {
         {
           titulo: 'Validación nativa',
           intro: 'El navegador valida solo: `required`, `minlength`, `min`, `max` y los tipos `email` o `url`.',
-          fuentes: [['MDN: Validación de formularios', 'https://developer.mozilla.org/es/docs/Learn/Forms/Form_validation'], ['MDN: atributo required', `${MDN}/Attributes/required`]],
+          fuentes: [['MDN: Validación de formularios', 'https://developer.mozilla.org/es/docs/Learn/Forms/Form_validation'], ['MDN: atributo required', 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required']],
           ejercicios: [
             teoria('Validar sin programar', 'Antes de enviar, el navegador revisa los atributos: `required` (obligatorio), `minlength` (largo mínimo), `min` y `max` (rango de números) y el `type` (un `email` tiene que tener arroba). Si algo falla, muestra el error y no envía.\n\nIgual hay que volver a validar en el servidor: cualquiera puede saltear el navegador.', '<input type="email" name="email" required>\n<input type="number" name="edad" min="18" max="99">'),
             completar('Hacé que el campo sea obligatorio.', '<input name="nombre" __>', ['required', 'needed', 'mandatory', 'validate'], ['required']),

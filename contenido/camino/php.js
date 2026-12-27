@@ -184,7 +184,7 @@ export default {
         {
           titulo: 'JSON y excepciones',
           intro: '`json_encode` y `json_decode` convierten datos. `try`/`catch` maneja errores.',
-          fuentes: [['Manual de PHP: json_encode', `${PHP}/function.json-encode.php`], ['Manual de PHP: excepciones', `${PHP}/language.exceptions.php`]],
+          fuentes: [['Manual de PHP: json_encode', `${PHP}/function.json-encode.php`], ['Manual de PHP: la clase Exception', `${PHP}/class.exception.php`]],
           ejercicios: [
             teoria('Hablar con otras apps', 'Las APIs se comunican en JSON. `json_encode` convierte un array de PHP en texto JSON y `json_decode($texto, true)` hace lo contrario. Para responder JSON hay que avisarlo con el encabezado `Content-Type`.', 'header("Content-Type: application/json");\necho json_encode(["ok" => true, "total" => 3]);'),
             completar('Convertí el array a JSON.', 'echo __(["nombre" => "Ada"]);', ['json_encode', 'json_decode', 'to_json', 'serialize'], ['json_encode']),

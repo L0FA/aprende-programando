@@ -106,7 +106,7 @@ export default {
           titulo: 'Proyecto: estilo de un artículo',
           proyecto: true,
           intro: 'Vas a dejar un artículo de blog cómodo de leer: ancho de línea, tipografía, títulos y citas.',
-          fuentes: [['MDN: max-width', `${MDN}/max-width`], ['MDN: Unidades y valores CSS', `${MDN}/CSS_Values_and_Units`]],
+          fuentes: [['MDN: max-width', 'https://developer.mozilla.org/en-US/docs/Web/CSS/max-width'], ['MDN: Unidades y valores CSS', 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Values_and_Units']],
           ejercicios: [
             teoria('Medida de línea', 'Las líneas demasiado largas cansan: el ojo se pierde al volver al principio. Entre 60 y 75 caracteres por línea es lo cómodo, y la unidad `ch` (el ancho de un carácter) lo hace fácil: `max-width: 65ch`.'),
             completar('Paso 1: limitá el ancho del artículo y centralo.', 'article {\n  __: 65ch;\n  margin: 0 auto;\n}', ['max-width', 'width', 'min-width', 'size'], ['max-width']),
@@ -184,7 +184,7 @@ export default {
         {
           titulo: 'Variables CSS',
           intro: 'Las propiedades personalizadas (`--color-marca: #5a45e0;`) guardan valores que reutilizás con `var()`.',
-          fuentes: [['MDN: Propiedades personalizadas', `${MDN}/Using_CSS_custom_properties`], ['MDN: prefers-color-scheme', `${MDN}/@media/prefers-color-scheme`]],
+          fuentes: [['MDN: Propiedades personalizadas', `${MDN}/Using_CSS_custom_properties`], ['MDN: prefers-color-scheme', 'https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme']],
           ejercicios: [
             teoria('Un valor, un lugar', 'Una variable CSS empieza con dos guiones y se suele definir en `:root`, así vale en toda la página. Se usa con `var(--nombre)`. Si mañana cambia el color de la marca, lo cambiás en un solo lugar.', ':root {\n  --marca: #5a45e0;\n}\n.boton {\n  background: var(--marca);\n}'),
             completar('Usá la variable.', '.titulo {\n  color: __(--marca);\n}', ['var', 'use', 'get', '$'], ['var']),

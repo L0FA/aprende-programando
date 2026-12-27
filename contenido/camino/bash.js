@@ -174,7 +174,7 @@ export default {
         {
           titulo: 'Buscar archivos',
           intro: '`find` busca archivos por nombre, tipo, tamaño o fecha, y puede ejecutar algo con cada uno.',
-          fuentes: [['Manual de find (en inglés)', 'https://www.gnu.org/software/findutils/manual/html_mono/find.html']],
+          fuentes: [['GNU findutils (en inglés)', 'https://www.gnu.org/software/findutils/']],
           ejercicios: [
             teoria('find', '`find carpeta condiciones` recorre todas las subcarpetas. `-name "*.log"` filtra por nombre, `-type f` deja solo archivos, `-mtime +30` los modificados hace más de 30 días y `-size +100M` los de más de 100 MB. Con `-exec ... {} +` ejecuta un comando sobre lo encontrado.', 'find . -type f -name "*.log"\nfind ~/Descargas -type f -mtime +30\nfind . -name "*.tmp" -exec rm {} +'),
             completar('Solo archivos, no carpetas.', 'find . -type __ -name "*.txt"', ['f', 'd', 'a', 'file'], ['f']),
@@ -200,7 +200,7 @@ export default {
           titulo: 'Proyecto: limpieza de archivos viejos',
           proyecto: true,
           intro: 'Vas a escribir un script seguro que mueve a una papelera los archivos de más de 30 días de una carpeta.',
-          fuentes: [['Manual de find: acciones (en inglés)', 'https://www.gnu.org/software/findutils/manual/html_mono/find.html#Actions']],
+          fuentes: [['GNU findutils (en inglés)', 'https://www.gnu.org/software/findutils/']],
           ejercicios: [
             teoria('El plan', 'En vez de borrar, el script mueve los archivos viejos a una carpeta `papelera`. Usa `set -euo pipefail` y tiene un modo de prueba que solo muestra qué haría, para revisar antes de mover nada.'),
             completar('Paso 1: que el script se frene ante errores.', '#!/bin/bash\nset __', ['-euo pipefail', '-x', '+e', '-n'], ['-euo pipefail']),
