@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const PHP = 'https://www.php.net/manual/es';
 
 export default {
   id: 'php',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, PHP',
           intro: 'El código va dentro de `<?php`. Las variables empiezan con `$` y `.` une textos.',
+          fuentes: [['Manual de PHP: sintaxis básica', `${PHP}/language.basic-syntax.phptags.php`], ['Manual de PHP: echo', `${PHP}/function.echo.php`]],
           ejercicios: [
+            teoria('Páginas que se arman en el servidor', 'PHP corre en el servidor: arma el HTML antes de mandarlo al navegador, que nunca ve el código PHP. Por eso se usa para mostrar datos de una base, procesar formularios o manejar cuentas. El código va entre `<?php` y `?>`.', '<?php\n$nombre = "Ada";\necho "<h1>Hola, $nombre</h1>";'),
             completar('Mostrá el mensaje.', '<?php\n__ "Hola mundo";', ['echo', 'print_line', 'console.log', 'say'], ['echo']),
             elegir('¿Con qué empieza el nombre de una variable en PHP?', ['$', '@', '#', '&']),
             completar('Uní los textos.', '$nombre = "Ada";\necho "Hola " __ $nombre;', ['.', '+', '&', '*'], ['.']),
+            teoria('El punto une', 'En PHP `+` es solo para sumar números; para unir textos se usa el punto. Cada instrucción termina en punto y coma.'),
             ordenar('Ordená el script.', ['<?php', '$edad = 30;', 'echo $edad;']),
             elegir('¿Dónde se ejecuta PHP?', ['En el servidor', 'En el navegador', 'En la base de datos', 'En la impresora']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Arrays',
           intro: 'Un array guarda varios valores. `foreach ($lista as $item)` los recorre.',
+          fuentes: [['Manual de PHP: arrays', `${PHP}/language.types.array.php`], ['Manual de PHP: foreach', `${PHP}/control-structures.foreach.php`]],
           ejercicios: [
+            teoria('Listas y asociativos', 'Un array de PHP sirve de lista (`["pera", "uva"]`) y de diccionario (`["nombre" => "Ada"]`). `count()` dice cuántos elementos hay y `foreach` los recorre; con `$clave => $valor` obtenés las dos cosas.', '$persona = ["nombre" => "Ada", "edad" => 36];\nforeach ($persona as $clave => $valor) {\n    echo "$clave: $valor\\n";\n}'),
             completar('Creá el array.', '$frutas = __("pera", "uva");', ['array', 'list', 'new Array', 'set'], ['array']),
             elegir('¿Cómo se cuentan los elementos de un array?', ['count($frutas)', '$frutas.length', 'len($frutas)', 'size($frutas)']),
             completar('Recorré las frutas.', 'foreach ($frutas __ $f) {\n    echo $f;\n}', ['as', 'in', 'of', '=>'], ['as']),
+            teoria('Comillas y comparaciones', 'Con comillas dobles, PHP reemplaza las variables que hay adentro; con simples, las deja tal cual. Para comparar, `===` revisa valor y tipo: `"1" == 1` da verdadero, pero `"1" === 1` no. Usá `===`.'),
             elegir('¿Qué comillas reemplazan las variables que tienen adentro?', ['Las dobles: "Hola $nombre"', "Las simples: 'Hola $nombre'", 'Ninguna', 'Las dos por igual']),
             elegir('¿Qué operador compara valor y tipo?', ['===', '==', '=', '=>']),
           ],
@@ -38,12 +46,166 @@ export default {
         {
           titulo: 'Funciones y formularios',
           intro: 'Las funciones se declaran con `function`. Los datos de un formulario llegan en `$_POST`.',
+          fuentes: [['Manual de PHP: funciones', `${PHP}/language.functions.php`], ['Manual de PHP: $_POST', `${PHP}/reserved.variables.post.php`]],
           ejercicios: [
+            teoria('Funciones con tipos', 'Las funciones se declaran con `function`. PHP moderno permite indicar el tipo de los parámetros y del resultado; con `declare(strict_types=1)` arriba del archivo, pasar un tipo equivocado es un error.', 'function doble(int $n): int {\n    return $n * 2;\n}\necho doble(4); // 8'),
             completar('Declará la función.', '__ saludar($nombre) {\n    return "Hola $nombre";\n}', ['function', 'def', 'func', 'method'], ['function']),
             ordenar('Ordená la función y su uso.', ['function doble($n) {', '    return $n * 2;', '}', 'echo doble(4);']),
             elegir('¿Qué variable trae los datos de un formulario enviado por POST?', ['$_POST', '$POST', '$_FORM', '$request']),
             completar('Completá la alternativa.', 'if ($edad >= 18) {\n    echo "Mayor";\n} __ {\n    echo "Menor";\n}', ['else', 'elif', 'otherwise', 'then'], ['else']),
             elegir('¿Para qué se usan las consultas preparadas (PDO)?', ['Para evitar la inyección SQL', 'Para acelerar el CSS', 'Para mandar emails', 'Para crear imágenes']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: menú del día',
+          proyecto: true,
+          intro: 'Vas a generar el HTML del menú de un bar a partir de un array de platos con precio.',
+          fuentes: [['Manual de PHP: number_format', `${PHP}/function.number-format.php`]],
+          ejercicios: [
+            teoria('El plan', 'Los platos están en un array asociativo de nombre a precio. El script recorre el array, arma una lista HTML con cada plato y su precio formateado, y al final muestra cuántos platos hay.'),
+            completar('Paso 1: el array de plato a precio.', '$menu = [\n    "Milanesa con puré" __ 9500,\n    "Ravioles" => 8200,\n];', ['=>', '->', ':', '='], ['=>']),
+            ordenar('Paso 2: ordená la lista HTML.', ['echo "<ul>";', 'foreach ($menu as $plato => $precio) {', '    echo "<li>$plato: $" . number_format($precio, 0, ",", ".") . "</li>";', '}', 'echo "</ul>";']),
+            elegir('Paso 3: ¿qué muestra `number_format(9500, 0, ",", ".")`?', ['9.500', '9,500', '9500.00', '9.500,00']),
+            completar('Paso 4: mostrá cuántos platos hay.', 'echo "Hoy hay " . __($menu) . " platos";', ['count', 'length', 'size', 'len'], ['count']),
+            elegir('Paso 5: ¿quién ve el código PHP de esta página?', ['Nadie fuera del servidor: el navegador recibe solo el HTML', 'Cualquiera que abra el código fuente', 'Solo los buscadores', 'Solo quien tenga cuenta']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'web',
+      titulo: 'PHP en la web',
+      descripcion: 'Formularios seguros, sesiones y contraseñas.',
+      lecciones: [
+        {
+          titulo: 'Formularios seguros',
+          intro: 'Todo lo que llega de un formulario se valida, y todo lo que se muestra se escapa con `htmlspecialchars`.',
+          fuentes: [['Manual de PHP: htmlspecialchars', `${PHP}/function.htmlspecialchars.php`], ['Manual de PHP: filter_input', `${PHP}/function.filter-input.php`]],
+          ejercicios: [
+            teoria('No confiar en la entrada', 'Lo que escribe una persona puede traer cualquier cosa, incluso código. Dos reglas: validá lo que entra (`filter_input` con `FILTER_VALIDATE_EMAIL`, por ejemplo) y escapá lo que mostrás con `htmlspecialchars`, que convierte `<` en `&lt;` para que el navegador no lo ejecute.', '$email = filter_input(INPUT_POST, "email", FILTER_VALIDATE_EMAIL);\nif ($email === false) {\n    echo "Email inválido";\n}\necho "Hola, " . htmlspecialchars($nombre);'),
+            completar('Escapá el texto antes de mostrarlo.', 'echo __($comentario);', ['htmlspecialchars', 'strip', 'escape', 'trim'], ['htmlspecialchars']),
+            elegir('¿Qué ataque evita escapar la salida con htmlspecialchars?', ['La inyección de código en la página (XSS)', 'La inyección SQL', 'La fuerza bruta', 'Ninguno']),
+            completar('Validá que sea un email.', '$email = filter_input(INPUT_POST, "email", FILTER_VALIDATE___);', ['EMAIL', 'MAIL', 'TEXT', 'URL'], ['EMAIL']),
+            elegir('¿Qué devuelve `filter_input` con FILTER_VALIDATE_EMAIL si el email es inválido?', ['false', 'Un string vacío', 'null siempre', 'El email corregido']),
+          ],
+        },
+        {
+          titulo: 'Sesiones y contraseñas',
+          intro: '`session_start()` recuerda a la persona entre páginas. Las contraseñas se guardan con `password_hash`.',
+          fuentes: [['Manual de PHP: sesiones', `${PHP}/book.session.php`], ['Manual de PHP: password_hash', `${PHP}/function.password-hash.php`]],
+          ejercicios: [
+            teoria('Recordar a alguien', 'HTTP no recuerda nada entre pedidos. Una sesión guarda datos en el servidor y le da al navegador una cookie con un identificador. Hay que llamar a `session_start()` antes de mostrar cualquier cosa, y después `$_SESSION` funciona como un array.', 'session_start();\n$_SESSION["usuario_id"] = 42;\n// en otra página\nsession_start();\necho $_SESSION["usuario_id"];'),
+            completar('Empezá la sesión.', '__();', ['session_start', 'start_session', 'session', 'cookie_start'], ['session_start']),
+            elegir('¿Dónde se guardan los datos de `$_SESSION`?', ['En el servidor', 'En la cookie, a la vista', 'En la URL', 'En el navegador, cifrados']),
+            teoria('Contraseñas', 'Nunca se guarda una contraseña tal cual. `password_hash` la transforma en un hash que no se puede revertir y `password_verify` compara lo que escribe la persona con ese hash.', '$hash = password_hash($clave, PASSWORD_DEFAULT);\nif (password_verify($intento, $hash)) {\n    echo "Bienvenida";\n}'),
+            completar('Comprobá la contraseña contra el hash.', 'if (__($intento, $hash)) { /* entra */ }', ['password_verify', 'password_hash', 'md5', 'compare'], ['password_verify']),
+            elegir('¿Por qué no se usa `md5` para contraseñas?', ['Es rápido de romper; password_hash es lento a propósito', 'Porque no existe', 'Porque es lento', 'Da lo mismo']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: formulario de contacto',
+          proyecto: true,
+          intro: 'Vas a procesar un formulario de contacto: validar, mostrar errores y confirmar sin riesgos.',
+          fuentes: [['Manual de PHP: $_SERVER', `${PHP}/reserved.variables.server.php`]],
+          ejercicios: [
+            teoria('El plan', 'La misma página muestra el formulario y lo procesa: si el método es POST, valida nombre y email, junta los errores en un array y, si no hay, confirma con el nombre escapado.'),
+            completar('Paso 1: ¿se envió el formulario?', 'if ($_SERVER["REQUEST_METHOD"] === "__") {\n    // procesar\n}', ['POST', 'GET', 'SEND', 'FORM'], ['POST']),
+            ordenar('Paso 2: ordená la validación.', ['$errores = [];', '$nombre = trim($_POST["nombre"] ?? "");', 'if ($nombre === "") $errores[] = "Falta el nombre";']),
+            completar('Paso 3: el email tiene que ser válido.', 'if (!filter_var($_POST["email"] ?? "", __)) {\n    $errores[] = "Email inválido";\n}', ['FILTER_VALIDATE_EMAIL', 'FILTER_EMAIL', 'VALIDATE', 'EMAIL'], ['FILTER_VALIDATE_EMAIL']),
+            completar('Paso 4: confirmá escapando el nombre.', 'if (empty($errores)) {\n    echo "Gracias, " . __($nombre);\n}', ['htmlspecialchars', 'trim', 'strtoupper', 'echo'], ['htmlspecialchars']),
+            elegir('Paso 5: ¿qué hace `$_POST["nombre"] ?? ""`?', ['Usa "" si el campo no llegó', 'Compara con ""', 'Borra el campo', 'Da error si no llegó']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'objetos',
+      titulo: 'Objetos',
+      descripcion: 'Clases, constructores, interfaces y tipos.',
+      lecciones: [
+        {
+          titulo: 'Clases',
+          intro: 'Una clase define propiedades y métodos. `__construct` inicializa y `$this` es el objeto.',
+          fuentes: [['Manual de PHP: clases y objetos', `${PHP}/language.oop5.basic.php`], ['Manual de PHP: constructores', `${PHP}/language.oop5.decon.php`]],
+          ejercicios: [
+            teoria('Moldes de objetos', 'Una clase agrupa datos (propiedades) y acciones (métodos). El constructor se llama `__construct` y, desde PHP 8, puede declarar las propiedades en los mismos parámetros. Los métodos se llaman con flecha: `$objeto->metodo()`.', 'class Producto {\n    public function __construct(\n        public string $nombre,\n        private float $precio,\n    ) {}\n\n    public function precioConIva(): float {\n        return $this->precio * 1.21;\n    }\n}'),
+            completar('Creá el objeto.', '$p = __ Producto("Yerba", 3000);', ['new', 'create', 'make', 'Producto::'], ['new']),
+            completar('Llamá al método.', 'echo $p__precioConIva();', ['->', '.', '::', '=>'], ['->']),
+            elegir('¿Cómo se llama el constructor en PHP?', ['__construct', 'constructor', 'init', 'Producto']),
+            completar('Dentro de la clase, el objeto actual es...', 'return __->precio;', ['$this', 'this', 'self', '$self'], ['$this']),
+          ],
+        },
+        {
+          titulo: 'Interfaces y tipos',
+          intro: 'Una interfaz define métodos que una clase promete con `implements`. Los tipos hacen el código más seguro.',
+          fuentes: [['Manual de PHP: interfaces', `${PHP}/language.oop5.interfaces.php`], ['Manual de PHP: declaraciones de tipo', `${PHP}/language.types.declarations.php`]],
+          ejercicios: [
+            teoria('Contratos', 'Una interfaz lista métodos sin implementarlos. Una clase que la `implements` tiene que escribirlos todos. Así distintas clases (por ejemplo, distintos medios de pago) se pueden usar igual.', 'interface MedioDePago {\n    public function cobrar(float $monto): bool;\n}\n\nclass Tarjeta implements MedioDePago {\n    public function cobrar(float $monto): bool { return true; }\n}'),
+            completar('La clase cumple la interfaz.', 'class Efectivo __ MedioDePago { }', ['implements', 'extends', 'uses', 'is'], ['implements']),
+            elegir('¿Qué palabra hereda de otra clase?', ['extends', 'implements', 'inherits', 'uses']),
+            teoria('Tipos que avisan', 'Indicar tipos en parámetros, propiedades y resultados hace que PHP avise enseguida si algo no encaja, en lugar de fallar más adelante con un dato raro. `?string` significa "string o null".'),
+            completar('El parámetro puede ser texto o null.', 'function buscar(__string $nombre) {}', ['?', '!', '*', '&'], ['?']),
+            elegir('¿Qué devuelve una función con tipo de retorno `void`?', ['Nada', 'null siempre', 'false', 'Un string vacío']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: carrito con objetos',
+          proyecto: true,
+          intro: 'Vas a escribir un carrito de compras con clases: productos, ítems con cantidad y el total.',
+          fuentes: [['Manual de PHP: array_reduce', `${PHP}/function.array-reduce.php`]],
+          ejercicios: [
+            teoria('El plan', 'Un `Producto` tiene nombre y precio. El `Carrito` guarda ítems (producto y cantidad), tiene un método para agregar y otro que calcula el total recorriendo los ítems.'),
+            ordenar('Paso 1: ordená la clase Producto.', ['class Producto {', '    public function __construct(', '        public string $nombre,', '        public float $precio,', '    ) {}', '}']),
+            completar('Paso 2: agregar guarda el producto y la cantidad.', 'public function agregar(Producto $p, int $cantidad): void {\n    $this->items__ = ["producto" => $p, "cantidad" => $cantidad];\n}', ['[]', '()', '{}', '->'], ['[]']),
+            completar('Paso 3: el total suma precio por cantidad.', 'public function total(): float {\n    $total = 0;\n    foreach ($this->items as $i) {\n        $total += $i["producto"]->precio __ $i["cantidad"];\n    }\n    return $total;\n}', ['*', '+', '.', '/'], ['*']),
+            ordenar('Paso 4: ordená el uso.', ['$carrito = new Carrito();', '$carrito->agregar(new Producto("Yerba", 3000), 2);', 'echo $carrito->total();']),
+            elegir('Paso 5: ¿qué muestra el uso del paso 4?', ['6000', '3000', '2', '3002']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'datos',
+      titulo: 'Bases de datos y APIs',
+      descripcion: 'PDO, consultas preparadas, JSON y excepciones.',
+      lecciones: [
+        {
+          titulo: 'PDO y consultas preparadas',
+          intro: 'PDO conecta con la base de datos. Las consultas preparadas mandan los datos aparte del SQL.',
+          fuentes: [['Manual de PHP: PDO', `${PHP}/book.pdo.php`], ['Manual de PHP: sentencias preparadas', `${PHP}/pdo.prepared-statements.php`]],
+          ejercicios: [
+            teoria('Hablar con la base', 'PDO es la forma estándar de conectarse a MySQL, PostgreSQL o SQLite desde PHP. Una consulta preparada tiene marcadores (`?` o `:nombre`) donde van los datos, que se pasan aparte en `execute`. Así nadie puede colar SQL por un formulario.', '$pdo = new PDO($dsn, $usuario, $clave);\n$st = $pdo->prepare("SELECT * FROM productos WHERE precio < ?");\n$st->execute([5000]);\n$filas = $st->fetchAll();'),
+            completar('Prepará la consulta.', '$st = $pdo->__("SELECT * FROM usuarios WHERE email = ?");', ['prepare', 'query', 'exec', 'sql'], ['prepare']),
+            completar('Pasá el dato al ejecutar.', '$st->__([$email]);', ['execute', 'run', 'bind', 'send'], ['execute']),
+            elegir('¿Por qué no armar el SQL con `"... WHERE email = \'$email\'"`?', ['Permite inyección SQL', 'Es más lento', 'No compila', 'No hay problema']),
+            elegir('¿Qué devuelve `fetchAll()`?', ['Todas las filas del resultado', 'La primera fila', 'La cantidad de filas', 'El SQL ejecutado']),
+          ],
+        },
+        {
+          titulo: 'JSON y excepciones',
+          intro: '`json_encode` y `json_decode` convierten datos. `try`/`catch` maneja errores.',
+          fuentes: [['Manual de PHP: json_encode', `${PHP}/function.json-encode.php`], ['Manual de PHP: excepciones', `${PHP}/language.exceptions.php`]],
+          ejercicios: [
+            teoria('Hablar con otras apps', 'Las APIs se comunican en JSON. `json_encode` convierte un array de PHP en texto JSON y `json_decode($texto, true)` hace lo contrario. Para responder JSON hay que avisarlo con el encabezado `Content-Type`.', 'header("Content-Type: application/json");\necho json_encode(["ok" => true, "total" => 3]);'),
+            completar('Convertí el array a JSON.', 'echo __(["nombre" => "Ada"]);', ['json_encode', 'json_decode', 'to_json', 'serialize'], ['json_encode']),
+            elegir('¿Qué hace el `true` en `json_decode($texto, true)`?', ['Devuelve arrays asociativos en vez de objetos', 'Valida el JSON', 'Lo muestra lindo', 'Nada']),
+            teoria('Excepciones', 'Cuando algo falla (la base no responde, un dato es inválido) se lanza una excepción con `throw`. `try` encierra lo que puede fallar y `catch` lo maneja. PDO puede configurarse para lanzar `PDOException` ante cualquier error.', 'try {\n    $pdo = new PDO($dsn, $u, $c);\n} catch (PDOException $e) {\n    http_response_code(500);\n    echo json_encode(["error" => "Sin base de datos"]);\n}'),
+            completar('Atrapá el error.', 'try {\n    procesar();\n} __ (Exception $e) {\n    echo $e->getMessage();\n}', ['catch', 'except', 'rescue', 'error'], ['catch']),
+            elegir('¿Qué código HTTP corresponde a "el recurso no existe"?', ['404', '200', '500', '301']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: API de tareas',
+          proyecto: true,
+          intro: 'Vas a escribir un endpoint que devuelve las tareas de la base en JSON, con errores bien respondidos.',
+          fuentes: [['Manual de PHP: http_response_code', `${PHP}/function.http-response-code.php`]],
+          ejercicios: [
+            teoria('El plan', 'El script responde JSON. Conecta con PDO en modo excepciones, lee las tareas pendientes con una consulta preparada y las devuelve. Si la base falla, responde 500 con un mensaje.'),
+            completar('Paso 1: avisá que la respuesta es JSON.', 'header("Content-Type: application/__");', ['json', 'text', 'html', 'javascript'], ['json']),
+            completar('Paso 2: que PDO lance excepciones.', '$pdo = new PDO($dsn, $u, $c, [PDO::ATTR_ERRMODE => PDO::ERRMODE___]);', ['EXCEPTION', 'SILENT', 'WARNING', 'ERROR'], ['EXCEPTION']),
+            ordenar('Paso 3: ordená la consulta de pendientes.', ['$st = $pdo->prepare("SELECT id, titulo FROM tareas WHERE hecha = ?");', '$st->execute([0]);', 'echo json_encode($st->fetchAll(PDO::FETCH_ASSOC));']),
+            completar('Paso 4: si la base falla, respondé 500.', '} catch (PDOException $e) {\n    http_response_code(__);\n    echo json_encode(["error" => "No se pudo leer"]);\n}', ['500', '404', '200', '301'], ['500']),
+            elegir('Paso 5: ¿por qué no mostrar `$e->getMessage()` en la respuesta?', ['Puede revelar datos internos de la base', 'Porque está en inglés', 'Porque es muy largo', 'No hay problema']),
           ],
         },
       ],

@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const DOC = 'https://docs.ruby-lang.org/en/master';
 
 export default {
   id: 'ruby',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Ruby',
           intro: '`puts` muestra un texto con salto de línea. `#{...}` mete un valor dentro de un texto.',
+          fuentes: [['Ruby en 20 minutos', 'https://www.ruby-lang.org/es/documentation/quickstart/'], ['Documentación de String (en inglés)', `${DOC}/String.html`]],
           ejercicios: [
+            teoria('Pensado para personas', 'Ruby fue creado para que el código se lea casi como una frase. No usa punto y coma ni llaves para los bloques: los bloques terminan con `end`. `puts` muestra algo y agrega un salto de línea.', 'nombre = "Ada"\nputs "Hola, #{nombre}"'),
             completar('Mostrá el mensaje.', '__ "Hola mundo"', ['puts', 'print_line', 'echo', 'console.log'], ['puts']),
             elegir('¿Qué agrega `puts` al final del texto?', ['Un salto de línea', 'Un punto', 'Nada', 'Un espacio']),
             completar('Meté el nombre en el saludo.', 'nombre = "Ada"\nputs "Hola #{__}"', ['nombre', '$nombre', '@@nombre', '{nombre}'], ['nombre']),
+            teoria('Todo es un objeto', 'En Ruby hasta los números son objetos con métodos: `5.times`, `"hola".upcase`, `3.14.round`. Los paréntesis al llamar un método son opcionales cuando no generan confusión.', 'puts "hola".upcase   # HOLA\nputs 10.even?        # true'),
             ordenar('Ordená para que muestre 31.', ['edad = 30', 'edad += 1', 'puts edad']),
             elegir('¿Hace falta punto y coma al final de cada línea en Ruby?', ['No', 'Sí, siempre', 'Solo en los métodos', 'Solo al final del archivo']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Colecciones',
           intro: 'Arrays (`[1, 2]`) y hashes (`{ nombre: "Ada" }`). `each` los recorre con un bloque.',
+          fuentes: [['Documentación de Array (en inglés)', `${DOC}/Array.html`], ['Documentación de Hash (en inglés)', `${DOC}/Hash.html`]],
           ejercicios: [
+            teoria('Arrays y hashes', 'Un array es una lista ordenada; `<<` agrega al final. Un hash asocia claves con valores; las claves suelen ser símbolos, que se escriben con dos puntos (`:nombre`) y son nombres fijos y livianos.', 'notas = [7, 9]\nnotas << 10\npersona = { nombre: "Ada", edad: 36 }\nputs persona[:nombre]'),
             elegir('¿Cómo se crea un array?', ['[1, 2, 3]', '{1, 2, 3}', 'array(1, 2, 3)', '(1 2 3)']),
             completar('Agregá el 10 al final.', 'notas = [7, 9]\nnotas __ 10', ['<<', '>>', '+', '=='], ['<<']),
             completar('Recorré el array.', '[1, 2, 3].__ do |n|\n  puts n\nend', ['each', 'for', 'loop', 'all'], ['each']),
+            teoria('Bloques', 'Un bloque es un pedazo de código que le pasás a un método, entre `do ... end` o entre llaves. Lo que va entre barras (`|n|`) es el parámetro que recibe en cada vuelta.'),
             elegir('¿Qué es `:nombre`?', ['Un símbolo', 'Un comentario', 'Un texto vacío', 'Un error']),
             elegir('¿Cómo se crea un hash?', ['{ nombre: "Ada" }', '[nombre: "Ada"]', '(nombre => "Ada")', '<nombre="Ada">']),
           ],
@@ -38,12 +46,165 @@ export default {
         {
           titulo: 'Métodos y condiciones',
           intro: 'Los métodos se definen con `def` y terminan en `end`. Devuelven su última expresión.',
+          fuentes: [['Sintaxis de métodos (en inglés)', `${DOC}/syntax/methods_rdoc.html`], ['Expresiones de control (en inglés)', `${DOC}/syntax/control_expressions_rdoc.html`]],
           ejercicios: [
+            teoria('Métodos', 'Un método se define con `def` y termina con `end`. Devuelve el valor de su última línea, sin necesidad de `return`. Por convención los métodos que responden sí o no terminan en `?`.', 'def doble(n)\n  n * 2\nend\n\ndef mayor?(edad)\n  edad >= 18\nend'),
             completar('Definí el método.', '__ saludar(nombre)\n  "Hola #{nombre}"\nend', ['def', 'function', 'fn', 'method'], ['def']),
             elegir('¿Qué devuelve un método de Ruby que no tiene `return`?', ['El valor de su última expresión', 'Siempre nil', '0', 'Un error']),
             ordenar('Ordená la condición.', ['if nota >= 6', '  puts "Aprobado"', 'else', '  puts "Desaprobado"', 'end']),
+            teoria('Condiciones legibles', 'Además de `if`, Ruby tiene `unless` (si no) y permite poner la condición al final de una línea: `puts "Mayor" if edad >= 18`. Se usa para casos cortos.'),
             elegir('¿Qué framework web hizo famoso a Ruby?', ['Ruby on Rails', 'Django', 'Laravel', 'Spring']),
             completar('Repetí tres veces.', '3.__ { puts "hola" }', ['times', 'each', 'repeat', 'loop'], ['times']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: generador de saludos',
+          proyecto: true,
+          intro: 'Vas a escribir un programa que saluda a una lista de personas según la hora del día.',
+          fuentes: [['Documentación de Time (en inglés)', `${DOC}/Time.html`]],
+          ejercicios: [
+            teoria('El plan', 'Un método elige el saludo según la hora ("Buen día", "Buenas tardes" o "Buenas noches"). Otro recorre la lista de nombres y saluda a cada uno, numerado.'),
+            ordenar('Paso 1: ordená el método que elige el saludo.', ['def saludo(hora)', '  if hora < 12', '    "Buen día"', '  elsif hora < 20', '    "Buenas tardes"', '  else', '    "Buenas noches"', '  end', 'end']),
+            completar('Paso 2: la hora actual.', 'hora = Time.__.hour', ['now', 'today', 'current', 'get'], ['now']),
+            completar('Paso 3: recorré con el número de cada persona.', 'nombres.each___index do |nombre, i|\n  puts "#{i + 1}. #{saludo(hora)}, #{nombre}"\nend', ['with', 'by', 'and', 'for'], ['with']),
+            elegir('Paso 4: ¿qué palabra usa Ruby para "si no, si"?', ['elsif', 'else if', 'elif', 'elseif']),
+            elegir('Paso 5: ¿qué devuelve `saludo(15)`?', ['"Buenas tardes"', '"Buen día"', '"Buenas noches"', 'nil']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'bloques',
+      titulo: 'Bloques y colecciones',
+      descripcion: 'map, select, reduce y hashes a fondo.',
+      lecciones: [
+        {
+          titulo: 'Iteradores',
+          intro: '`map` transforma, `select` filtra y `reduce` combina, cada uno con un bloque.',
+          fuentes: [['Documentación de Enumerable (en inglés)', `${DOC}/Enumerable.html`]],
+          ejercicios: [
+            teoria('Transformar colecciones', 'Los arrays y hashes comparten métodos de Enumerable: `map` devuelve una colección nueva con cada elemento transformado, `select` se queda con los que cumplen el bloque y `sum` o `reduce` los combinan. Casi nunca hace falta un bucle a mano.', 'precios = [1200, 3500, 800]\nprecios.map { |p| p * 2 }        # [2400, 7000, 1600]\nprecios.select { |p| p > 1000 }  # [1200, 3500]\nprecios.sum                      # 5500'),
+            completar('Duplicá cada número.', 'dobles = [1, 2, 3].__ { |n| n * 2 }', ['map', 'each', 'select', 'times'], ['map']),
+            completar('Quedate con los pares.', 'pares = (1..10).__ { |n| n.even? }', ['select', 'map', 'find', 'sum'], ['select']),
+            elegir('¿Qué devuelve `[3, 4].sum`?', ['7', '34', '[3, 4]', '12']),
+            teoria('Atajo con símbolos', 'Cuando el bloque solo llama a un método, se puede abreviar: `nombres.map(&:upcase)` es lo mismo que `nombres.map { |n| n.upcase }`.'),
+            elegir('¿Qué hace `["ana", "luis"].map(&:capitalize)`?', ['["Ana", "Luis"]', '["ANA", "LUIS"]', 'Da error', '["ana", "luis"]']),
+          ],
+        },
+        {
+          titulo: 'Hashes a fondo',
+          intro: 'Los hashes se recorren con `each`, se filtran como arrays y tienen valores por defecto.',
+          fuentes: [['Documentación de Hash (en inglés)', `${DOC}/Hash.html`]],
+          ejercicios: [
+            teoria('Recorrer y contar', '`each` sobre un hash da la clave y el valor. `Hash.new(0)` crea un hash donde las claves que no existen valen 0: ideal para contar. `fetch` falla claro si la clave no está, en lugar de devolver `nil` en silencio.', 'conteo = Hash.new(0)\n%w[pera uva pera].each { |f| conteo[f] += 1 }\nconteo  # {"pera"=>2, "uva"=>1}'),
+            completar('Un hash que arranca en 0 para cada clave nueva.', 'conteo = Hash.__(0)', ['new', 'empty', 'zero', 'default'], ['new']),
+            completar('Recorré clave y valor.', 'stock.each do |producto, __|\n  puts "#{producto}: #{cantidad}"\nend', ['cantidad', 'valor?', 'v[]', '@cantidad'], ['cantidad']),
+            elegir('¿Qué devuelve `{ a: 1 }[:b]`?', ['nil', '0', 'Un error', ':b']),
+            elegir('¿Qué hace `{ a: 1 }.fetch(:b)`?', ['Lanza un error porque la clave no existe', 'Devuelve nil', 'Devuelve 0', 'Crea la clave']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: control de gastos',
+          proyecto: true,
+          intro: 'Vas a resumir los gastos del mes: total, gasto por categoría y el más caro.',
+          fuentes: [['Documentación de Enumerable#group_by (en inglés)', `${DOC}/Enumerable.html#method-i-group_by`]],
+          ejercicios: [
+            teoria('El plan', 'Cada gasto es un hash con categoría y monto. Vas a sumar el total, agrupar por categoría con `group_by`, sumar cada grupo y encontrar el gasto más caro con `max_by`.'),
+            completar('Paso 1: el total del mes.', 'total = gastos.sum { |g| g[:__] }', ['monto', 'categoria', 'total', 'valor'], ['monto']),
+            completar('Paso 2: agrupá por categoría.', 'por_categoria = gastos.__ { |g| g[:categoria] }', ['group_by', 'select', 'map', 'sort_by'], ['group_by']),
+            ordenar('Paso 3: ordená el resumen por categoría.', ['por_categoria.each do |categoria, lista|', '  puts "#{categoria}: #{lista.sum { |g| g[:monto] }}"', 'end']),
+            completar('Paso 4: el gasto más caro.', 'mayor = gastos.__ { |g| g[:monto] }', ['max_by', 'max', 'sort', 'find'], ['max_by']),
+            elegir('Paso 5: ¿qué devuelve `group_by`?', ['Un hash de categoría a lista de gastos', 'Un array ordenado', 'El total', 'La primera categoría']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'clases',
+      titulo: 'Clases y módulos',
+      descripcion: 'Clases, atributos, herencia y módulos.',
+      lecciones: [
+        {
+          titulo: 'Clases',
+          intro: '`initialize` es el constructor, `@variable` es un atributo y `attr_reader` crea el método para leerlo.',
+          fuentes: [['Ruby en 20 minutos: clases', 'https://www.ruby-lang.org/es/documentation/quickstart/2/'], ['Sintaxis de módulos y clases (en inglés)', `${DOC}/syntax/modules_and_classes_rdoc.html`]],
+          ejercicios: [
+            teoria('Objetos propios', 'Una clase define cómo son sus objetos. `initialize` se ejecuta con `.new`. Los atributos empiezan con `@` y son privados: para leerlos desde afuera se declara `attr_reader`, y para leer y escribir, `attr_accessor`.', 'class Libro\n  attr_reader :titulo\n\n  def initialize(titulo, autor)\n    @titulo = titulo\n    @autor = autor\n  end\nend\n\nlibro = Libro.new("Rayuela", "Cortázar")\nputs libro.titulo'),
+            completar('El constructor.', 'def __(nombre)\n  @nombre = nombre\nend', ['initialize', 'constructor', 'new', 'init'], ['initialize']),
+            completar('Creá el objeto.', 'libro = Libro.__("Ficciones", "Borges")', ['new', 'create', 'make', 'init'], ['new']),
+            elegir('¿Qué indica el `@` en `@titulo`?', ['Que es un atributo del objeto', 'Que es global', 'Que es un símbolo', 'Que es un comentario']),
+            elegir('¿Qué crea `attr_accessor :precio`?', ['Métodos para leer y escribir precio', 'Solo para leer', 'Una constante', 'Un método de clase']),
+          ],
+        },
+        {
+          titulo: 'Herencia y módulos',
+          intro: 'Una clase hereda con `<`. Un módulo agrupa métodos que varias clases pueden incluir con `include`.',
+          fuentes: [['Documentación de Comparable (en inglés)', `${DOC}/Comparable.html`]],
+          ejercicios: [
+            teoria('Compartir comportamiento', 'Con `class Ebook < Libro`, el ebook tiene todo lo del libro. Ruby solo permite heredar de una clase, pero podés incluir módulos (mixins) con `include`, que suman métodos. Así funcionan `Comparable` y `Enumerable`.', 'module Descontable\n  def con_descuento(pct)\n    precio * (1 - pct / 100.0)\n  end\nend\n\nclass Producto\n  include Descontable\nend'),
+            completar('El ebook hereda de Libro.', 'class Ebook __ Libro\nend', ['<', 'extends', ':', 'inherits'], ['<']),
+            completar('Sumá los métodos del módulo.', 'class Producto\n  __ Descontable\nend', ['include', 'require', 'import', 'extend_with'], ['include']),
+            elegir('¿Cuántas clases padre puede tener una clase de Ruby?', ['Una, pero puede incluir varios módulos', 'Las que quiera', 'Ninguna', 'Dos']),
+            elegir('¿Qué hace `super` dentro de un método?', ['Llama al mismo método de la clase padre', 'Crea un objeto', 'Termina el programa', 'Vuelve público el método']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: biblioteca',
+          proyecto: true,
+          intro: 'Vas a modelar una biblioteca con libros que se prestan y se devuelven.',
+          fuentes: [['Documentación de Array#find (en inglés)', `${DOC}/Enumerable.html#method-i-find`]],
+          ejercicios: [
+            teoria('El plan', 'Cada `Libro` sabe si está prestado. La `Biblioteca` guarda libros, permite prestar uno por título (solo si está disponible) y listar los disponibles.'),
+            ordenar('Paso 1: ordená la clase Libro.', ['class Libro', '  attr_reader :titulo', '  attr_accessor :prestado', '  def initialize(titulo)', '    @titulo = titulo', '    @prestado = false', '  end', 'end']),
+            completar('Paso 2: buscá el libro por título.', 'libro = @libros.__ { |l| l.titulo == titulo }', ['find', 'select', 'map', 'each'], ['find']),
+            completar('Paso 3: prestá solo si no está prestado.', 'return false if libro.nil? || libro.__\nlibro.prestado = true', ['prestado', 'titulo', 'nil?', 'empty?'], ['prestado']),
+            completar('Paso 4: los disponibles.', 'def disponibles\n  @libros.__ { |l| l.prestado }\nend', ['reject', 'select', 'find', 'map'], ['reject']),
+            elegir('Paso 5: ¿qué hace `reject`?', ['Devuelve los que no cumplen el bloque', 'Borra la colección', 'Lanza un error', 'Devuelve los que cumplen']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'archivos',
+      titulo: 'Errores y archivos',
+      descripcion: 'Excepciones y lectura y escritura de archivos.',
+      lecciones: [
+        {
+          titulo: 'Excepciones',
+          intro: '`begin`/`rescue` atrapa errores; `raise` los lanza.',
+          fuentes: [['Sintaxis de excepciones (en inglés)', `${DOC}/syntax/exceptions_rdoc.html`]],
+          ejercicios: [
+            teoria('Rescatar errores', 'Cuando algo falla, Ruby lanza una excepción. `begin ... rescue ... end` la atrapa; `ensure` corre siempre. Dentro de un método, `rescue` puede ir directo sin `begin`. Para avisar un error propio se usa `raise`.', 'def dividir(a, b)\n  raise ArgumentError, "No se divide por cero" if b.zero?\n  a / b\nend\n\nbegin\n  dividir(10, 0)\nrescue ArgumentError => e\n  puts e.message\nend'),
+            completar('Atrapá el error.', 'begin\n  Integer("hola")\n__ ArgumentError\n  puts "No es un número"\nend', ['rescue', 'catch', 'except', 'error'], ['rescue']),
+            completar('Lanzá un error.', '__ ArgumentError, "Edad inválida" if edad < 0', ['raise', 'throw', 'error', 'fail!'], ['raise']),
+            elegir('¿Qué bloque corre siempre, haya error o no?', ['ensure', 'rescue', 'else', 'finally']),
+            elegir('¿Qué devuelve `Integer("hola")`?', ['Lanza ArgumentError', '0', 'nil', '"hola"']),
+          ],
+        },
+        {
+          titulo: 'Archivos',
+          intro: '`File.write` guarda un texto, `File.readlines` lee línea por línea y `File.exist?` pregunta si está.',
+          fuentes: [['Documentación de File (en inglés)', `${DOC}/File.html`], ['Documentación de IO (en inglés)', `${DOC}/IO.html`]],
+          ejercicios: [
+            teoria('Leer y escribir', '`File.write("datos.txt", texto)` crea (o pisa) un archivo. `File.readlines("datos.txt", chomp: true)` devuelve un array con cada línea, sin el salto final. Con un bloque, `File.open` cierra el archivo solo al terminar.', 'File.write("tareas.txt", "Comprar pan\\nLlamar a Ana\\n")\nlineas = File.readlines("tareas.txt", chomp: true)\nputs lineas.size  # 2'),
+            completar('Leé todas las líneas.', 'lineas = File.__("notas.txt", chomp: true)', ['readlines', 'read_all', 'lines', 'open'], ['readlines']),
+            completar('Agregá al final sin pisar lo anterior.', 'File.open("log.txt", "__") { |f| f.puts "Nuevo evento" }', ['a', 'w', 'r', 'x'], ['a']),
+            elegir('¿Qué hace `chomp: true`?', ['Saca el salto de línea de cada línea', 'Borra las líneas vacías', 'Convierte a mayúsculas', 'Ordena las líneas']),
+            elegir('¿Por qué conviene `File.open` con bloque?', ['Cierra el archivo solo al terminar', 'Es más rápido', 'Lo encripta', 'No hay diferencia']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: tareas en un archivo',
+          proyecto: true,
+          intro: 'Vas a guardar una lista de tareas en un archivo para que no se pierda al cerrar el programa.',
+          fuentes: [['Documentación de File.exist? (en inglés)', `${DOC}/File.html#method-c-exist-3F`]],
+          ejercicios: [
+            teoria('El plan', 'Al arrancar, el programa carga las tareas del archivo si existe. Agregar una tarea la suma a la lista y guarda todo de nuevo. Si el archivo no se puede escribir, avisa sin romperse.'),
+            completar('Paso 1: cargá las tareas si el archivo existe.', 'tareas = File.__(ARCHIVO) ? File.readlines(ARCHIVO, chomp: true) : []', ['exist?', 'exists', 'open?', 'file?']  , ['exist?']),
+            completar('Paso 2: agregá una tarea a la lista.', 'tareas __ "Regar las plantas"', ['<<', '>>', '+=', '=='], ['<<']),
+            completar('Paso 3: guardá todas, una por línea.', 'File.write(ARCHIVO, tareas.__("\\n"))', ['join', 'split', 'map', 'concat'], ['join']),
+            ordenar('Paso 4: ordená el manejo de error al guardar.', ['begin', '  File.write(ARCHIVO, tareas.join("\\n"))', 'rescue SystemCallError => e', '  puts "No se pudo guardar: #{e.message}"', 'end']),
+            elegir('Paso 5: ¿qué hace `join("\\n")`?', ['Une los elementos en un texto, uno por línea', 'Separa un texto en líneas', 'Agrega una línea vacía', 'Borra los saltos de línea']),
           ],
         },
       ],
