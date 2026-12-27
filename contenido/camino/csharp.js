@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const MS = 'https://learn.microsoft.com/es-es/dotnet/csharp';
 
 export default {
   id: 'csharp',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, C#',
           intro: '`Console.WriteLine(...)` muestra una línea. Cada instrucción termina con `;`.',
+          fuentes: [['Microsoft Learn: un paseo por C#', `${MS}/tour-of-csharp/`]],
           ejercicios: [
+            teoria('C# y .NET', 'C# es un lenguaje de Microsoft que corre sobre .NET, una plataforma libre que funciona en Windows, Linux y macOS. Se usa para servidores, aplicaciones de escritorio y videojuegos con Unity.\n\nEn los programas modernos podés escribir las instrucciones directamente, sin declarar una clase.', 'Console.WriteLine("Hola mundo");'),
             completar('Mostrá el mensaje.', 'Console.__("Hola mundo");', ['WriteLine', 'PrintLine', 'Log', 'Echo'], ['WriteLine']),
             elegir('¿Sobre qué plataforma corre C#?', ['.NET', 'La JVM de Java', 'Node.js', 'Solo navegadores']),
             elegir('¿Con qué termina cada instrucción?', ['Punto y coma', 'Coma', 'Dos puntos', 'Con nada']),
+            teoria('Espacios de nombres', 'Las clases de .NET se organizan en espacios de nombres. `using System;` arriba del archivo te deja escribir `Console` en vez de `System.Console`.'),
             ordenar('Ordená para que muestre Hola y después Chau.', ['using System;', 'Console.WriteLine("Hola");', 'Console.WriteLine("Chau");']),
             elegir('¿Qué motor de videojuegos muy usado se programa en C#?', ['Unity', 'Pygame', 'Phaser', 'Love2D']),
           ],
@@ -27,9 +32,12 @@ export default {
         {
           titulo: 'Variables',
           intro: 'Podés escribir el tipo (`int`, `string`, `bool`) o usar `var` para que lo deduzca.',
+          fuentes: [['Microsoft Learn: tipos integrados', `${MS}/language-reference/builtin-types/built-in-types`], ['Microsoft Learn: interpolación de cadenas', `${MS}/language-reference/tokens/interpolated`]],
           ejercicios: [
+            teoria('Tipos', 'Cada variable tiene un tipo fijo: `int`, `double`, `decimal` (para dinero), `bool` y `string`. Con `var` el compilador lo deduce del valor, pero el tipo sigue siendo fijo.', 'int edad = 30;\nvar nombre = "Ada";     // string\ndecimal precio = 19.99m; // la m indica decimal'),
             completar('Declará un texto.', '__ nombre = "Ada";', ['string', 'str', 'text', 'let'], ['string']),
             elegir('¿Qué palabra deja que el compilador deduzca el tipo?', ['var', 'auto', 'let', 'any']),
+            teoria('Interpolación', 'Con un `$` antes de las comillas podés meter variables en el texto entre llaves. Es la forma más clara de armar mensajes.', 'var nombre = "Ada";\nConsole.WriteLine($"Hola {nombre}");'),
             completar('Insertá la variable dentro del texto.', 'Console.WriteLine(__"Hola {nombre}");', ['$', '@', '#', '%'], ['$']),
             elegir('¿Qué tipo conviene para dinero, sin errores de redondeo?', ['decimal', 'int', 'float', 'char']),
             elegir('¿De qué tipo es `true`?', ['bool', 'boolean', 'bit', 'Bool[]']),
@@ -38,12 +46,166 @@ export default {
         {
           titulo: 'Control y colecciones',
           intro: '`foreach` recorre colecciones como `List<int>`, que crecen al agregar elementos.',
+          fuentes: [['Microsoft Learn: instrucciones de iteración', `${MS}/language-reference/statements/iteration-statements`], ['Microsoft Learn: instrucciones de selección', `${MS}/language-reference/statements/selection-statements`]],
           ejercicios: [
+            teoria('Decidir y repetir', '`if`/`else`, `for` y `while` se escriben como en Java o JavaScript. `foreach` recorre cualquier colección elemento por elemento. `List<T>` es una lista que crece con `Add`.', 'var numeros = new List<int> { 3, 7 };\nnumeros.Add(10);\nforeach (var n in numeros)\n{\n    Console.WriteLine(n);\n}'),
             completar('Recorré la lista.', 'foreach (var n __ numeros)\n{\n    Console.WriteLine(n);\n}', ['in', 'of', 'from', 'at'], ['in']),
             ordenar('Ordená el bucle que muestra 0, 1 y 2.', ['for (int i = 0; i < 3; i++)', '{', '    Console.WriteLine(i);', '}']),
             elegir('¿Qué colección crece a medida que agregás elementos?', ['List<int>', 'int[] de tamaño fijo', 'const int', 'string']),
             completar('Completá la alternativa.', 'if (edad >= 18)\n{\n    Console.WriteLine("Mayor");\n}\n__\n{\n    Console.WriteLine("Menor");\n}', ['else', 'elif', 'otherwise', 'default'], ['else']),
             elegir('¿Qué operador compara si dos valores son iguales?', ['==', '=', '===', 'equals']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: adivinar el número',
+          proyecto: true,
+          intro: 'Vas a programar el clásico juego de adivinar un número, con pistas de mayor y menor.',
+          fuentes: [['Microsoft Learn: la clase Random', 'https://learn.microsoft.com/es-es/dotnet/api/system.random']],
+          ejercicios: [
+            teoria('El plan', 'El programa elige un número secreto entre 1 y 100, lee intentos con `Console.ReadLine()` y responde "Más alto", "Más bajo" o "¡Acertaste!". Repite hasta acertar, contando los intentos.'),
+            completar('Paso 1: un número al azar entre 1 y 100.', 'int secreto = Random.Shared.__(1, 101);', ['Next', 'Random', 'Get', 'Roll'], ['Next']),
+            completar('Paso 2: convertí lo que escribe la persona a número.', 'int intento = int.__(Console.ReadLine());', ['Parse', 'Convert', 'ToInt', 'Read'], ['Parse']),
+            ordenar('Paso 3: ordená las pistas.', ['if (intento < secreto)', '    Console.WriteLine("Más alto");', 'else if (intento > secreto)', '    Console.WriteLine("Más bajo");', 'else', '    Console.WriteLine("¡Acertaste!");']),
+            completar('Paso 4: repetí hasta acertar.', '__ (intento != secreto)\n{\n    // pedir otro intento\n}', ['while', 'if', 'foreach', 'until'], ['while']),
+            elegir('Paso 5: ¿por qué `Next(1, 101)` y no `Next(1, 100)`?', ['Porque el segundo número no se incluye', 'Por costumbre', 'Porque 100 da error', 'Da lo mismo']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'metodos',
+      titulo: 'Métodos y textos',
+      descripcion: 'Métodos con parámetros, strings y arrays.',
+      lecciones: [
+        {
+          titulo: 'Métodos',
+          intro: 'Un método declara qué devuelve, su nombre y sus parámetros con tipo.',
+          fuentes: [['Microsoft Learn: métodos', `${MS}/programming-guide/classes-and-structs/methods`]],
+          ejercicios: [
+            teoria('Reutilizar código', 'Un método agrupa instrucciones con nombre. Se declara con el tipo que devuelve (`void` si no devuelve nada), el nombre y los parámetros. Si el cuerpo es una sola expresión, podés usar `=>`.', 'static int Sumar(int a, int b)\n{\n    return a + b;\n}\n\nstatic int Doble(int n) => n * 2;'),
+            completar('El método no devuelve nada.', 'static __ Saludar(string nombre)\n{\n    Console.WriteLine($"Hola {nombre}");\n}', ['void', 'int', 'string', 'null'], ['void']),
+            elegir('¿Cómo se suelen nombrar los métodos en C#?', ['Con mayúscula inicial: CalcularTotal', 'En minúscula: calcular_total', 'Todo en mayúsculas', 'Con guiones: calcular-total']),
+            completar('Método de una línea.', 'static int Triple(int n) __ n * 3;', ['=>', '->', ':', '='], ['=>']),
+            teoria('Parámetros opcionales', 'Un parámetro puede tener un valor por defecto: si no lo pasás, usa ese. Además, al llamar podés nombrar los argumentos para que se entienda qué es cada uno.', 'static decimal ConIva(decimal monto, decimal tasa = 0.21m) => monto * (1 + tasa);\n\nConIva(100);              // con 21 %\nConIva(100, tasa: 0.105m);'),
+            elegir('Con `ConIva(decimal monto, decimal tasa = 0.21m)`, ¿qué tasa usa `ConIva(100)`?', ['0.21', '0', 'Da error', '100']),
+          ],
+        },
+        {
+          titulo: 'Strings y arrays',
+          intro: 'Los strings traen métodos como `ToUpper` o `Split`. Un array tiene tamaño fijo.',
+          fuentes: [['Microsoft Learn: cadenas', `${MS}/programming-guide/strings/`], ['Microsoft Learn: arrays', `${MS}/language-reference/builtin-types/arrays`]],
+          ejercicios: [
+            teoria('Trabajar con texto', 'Un string tiene métodos útiles: `Length` (sin paréntesis: es una propiedad), `ToUpper()`, `Contains("x")`, `Trim()` (saca espacios de los bordes) y `Split(\',\')`, que corta un texto en partes.', 'var linea = "Ada,Alan,Grace";\nstring[] nombres = linea.Split(\',\');\nConsole.WriteLine(nombres.Length); // 3'),
+            completar('Cortá el texto por comas.', 'string[] partes = csv.__(\',\');', ['Split', 'Cut', 'Explode', 'Divide'], ['Split']),
+            elegir('¿Qué devuelve `"  hola ".Trim()`?', ['"hola"', '"  hola "', '4', '"HOLA"']),
+            completar('Declará un array de tres enteros.', 'int__ notas = { 7, 9, 6 };', ['[]', '()', '<>', '{}'], ['[]']),
+            elegir('¿Cuál es el índice del primer elemento de un array?', ['0', '1', '-1', 'Depende del tipo']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: conversor de temperaturas',
+          proyecto: true,
+          intro: 'Vas a escribir un conversor entre Celsius y Fahrenheit, con métodos chicos y salida formateada.',
+          fuentes: [['Microsoft Learn: formatos numéricos', 'https://learn.microsoft.com/es-es/dotnet/standard/base-types/standard-numeric-format-strings']],
+          ejercicios: [
+            teoria('El plan', 'Dos métodos de una línea hacen las fórmulas: F = C × 9 / 5 + 32 y C = (F − 32) × 5 / 9. Después un bucle muestra una tabla de 0 a 40 grados con un decimal.'),
+            completar('Paso 1: de Celsius a Fahrenheit.', 'static double AFahrenheit(double c) __ c * 9 / 5 + 32;', ['=>', '->', '=', ':'], ['=>']),
+            completar('Paso 2: de Fahrenheit a Celsius.', 'static double ACelsius(double f) => (f __ 32) * 5 / 9;', ['-', '+', '*', '/'], ['-']),
+            ordenar('Paso 3: ordená la tabla de 0 a 40 de a 10.', ['for (int c = 0; c <= 40; c += 10)', '{', '    Console.WriteLine($"{c} °C = {AFahrenheit(c):F1} °F");', '}']),
+            elegir('Paso 4: ¿qué hace `:F1` dentro de la interpolación?', ['Muestra el número con un decimal', 'Lo convierte a Fahrenheit', 'Lo redondea a entero', 'Lo muestra en negrita']),
+            elegir('Paso 5: ¿cuánto da `AFahrenheit(100)`?', ['212', '100', '180', '373']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'clases',
+      titulo: 'Clases',
+      descripcion: 'Clases, propiedades, herencia e interfaces.',
+      lecciones: [
+        {
+          titulo: 'Clases y propiedades',
+          intro: 'Las propiedades (`{ get; set; }`) exponen datos de un objeto y pueden validar.',
+          fuentes: [['Microsoft Learn: clases', `${MS}/fundamentals/types/classes`], ['Microsoft Learn: propiedades', `${MS}/programming-guide/classes-and-structs/properties`]],
+          ejercicios: [
+            teoria('Propiedades', 'En C# los datos de un objeto se exponen con propiedades. `{ get; set; }` permite leer y escribir; `{ get; init; }` solo deja asignar al crear el objeto. El constructor tiene el nombre de la clase.', 'class Personaje\n{\n    public string Nombre { get; init; }\n    public int Vida { get; set; } = 100;\n}\n\nvar p = new Personaje { Nombre = "Link" };'),
+            completar('Una propiedad que se lee y se escribe.', 'public int Puntos { get; __; }', ['set', 'put', 'write', 'init'], ['set']),
+            elegir('¿Qué permite `{ get; init; }`?', ['Asignar solo al crear el objeto', 'Leer y escribir siempre', 'Solo escribir', 'Nada']),
+            teoria('Validar en la propiedad', 'Una propiedad puede tener código: el `set` recibe el valor nuevo en `value` y puede rechazarlo o corregirlo. Así la vida de un personaje nunca queda en negativo.', 'private int vida = 100;\npublic int Vida\n{\n    get => vida;\n    set => vida = Math.Max(0, value);\n}'),
+            completar('El valor nuevo en un set se llama...', 'set => vida = Math.Max(0, __);', ['value', 'nuevo', 'this', 'input'], ['value']),
+            elegir('Con ese set, ¿qué vida queda si asignás -30?', ['0', '-30', '100', 'Da error']),
+          ],
+        },
+        {
+          titulo: 'Herencia e interfaces',
+          intro: 'Una clase hereda de otra con `:`. Una interfaz define métodos que varias clases implementan.',
+          fuentes: [['Microsoft Learn: herencia', `${MS}/fundamentals/object-oriented/inheritance`], ['Microsoft Learn: interfaces', `${MS}/fundamentals/types/interfaces`]],
+          ejercicios: [
+            teoria('Heredar y prometer', 'Con `class Mago : Personaje` el mago tiene todo lo del personaje más lo suyo. Un método `virtual` en la base se puede reemplazar con `override`. Una interfaz (por convención empieza con I) solo lista métodos que una clase promete tener.', 'interface IAtacante\n{\n    int Atacar();\n}\n\nclass Mago : Personaje, IAtacante\n{\n    public int Atacar() => 30;\n}'),
+            completar('El arquero hereda de Personaje.', 'class Arquero __ Personaje { }', [':', 'extends', 'inherits', '->'], [':']),
+            elegir('¿Con qué letra empiezan por convención las interfaces?', ['I', 'Int', 'X', 'No hay convención']),
+            completar('Reemplazá el método de la clase base.', 'public __ string Describir() => "Soy un mago";', ['override', 'virtual', 'new', 'static'], ['override']),
+            elegir('¿Una clase puede implementar varias interfaces?', ['Sí', 'No, solo una', 'Solo si son abstractas', 'Solo en Unity']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: personajes de un juego',
+          proyecto: true,
+          intro: 'Vas a modelar personajes de un juego de rol: guerrero y mago comparten base pero atacan distinto.',
+          fuentes: [['Microsoft Learn: polimorfismo', `${MS}/fundamentals/object-oriented/polymorphism`]],
+          ejercicios: [
+            teoria('El plan', 'La clase base `Personaje` tiene nombre, vida protegida y un método `Atacar` virtual. `Guerrero` y `Mago` lo reemplazan. Una lista de personajes ataca en orden sin saber de qué tipo es cada uno: eso es polimorfismo.'),
+            completar('Paso 1: el método de la base se puede reemplazar.', 'public __ int Atacar() => 10;', ['virtual', 'override', 'abstract', 'static'], ['virtual']),
+            ordenar('Paso 2: ordená el guerrero.', ['class Guerrero : Personaje', '{', '    public override int Atacar() => 25;', '}']),
+            completar('Paso 3: recibir daño sin quedar en negativo.', 'public void RecibirDanio(int danio)\n{\n    Vida = Math.__(0, Vida - danio);\n}', ['Max', 'Min', 'Abs', 'Clamp0'], ['Max']),
+            ordenar('Paso 4: ordená la ronda de ataques.', ['var grupo = new List<Personaje> { new Guerrero(), new Mago() };', 'foreach (var p in grupo)', '    Console.WriteLine(p.Atacar());']),
+            elegir('Paso 5: en la ronda, ¿qué método `Atacar` se ejecuta para el mago?', ['El del Mago', 'El de Personaje', 'Los dos', 'Ninguno']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'linq',
+      titulo: 'LINQ y errores',
+      descripcion: 'Consultas sobre colecciones, excepciones y código asíncrono.',
+      lecciones: [
+        {
+          titulo: 'LINQ',
+          intro: 'LINQ consulta colecciones con métodos como `Where`, `Select`, `OrderBy` y `Sum`.',
+          fuentes: [['Microsoft Learn: LINQ', `${MS}/linq/`]],
+          ejercicios: [
+            teoria('Consultas sobre listas', 'LINQ trae métodos para filtrar (`Where`), transformar (`Select`), ordenar (`OrderBy`) y resumir (`Sum`, `Count`, `Average`) cualquier colección. Reciben funciones flecha y se encadenan.', 'var caros = productos\n    .Where(p => p.Precio > 5000)\n    .OrderBy(p => p.Nombre)\n    .Select(p => p.Nombre);'),
+            completar('Quedate con los pares.', 'var pares = numeros.__(n => n % 2 == 0);', ['Where', 'Select', 'Filter', 'Find'], ['Where']),
+            completar('Transformá cada número en su doble.', 'var dobles = numeros.__(n => n * 2);', ['Select', 'Where', 'Map', 'Each'], ['Select']),
+            elegir('¿Qué devuelve `new[] { 4, 6 }.Average()`?', ['5', '10', '4', '6']),
+            elegir('¿Qué hace `OrderByDescending(p => p.Precio)`?', ['Ordena de mayor a menor precio', 'Ordena de menor a mayor', 'Filtra los caros', 'Suma los precios']),
+          ],
+        },
+        {
+          titulo: 'Excepciones y async',
+          intro: '`try`/`catch` maneja errores. `async`/`await` espera tareas lentas sin bloquear el programa.',
+          fuentes: [['Microsoft Learn: excepciones', `${MS}/fundamentals/exceptions/`], ['Microsoft Learn: programación asincrónica', `${MS}/asynchronous-programming/`]],
+          ejercicios: [
+            teoria('Errores', 'Cuando algo falla en ejecución se lanza una excepción. `try` encierra lo que puede fallar, `catch` lo maneja y `finally` corre siempre. Para avisar un error propio se usa `throw`.', 'try\n{\n    int n = int.Parse("hola");\n}\ncatch (FormatException)\n{\n    Console.WriteLine("No es un número");\n}'),
+            completar('Atrapá el error de formato.', 'try { int.Parse(texto); }\n__ (FormatException) { Console.WriteLine("Inválido"); }', ['catch', 'except', 'rescue', 'on'], ['catch']),
+            teoria('Esperar sin trabarse', 'Leer de internet o de un disco tarda. Un método `async` puede usar `await` para esperar una tarea sin bloquear el resto del programa. Devuelve `Task` (o `Task<T>` si devuelve un valor).', 'static async Task<string> DescargarAsync(string url)\n{\n    using var http = new HttpClient();\n    return await http.GetStringAsync(url);\n}'),
+            completar('Esperá el resultado sin bloquear.', 'string html = __ http.GetStringAsync(url);', ['await', 'async', 'wait', 'yield'], ['await']),
+            elegir('¿Qué devuelve un método `async` que produce un `int`?', ['Task<int>', 'int', 'void', 'Async<int>']),
+            elegir('¿Qué bloque corre siempre, falle o no?', ['finally', 'catch', 'else', 'always']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: reporte de una tienda',
+          proyecto: true,
+          intro: 'Con una lista de ventas vas a armar un reporte usando LINQ: total, más vendido y ventas por categoría.',
+          fuentes: [['Microsoft Learn: agrupar resultados', `${MS}/linq/standard-query-operators/grouping-data`]],
+          ejercicios: [
+            teoria('El plan', 'Cada venta es un `record Venta(string Producto, string Categoria, decimal Monto)`. Vas a calcular el total, el producto de la venta más grande y el total por categoría con `GroupBy`.'),
+            completar('Paso 1: un tipo de datos inmutable y corto.', 'public __ Venta(string Producto, string Categoria, decimal Monto);', ['record', 'class', 'struct', 'interface'], ['record']),
+            completar('Paso 2: el total vendido.', 'decimal total = ventas.__(v => v.Monto);', ['Sum', 'Count', 'Max', 'Select'], ['Sum']),
+            completar('Paso 3: la venta más grande.', 'var mayor = ventas.OrderByDescending(v => v.Monto).__();', ['First', 'Last', 'Single', 'Top'], ['First']),
+            ordenar('Paso 4: ordená el total por categoría.', ['var porCategoria = ventas', '    .GroupBy(v => v.Categoria)', '    .Select(g => new { g.Key, Total = g.Sum(v => v.Monto) });']),
+            elegir('Paso 5: ¿qué es `g.Key` en un grupo?', ['El valor por el que se agrupó, acá la categoría', 'El primer elemento', 'La cantidad de elementos', 'El total']),
           ],
         },
       ],

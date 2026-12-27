@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const TUT = 'https://docs.oracle.com/javase/tutorial';
 
 export default {
   id: 'java',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Java',
           intro: 'Todo programa Java vive en una clase y arranca en el método `main`. Cada instrucción termina con `;`.',
+          fuentes: [['dev.java: Primeros pasos', 'https://dev.java/learn/getting-started/'], ['Tutorial de Java: Hola mundo', `${TUT}/getStarted/application/index.html`]],
           ejercicios: [
+            teoria('Compilado y con clases', 'Java se compila: un programa traduce tu código a un formato que corre en la máquina virtual de Java (la JVM), en cualquier sistema. Todo el código vive dentro de clases, y la ejecución arranca en el método `main`.', 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hola mundo");\n  }\n}'),
             completar('Mostrá el mensaje con salto de línea.', 'System.out.__("Hola mundo");', ['println', 'print_line', 'log', 'echo'], ['println']),
             elegir('¿Con qué termina cada instrucción en Java?', ['Punto y coma', 'Punto', 'Dos puntos', 'Con nada']),
             ordenar('Ordená el programa.', ['public class Main {', '  public static void main(String[] args) {', '    System.out.println("Hola");', '  }', '}']),
+            teoria('Detalles que importan', 'Java distingue mayúsculas: `Main` y `main` son nombres distintos. Los bloques van entre llaves y cada instrucción termina en punto y coma. El nombre del archivo tiene que coincidir con el de la clase pública: `Main.java`.'),
             elegir('¿Dónde empieza a ejecutarse un programa Java?', ['En el método main', 'En la primera clase del archivo', 'En el constructor', 'En el import']),
             elegir('¿Java distingue mayúsculas de minúsculas?', ['Sí: Main y main son distintos', 'No', 'Solo en los textos', 'Solo en los números']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Variables y tipos',
           intro: 'En Java cada variable tiene un tipo: `int`, `double`, `boolean`, `String`…',
+          fuentes: [['Tutorial de Java: tipos primitivos', `${TUT}/java/nutsandbolts/datatypes.html`], ['Tutorial de Java: variables', `${TUT}/java/nutsandbolts/variables.html`]],
           ejercicios: [
+            teoria('Tipos estáticos', 'En Java cada variable se declara con su tipo y no puede cambiarlo: `int` (enteros), `double` (decimales), `boolean` (verdadero o falso), `char` (una letra) y `String` (texto, con mayúscula porque es una clase).', 'int edad = 30;\ndouble precio = 19.99;\nboolean activo = true;\nString nombre = "Ada";'),
             completar('Declará un entero.', '__ edad = 30;', ['int', 'let', 'integer', 'número'], ['int']),
             elegir('¿Qué tipo guarda texto?', ['String', 'char', 'text', 'str']),
             completar('Escribí el precio con decimales.', 'double precio = 19__99;', ['.', ',', ':', ';'], ['.']),
+            teoria('Constantes', '`final` hace que una variable no se pueda reasignar. Por costumbre, las constantes se escriben en mayúsculas con guiones bajos: `final int MAX_INTENTOS = 3;`.'),
             elegir('¿De qué tipo es `true`?', ['boolean', 'bool', 'bit', 'Bool']),
             elegir('¿Qué palabra hace que una variable no se pueda cambiar?', ['final', 'const', 'static', 'fixed']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Condiciones y bucles',
           intro: '`if`/`else`, `for`, `while` y `switch` funcionan parecido a JavaScript, pero con tipos.',
+          fuentes: [['Tutorial de Java: if-then-else', `${TUT}/java/nutsandbolts/if.html`], ['Tutorial de Java: for', `${TUT}/java/nutsandbolts/for.html`]],
           ejercicios: [
+            teoria('Control de flujo', 'Las condiciones y los bucles se escriben como en C o JavaScript: la condición va entre paréntesis y el bloque entre llaves. La condición tiene que ser un `boolean`: Java no acepta un número en su lugar.', 'for (int i = 1; i <= 3; i++) {\n  if (i % 2 == 0) {\n    System.out.println(i + " es par");\n  }\n}'),
             completar('Completá la alternativa.', 'if (nota >= 6) {\n  System.out.println("Aprobado");\n} __ {\n  System.out.println("Desaprobado");\n}', ['else', 'elif', 'otherwise', 'then'], ['else']),
             ordenar('Ordená el bucle que muestra 1, 2 y 3.', ['for (int i = 1; i <= 3; i++) {', '  System.out.println(i);', '}']),
+            teoria('Comparar textos', '`==` con dos String compara si son el mismo objeto en memoria, no si tienen las mismas letras. Para comparar el contenido se usa `a.equals(b)`. Es una de las trampas clásicas de Java.'),
             elegir('¿Cómo se comparan dos String por su contenido?', ['a.equals(b)', 'a == b', 'a = b', 'a.same(b)']),
             completar('Repetí mientras queden intentos.', '__ (intentos > 0) {\n  intentos--;\n}', ['while', 'loop', 'until', 'repeat'], ['while']),
             elegir('¿Qué estructura elige entre muchos casos de un mismo valor?', ['switch', 'select', 'case-of', 'match-all']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: tabla de multiplicar',
+          proyecto: true,
+          intro: 'Vas a escribir un programa que muestra la tabla de un número y marca los resultados pares.',
+          fuentes: [['Tutorial de Java: operadores', `${TUT}/java/nutsandbolts/operators.html`]],
+          ejercicios: [
+            teoria('El plan', 'El programa guarda el número en una constante, recorre del 1 al 10 con un `for`, muestra cada multiplicación y agrega "(par)" cuando el resultado es par. El operador `%` da el resto de una división.'),
+            completar('Paso 1: el número de la tabla, que no cambia.', '__ int NUMERO = 7;', ['final', 'const', 'static', 'let'], ['final']),
+            ordenar('Paso 2: ordená el bucle del 1 al 10.', ['for (int i = 1; i <= 10; i++) {', '  int resultado = NUMERO * i;', '  System.out.println(NUMERO + " x " + i + " = " + resultado);', '}']),
+            completar('Paso 3: un número es par si el resto de dividirlo por 2 es 0.', 'if (resultado __ 2 == 0) {\n  System.out.println("(par)");\n}', ['%', '/', '//', 'mod'], ['%']),
+            elegir('Paso 4: ¿qué muestra `System.out.println(7 + " x " + 2)`?', ['7 x 2', '14', '9 x 2', 'Error']),
+            elegir('Paso 5: ¿cuántas líneas de multiplicación muestra el bucle?', ['10', '9', '11', '7']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'metodos',
+      titulo: 'Arrays y métodos',
+      descripcion: 'Listas de tamaño fijo, textos y código reutilizable.',
+      lecciones: [
+        {
+          titulo: 'Arrays y String',
+          intro: 'Un array guarda varios valores del mismo tipo con tamaño fijo. String trae métodos para trabajar con texto.',
+          fuentes: [['Tutorial de Java: arrays', `${TUT}/java/nutsandbolts/arrays.html`], ['Tutorial de Java: Strings', `${TUT}/java/data/strings.html`]],
+          ejercicios: [
+            teoria('Arrays', 'Un array tiene un tamaño que se fija al crearlo y no cambia. Las posiciones empiezan en 0 y `.length` dice cuántas hay. El "for mejorado" recorre todos los elementos sin manejar índices.', 'int[] notas = {7, 9, 6};\nSystem.out.println(notas[0]);      // 7\nSystem.out.println(notas.length);  // 3\nfor (int n : notas) {\n  System.out.println(n);\n}'),
+            completar('Declará un array de enteros.', 'int__ notas = {7, 9, 6};', ['[]', '()', '{}', '<>'], ['[]']),
+            elegir('¿Qué pasa con `notas[3]` si el array tiene 3 elementos?', ['Error: índice fuera de rango', 'Devuelve 0', 'Devuelve null', 'Agrega un elemento']),
+            completar('Recorré el array con el for mejorado.', 'for (int n __ notas) {\n  System.out.println(n);\n}', [':', 'in', 'of', '->'], [':']),
+            teoria('Métodos de String', 'Un String trae métodos útiles: `length()` (cantidad de caracteres, con paréntesis), `toUpperCase()`, `contains("x")` y `substring(a, b)`. Los String son inmutables: estos métodos devuelven un texto nuevo y no cambian el original.'),
+            elegir('¿Qué devuelve `"Hola".toUpperCase()`?', ['"HOLA"', '"hola"', '4', 'Cambia la variable original']),
+          ],
+        },
+        {
+          titulo: 'Métodos estáticos',
+          intro: 'Un método agrupa código con nombre, recibe parámetros con tipo y declara qué tipo devuelve.',
+          fuentes: [['Tutorial de Java: definir métodos', `${TUT}/java/javaOO/methods.html`]],
+          ejercicios: [
+            teoria('Firmas', 'Un método declara qué devuelve, su nombre y sus parámetros con tipo. `void` significa que no devuelve nada. Por ahora los vas a marcar `static`, que permite llamarlos sin crear un objeto.', 'static int sumar(int a, int b) {\n  return a + b;\n}\n\nstatic void saludar(String nombre) {\n  System.out.println("Hola " + nombre);\n}'),
+            completar('El método devuelve un entero.', 'static __ doble(int n) {\n  return n * 2;\n}', ['int', 'void', 'return', 'Integer[]'], ['int']),
+            elegir('¿Qué tipo de retorno tiene un método que solo muestra algo?', ['void', 'null', 'String', 'empty']),
+            completar('Devolvé el resultado.', 'static double promedio(double a, double b) {\n  __ (a + b) / 2;\n}', ['return', 'print', 'yield', 'give'], ['return']),
+            elegir('¿Qué pasa con `sumar(2, "3")` si sumar espera dos int?', ['No compila', 'Devuelve 5', 'Devuelve "23"', 'Falla al ejecutar']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: promedio de un curso',
+          proyecto: true,
+          intro: 'Vas a escribir métodos que calculan el promedio, la nota más alta y la condición de cada estudiante.',
+          fuentes: [['Tutorial de Java: el for mejorado', `${TUT}/java/nutsandbolts/for.html`]],
+          ejercicios: [
+            teoria('El plan', 'Con un array de notas, tres métodos: `promedio` suma y divide, `maxima` busca la más alta y `condicion` devuelve "Promociona", "Regular" o "Libre" según la nota.'),
+            ordenar('Paso 1: ordená el método promedio.', ['static double promedio(int[] notas) {', '  int total = 0;', '  for (int n : notas) total += n;', '  return (double) total / notas.length;', '}']),
+            completar('Paso 2: la máxima arranca en la primera nota.', 'static int maxima(int[] notas) {\n  int max = notas[__];\n  for (int n : notas) if (n > max) max = n;\n  return max;\n}', ['0', '1', 'length', '-1'], ['0']),
+            completar('Paso 3: la condición devuelve un texto.', 'static __ condicion(int nota) {\n  if (nota >= 8) return "Promociona";\n  if (nota >= 6) return "Regular";\n  return "Libre";\n}', ['String', 'void', 'int', 'char'], ['String']),
+            elegir('Paso 4: ¿para qué está el `(double)` en el promedio?', ['Para que la división dé decimales y no se trunque', 'Para redondear', 'Porque total es texto', 'No hace nada']),
+            elegir('Paso 5: ¿qué devuelve `condicion(7)`?', ['"Regular"', '"Promociona"', '"Libre"', '7']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'objetos',
+      titulo: 'Objetos',
+      descripcion: 'Clases, objetos, constructores y encapsulamiento.',
+      lecciones: [
+        {
+          titulo: 'Clases y objetos',
+          intro: 'Una clase es un molde; cada objeto creado con `new` tiene sus propios datos.',
+          fuentes: [['Tutorial de Java: clases', `${TUT}/java/javaOO/classes.html`], ['Tutorial de Java: objetos', `${TUT}/java/javaOO/objects.html`]],
+          ejercicios: [
+            teoria('Moldes y ejemplares', 'Una clase define qué datos (atributos) y qué acciones (métodos) tiene un tipo de cosa. Cada objeto, creado con `new`, tiene sus propios valores: dos productos comparten la forma pero no el precio.', 'class Producto {\n  String nombre;\n  double precio;\n}\n\nProducto p = new Producto();\np.nombre = "Martillo";'),
+            completar('Creá un objeto.', 'Producto p = __ Producto();', ['new', 'create', 'make', 'Producto'], ['new']),
+            elegir('¿Qué es un objeto?', ['Un ejemplar concreto creado a partir de una clase', 'Un tipo primitivo', 'Un archivo', 'Un método estático']),
+            teoria('Constructores', 'El constructor es un método especial con el mismo nombre de la clase y sin tipo de retorno. Se ejecuta con `new` y sirve para que el objeto nazca con sus datos completos. `this` se refiere al objeto que se está creando.', 'Producto(String nombre, double precio) {\n  this.nombre = nombre;\n  this.precio = precio;\n}'),
+            completar('Asigná el parámetro al atributo.', 'Producto(String nombre) {\n  __.nombre = nombre;\n}', ['this', 'self', 'super', 'it'], ['this']),
+            elegir('¿Qué tipo de retorno declara un constructor?', ['Ninguno', 'void', 'La clase', 'Object']),
+          ],
+        },
+        {
+          titulo: 'Encapsulamiento',
+          intro: 'Los atributos `private` solo se tocan desde la clase; se exponen con métodos `get` y `set` que validan.',
+          fuentes: [['Tutorial de Java: control de acceso', `${TUT}/java/javaOO/accesscontrol.html`]],
+          ejercicios: [
+            teoria('Proteger los datos', 'Si cualquiera puede escribir `p.precio = -50`, el objeto queda en un estado imposible. Con `private` el atributo solo se modifica desde la clase, a través de métodos que pueden validar.', 'private double precio;\n\npublic void setPrecio(double precio) {\n  if (precio < 0) throw new IllegalArgumentException("Precio negativo");\n  this.precio = precio;\n}'),
+            completar('Que el stock solo se toque desde la clase.', '__ int stock;', ['private', 'public', 'static', 'final'], ['private']),
+            elegir('¿Para qué sirve un setter que valida?', ['Para impedir valores inválidos', 'Para hacer el código más corto', 'Para que el atributo sea público', 'Para borrar el atributo']),
+            completar('El getter devuelve el precio.', 'public double __() {\n  return precio;\n}', ['getPrecio', 'setPrecio', 'precio=', 'readPrecio'], ['getPrecio']),
+            elegir('¿Qué hace `toString()` cuando lo sobrescribís?', ['Define cómo se muestra el objeto como texto', 'Convierte números a texto', 'Borra el objeto', 'Compara objetos']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: inventario de una ferretería',
+          proyecto: true,
+          intro: 'Vas a modelar los productos de una ferretería, con stock que nunca queda negativo.',
+          fuentes: [['Tutorial de Java: constructores', `${TUT}/java/javaOO/constructors.html`]],
+          ejercicios: [
+            teoria('El plan', 'La clase `Producto` tiene nombre y stock privados, un constructor que los recibe, un método `vender(cantidad)` que solo descuenta si alcanza y un `toString` para mostrarlo.'),
+            ordenar('Paso 1: ordená los atributos y el constructor.', ['class Producto {', '  private String nombre;', '  private int stock;', '  Producto(String nombre, int stock) {', '    this.nombre = nombre;', '    this.stock = stock;', '  }', '}']),
+            completar('Paso 2: vender devuelve si se pudo.', 'boolean vender(int cantidad) {\n  if (cantidad > stock) return __;\n  stock -= cantidad;\n  return true;\n}', ['false', 'null', '0', 'void'], ['false']),
+            completar('Paso 3: cómo se muestra el producto.', '@Override\npublic String __() {\n  return nombre + " (" + stock + " en stock)";\n}', ['toString', 'print', 'show', 'mostrar'], ['toString']),
+            elegir('Paso 4: con stock 5, ¿qué devuelve `vender(8)`?', ['false, y el stock queda en 5', 'true, y el stock queda en -3', 'false, y el stock queda en 0', 'Un error de compilación']),
+            elegir('Paso 5: ¿qué indica `@Override`?', ['Que el método reemplaza uno heredado', 'Que es privado', 'Que es estático', 'Que se ejecuta primero']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'colecciones',
+      titulo: 'Colecciones y errores',
+      descripcion: 'ArrayList, HashMap y excepciones.',
+      lecciones: [
+        {
+          titulo: 'ArrayList y HashMap',
+          intro: '`ArrayList` es una lista que crece; `HashMap` guarda pares clave-valor.',
+          fuentes: [['Tutorial de Java: la interfaz List', `${TUT}/collections/interfaces/list.html`], ['Tutorial de Java: la interfaz Map', `${TUT}/collections/interfaces/map.html`]],
+          ejercicios: [
+            teoria('Listas que crecen', 'A diferencia de un array, un `ArrayList` crece al agregar con `add`. Entre `< >` va el tipo de lo que guarda; para números se usa `Integer`, la versión objeto de `int`. `size()` dice cuántos hay y `get(i)` lee uno.', 'ArrayList<String> nombres = new ArrayList<>();\nnombres.add("Ada");\nnombres.add("Alan");\nSystem.out.println(nombres.size()); // 2'),
+            completar('Agregá un elemento.', 'nombres.__("Grace");', ['add', 'push', 'append', 'insert'], ['add']),
+            elegir('¿Qué tipo va en `ArrayList<...>` para guardar enteros?', ['Integer', 'int', 'number', 'Int'] ),
+            teoria('Pares clave-valor', 'Un `HashMap` asocia una clave con un valor, como un diccionario: `put` guarda, `get` busca por clave y `containsKey` pregunta si existe. Las claves no se repiten.', 'HashMap<String, Integer> stock = new HashMap<>();\nstock.put("tornillos", 120);\nSystem.out.println(stock.get("tornillos")); // 120'),
+            completar('Guardá el teléfono de Ada.', 'telefonos.__("Ada", "351-555-0101");', ['put', 'add', 'set', 'insert'], ['put']),
+            elegir('¿Qué devuelve `get` con una clave que no existe?', ['null', '0', 'Un error de compilación', '""']),
+          ],
+        },
+        {
+          titulo: 'Excepciones',
+          intro: 'Los errores en tiempo de ejecución se lanzan como excepciones y se atrapan con `try`/`catch`.',
+          fuentes: [['Tutorial de Java: excepciones', `${TUT}/essential/exceptions/index.html`]],
+          ejercicios: [
+            teoria('Cuando algo sale mal', 'Dividir por cero o leer un archivo que no existe lanza una excepción, que corta el programa si nadie la atrapa. `try` encierra el código que puede fallar y `catch` decide qué hacer si falla.', 'try {\n  int n = Integer.parseInt("hola");\n} catch (NumberFormatException e) {\n  System.out.println("No es un número");\n}'),
+            completar('Atrapá el error.', 'try {\n  procesar();\n} __ (Exception e) {\n  System.out.println(e.getMessage());\n}', ['catch', 'except', 'rescue', 'error'], ['catch']),
+            elegir('¿Qué bloque se ejecuta siempre, haya error o no?', ['finally', 'catch', 'else', 'always']),
+            completar('Lanzá un error si el monto es negativo.', 'if (monto < 0) {\n  __ new IllegalArgumentException("Monto negativo");\n}', ['throw', 'raise', 'error', 'return'], ['throw']),
+            elegir('¿Qué excepción lanza `Integer.parseInt("hola")`?', ['NumberFormatException', 'NullPointerException', 'IOException', 'Ninguna']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: agenda de contactos',
+          proyecto: true,
+          intro: 'Vas a escribir una agenda que guarda teléfonos por nombre y avisa cuando un contacto no existe.',
+          fuentes: [['Tutorial de Java: implementaciones de Map', `${TUT}/collections/implementations/map.html`]],
+          ejercicios: [
+            teoria('El plan', 'La agenda usa un `HashMap<String, String>`. Tiene `agregar`, `buscar` (que lanza una excepción si el nombre no está) y `listar`, que recorre los contactos.'),
+            completar('Paso 1: el mapa de contactos.', 'private HashMap<String, String> contactos = new __<>();', ['HashMap', 'ArrayList', 'Map', 'List'], ['HashMap']),
+            completar('Paso 2: buscar avisa si no existe.', 'String buscar(String nombre) {\n  if (!contactos.__(nombre)) {\n    throw new IllegalArgumentException("No existe " + nombre);\n  }\n  return contactos.get(nombre);\n}', ['containsKey', 'contains', 'has', 'exists'], ['containsKey']),
+            ordenar('Paso 3: ordená el recorrido de todos los contactos.', ['for (String nombre : contactos.keySet()) {', '  System.out.println(nombre + ": " + contactos.get(nombre));', '}']),
+            completar('Paso 4: quien usa la agenda atrapa el error.', 'try {\n  agenda.buscar("Linus");\n} catch (__ e) {\n  System.out.println(e.getMessage());\n}', ['IllegalArgumentException', 'IOException', 'NumberFormatException', 'Error404'], ['IllegalArgumentException']),
+            elegir('Paso 5: ¿qué pasa si agregás dos veces a "Ada" con números distintos?', ['Queda el último número: las claves no se repiten', 'Quedan los dos', 'Da error', 'Queda el primero']),
           ],
         },
       ],
