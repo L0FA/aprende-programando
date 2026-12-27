@@ -1,125 +1,108 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Github } from 'lucide-react';
-import { api } from '@/lib/api';
+import { ArrowRight, Check, Flame, Github, Heart, Route, Trophy } from 'lucide-react';
+import Lenguajes from '@/components/juego/Lenguajes';
 import { TrackCard } from '@/components/CourseCard';
 import { ButtonLink } from '@/components/ui';
-import { plural } from '@/lib/format';
+import { catalogo } from '@/lib/catalogo';
+import { resumenLenguajes } from '@/lib/camino';
 
-async function load() {
-  const [tracks, categories, courses] = await Promise.all([
-    api.tracks.getAll().catch(() => []),
-    api.categories.getAll().catch(() => []),
-    api.courses.getAll().catch(() => []),
-  ]);
-  return { tracks, categories: categories.filter((c) => c.courseCount > 0), courses };
-}
-
-const STEPS = [
-  { title: 'Elegí una carrera', text: 'Cada carrera ordena los cursos que necesitás para un rol concreto, como Frontend, Backend o Python.' },
-  { title: 'Avanzá curso por curso', text: 'Los cursos se dividen en capítulos cortos con explicación y ejemplos de código listos para copiar.' },
-  { title: 'Practicá con ejercicios', text: 'Al final de cada capítulo resolvés preguntas y escribís código que se ejecuta y corrige en el navegador.' },
+const MECANICAS = [
+  { icono: Route, titulo: 'Un camino por lenguaje', texto: 'Lecciones de cinco minutos que se desbloquean en orden. Cada una mezcla elegir, completar, ordenar y escribir código.', tono: 'text-accent-text' },
+  { icono: Heart, titulo: 'Cinco vidas', texto: 'Cada error cuesta una. Se recargan solas cada cuatro horas, o repasando lecciones que ya hiciste.', tono: 'text-danger' },
+  { icono: Flame, titulo: 'Racha y meta diaria', texto: 'Elegís cuánto XP querés sumar por día. Si practicás todos los días, la racha crece.', tono: 'text-fuego' },
+  { icono: Trophy, titulo: 'Liga semanal', texto: 'Con cuenta competís por XP con gente de tu liga. Los primeros suben y los últimos bajan, de Bronce a Diamante.', tono: 'text-accent-text' },
 ];
 
+// Muestra estática de un ejercicio, con la misma pinta que la lección real
+function Muestra() {
+  return (
+    <div className="card overflow-hidden" aria-label="Ejemplo de ejercicio">
+      <div className="flex items-center gap-3 px-6 pt-5">
+        <div className="h-3 flex-1 overflow-hidden rounded-full bg-subtle"><div className="h-full w-3/5 rounded-full bg-accent" /></div>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-danger"><Heart className="h-4 w-4" fill="currentColor" aria-hidden />4</span>
+      </div>
+      <div className="px-6 py-6">
+        <p className="font-display text-lg font-semibold">Completá para mostrar el mensaje.</p>
+        <pre className="mt-4 rounded-lg border border-line bg-subtle p-4 font-mono text-sm leading-9">
+          <span className="mr-0.5 inline-flex min-w-12 justify-center rounded-md border-b-2 border-accent bg-surface px-2 leading-7">console.log</span>
+          {'("Hola mundo");'}
+        </pre>
+        <div className="mt-5 flex flex-wrap gap-3" aria-hidden>
+          <span className="ficha opacity-30">console.log</span>
+          <span className="ficha">print</span>
+          <span className="ficha">echo</span>
+          <span className="ficha">console</span>
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-4 bg-accent-soft px-6 py-4">
+        <p className="flex items-center gap-2 text-lg font-semibold text-accent-text"><Check className="h-5 w-5" strokeWidth={3} aria-hidden />¡Bien!</p>
+        <span className="tecla h-10 bg-accent px-5 text-sm text-accent-fg">Continuar</span>
+      </div>
+    </div>
+  );
+}
+
 export default async function Home() {
-  const { tracks, categories, courses } = await load();
-  const preview = tracks.find((t) => t.slug === 'desarrollador-frontend') ?? tracks[0];
+  const lenguajes = resumenLenguajes();
+  const carreras = await catalogo.tracks.getAll();
+  const lecciones = lenguajes.reduce((n, l) => n + l.lecciones.length, 0);
 
   return (
     <>
       <section className="border-b border-line bg-surface">
-        <div className="container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-2">
+        <div className="container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="eyebrow mb-4">Gratis y en español</p>
-            <h1 className="text-4xl font-semibold leading-tight md:text-5xl">
-              Aprendé a programar con un camino claro y ejercicios reales
-            </h1>
+            <h1 className="text-4xl font-semibold leading-tight md:text-5xl">Aprendé a programar de a poco, todos los días</h1>
             <p className="mt-6 max-w-xl text-lg text-muted">
-              {plural(courses.length, 'curso', 'cursos')} de HTML, CSS, JavaScript, React, Node.js y Python organizados en{' '}
-              {plural(tracks.length, 'carrera', 'carreras')}. Leés el capítulo, escribís código y lo corregís al instante.
+              {lecciones} lecciones cortas en {lenguajes.length} lenguajes, gratis y en español. Elegís, completás, ordenás y escribís
+              código que se corrige al instante; en JavaScript y Python, el código se ejecuta de verdad.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/carreras" size="lg">
-                Ver carreras <ArrowRight className="h-4 w-4" />
+              <ButtonLink href="/aprender/javascript" size="lg">
+                Empezar con JavaScript <ArrowRight className="h-4 w-4" aria-hidden />
               </ButtonLink>
-              <ButtonLink href="/carreras/fundamentos-programacion" size="lg" variant="secondary">
-                Nunca programé
-              </ButtonLink>
+              <ButtonLink href="/aprender" size="lg" variant="secondary">Ver todos los lenguajes</ButtonLink>
             </div>
+            <p className="mt-4 text-sm text-muted">No hace falta cuenta para empezar.</p>
           </div>
-
-          {preview && (
-            <div className="card overflow-hidden" aria-label={`Vista previa de la carrera ${preview.title}`}>
-              <div className="border-b border-line px-6 py-4">
-                <p className="eyebrow">Carrera</p>
-                <p className="mt-1 font-display text-lg font-semibold">{preview.title}</p>
-              </div>
-              <ol className="divide-y divide-line">
-                {preview.courses.slice(0, 4).map((c, i) => (
-                  <li key={c.slug} className="flex items-center gap-4 px-6 py-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line font-mono text-xs text-muted">
-                      {i + 1}
-                    </span>
-                    <span className="flex-1 text-sm font-medium">{c.title}</span>
-                    <span className="text-xs text-muted">{plural(c._count.lessons, 'capítulo', 'capítulos')}</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="border-t border-line bg-subtle px-6 py-4">
-                <p className="eyebrow mb-2">Ejercicio</p>
-                <pre className="overflow-x-auto font-mono text-xs leading-6 text-fg">
-{`const numeros = [1, 2, 3, 4];
-const cuadrados = numeros.map(n => n * n);
-console.log(cuadrados);`}
-                </pre>
-                <p className="mt-2 flex items-center gap-2 text-xs font-medium text-accent-text">
-                  <Check className="h-4 w-4" aria-hidden /> Correcto · +10 XP
-                </p>
-              </div>
-            </div>
-          )}
+          <Muestra />
         </div>
       </section>
 
-      <section className="container-page py-16 md:py-24">
-        <h2 className="text-2xl font-semibold md:text-3xl">Cómo funciona</h2>
-        <ol className="mt-8 grid gap-6 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="card p-6">
-              <span className="font-mono text-sm text-accent-text">0{i + 1}</span>
-              <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm text-muted">{s.text}</p>
-            </li>
-          ))}
-        </ol>
+      <section className="container-page py-16 md:py-24" aria-labelledby="lenguajes">
+        <h2 id="lenguajes" className="text-2xl font-semibold md:text-3xl">Elegí por dónde empezar</h2>
+        <p className="mt-2 max-w-2xl text-muted">Si nunca programaste, JavaScript o Python son buenas primeras opciones.</p>
+        <div className="mt-8">
+          <Lenguajes lenguajes={lenguajes} />
+        </div>
       </section>
 
-      {tracks.length > 0 && (
-        <section className="container-page pb-16 md:pb-24">
+      <section className="border-y border-line bg-surface">
+        <div className="container-page py-16 md:py-24">
+          <h2 className="text-2xl font-semibold md:text-3xl">Así se juega</h2>
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {MECANICAS.map(({ icono: Icono, titulo, texto, tono }) => (
+              <li key={titulo}>
+                <Icono className={`h-6 w-6 ${tono}`} aria-hidden />
+                <h3 className="mt-4 text-lg font-semibold">{titulo}</h3>
+                <p className="mt-2 text-sm text-muted">{texto}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {carreras.length > 0 && (
+        <section className="container-page py-16 md:py-24">
           <div className="mb-8 flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl font-semibold md:text-3xl">Carreras</h2>
-              <p className="mt-2 text-muted">Rutas completas con los cursos en el orden recomendado.</p>
+              <h2 className="text-2xl font-semibold md:text-3xl">¿Preferís leer la teoría?</h2>
+              <p className="mt-2 text-muted">La biblioteca ordena los cursos en carreras, con capítulos y ejercicios.</p>
             </div>
-            <Link href="/carreras" className="hidden shrink-0 text-sm font-medium text-accent-text hover:underline sm:block">
-              Ver todas
-            </Link>
+            <Link href="/carreras" className="hidden shrink-0 text-sm font-medium text-accent-text hover:underline sm:block">Ver carreras</Link>
           </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {tracks.slice(0, 3).map((t) => <TrackCard key={t.slug} track={t} />)}
-          </div>
-        </section>
-      )}
-
-      {categories.length > 0 && (
-        <section className="container-page pb-16 md:pb-24">
-          <h2 className="text-2xl font-semibold md:text-3xl">Explorar por tema</h2>
-          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {categories.map((c) => (
-              <Link key={c.slug} href={`/categories/${c.slug}`} className="card-link p-4">
-                <p className="font-medium">{c.name}</p>
-                <p className="mt-1 text-xs text-muted">{plural(c.courseCount, 'curso', 'cursos')}</p>
-              </Link>
-            ))}
+            {carreras.slice(0, 3).map((t) => <TrackCard key={t.slug} track={t} />)}
           </div>
         </section>
       )}
@@ -129,17 +112,14 @@ console.log(cuadrados);`}
           <div className="max-w-xl">
             <h2 className="text-xl font-semibold">Un proyecto abierto y sin costo</h2>
             <p className="mt-2 text-sm text-muted">
-              Aprende Programando es un proyecto personal de código abierto. Podés ver el resto de mis proyectos en
-              GitHub y en mi portfolio.
+              Aprende Programando es un proyecto personal de código abierto. Podés ver el resto de mis proyectos en GitHub y en mi portfolio.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="https://github.com/L0FA" variant="secondary" target="_blank" rel="noopener noreferrer">
-              <Github className="h-4 w-4" /> GitHub
+              <Github className="h-4 w-4" aria-hidden /> GitHub
             </ButtonLink>
-            <ButtonLink href="https://portfolioslf.com" variant="ghost" target="_blank" rel="noopener noreferrer">
-              Portfolio
-            </ButtonLink>
+            <ButtonLink href="https://portfolioslf.com" variant="ghost" target="_blank" rel="noopener noreferrer">Portfolio</ButtonLink>
           </div>
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { Route } from 'lucide-react';
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import { TrackCard } from '@/components/CourseCard';
 import { EmptyState, PageHeader } from '@/components/ui';
 
@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function TracksPage() {
-  const tracks = await api.tracks.getAll().catch(() => []);
+  const tracks = await catalogo.tracks.getAll().catch(() => []);
 
   return (
     <>

@@ -6,6 +6,7 @@ module.exports = {
   content: [
     './src/app/**/*.{js,jsx,mdx}',
     './src/components/**/*.{js,jsx,mdx}',
+    './src/lib/**/*.js',
   ],
   theme: {
     extend: {
@@ -24,6 +25,7 @@ module.exports = {
         muted: token('muted'),
         accent: { DEFAULT: token('accent'), fg: token('accent-fg'), soft: token('accent-soft'), text: token('accent-text') },
         danger: { DEFAULT: token('danger'), soft: token('danger-soft') },
+        fuego: { DEFAULT: token('fuego'), soft: token('fuego-soft') },
         // Escalas heredadas que usa el panel de admin
         primary: {
           50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7', 400: '#34d399',

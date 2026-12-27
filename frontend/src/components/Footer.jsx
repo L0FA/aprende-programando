@@ -1,14 +1,23 @@
+'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Logo } from './Navbar';
 
 const COLUMNS = [
   {
     title: 'Aprender',
     links: [
+      { href: '/aprender', label: 'Lenguajes' },
+      { href: '/liga', label: 'Liga semanal' },
+      { href: '/perfil', label: 'Mi progreso' },
+    ],
+  },
+  {
+    title: 'Biblioteca',
+    links: [
       { href: '/carreras', label: 'Carreras' },
       { href: '/courses', label: 'Cursos' },
       { href: '/categories', label: 'Categorías' },
-      { href: '/mi-progreso', label: 'Mi progreso' },
     ],
   },
   {
@@ -21,13 +30,15 @@ const COLUMNS = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/leccion/')) return null;
   return (
     <footer className="mt-24 border-t border-line bg-surface">
-      <div className="container-page grid gap-8 py-12 md:grid-cols-4">
+      <div className="container-page grid gap-8 py-12 md:grid-cols-5">
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm text-muted">
-            Cursos gratuitos de programación en español, organizados en carreras, con ejercicios que se corrigen al instante.
+            Aprendé a programar gratis y en español con lecciones cortas, vidas, rachas y una liga semanal.
           </p>
         </div>
         {COLUMNS.map((col) => (

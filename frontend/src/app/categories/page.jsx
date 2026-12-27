@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import { PageHeader } from '@/components/ui';
 import { plural } from '@/lib/format';
 
@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = (await api.categories.getAll().catch(() => [])).filter((c) => c.courseCount > 0);
+  const categories = (await catalogo.categories.getAll().catch(() => [])).filter((c) => c.courseCount > 0);
 
   return (
     <>

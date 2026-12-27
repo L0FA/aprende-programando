@@ -1,11 +1,11 @@
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import LessonContent from '@/components/LessonContent';
 import { ButtonLink, EmptyState } from '@/components/ui';
 
-const getLesson = (slug) => api.lessons.getBySlug(slug).catch(() => null);
+const getLesson = (slug) => catalogo.lessons.getBySlug(slug).catch(() => null);
 
 export async function generateStaticParams() {
-  const lessons = await api.lessons.getAll().catch(() => []);
+  const lessons = await catalogo.lessons.getAll().catch(() => []);
   return lessons.length ? lessons.map((l) => ({ slug: l.slug })) : [{ slug: 'empty' }];
 }
 

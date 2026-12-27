@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import { ButtonLink, EmptyState, PageHeader, Stat } from '@/components/ui';
 import TrackCourseList from '@/components/TrackCourseList';
 import { totalHours } from '@/lib/format';
 
-const getTrack = (slug) => api.tracks.getBySlug(slug).catch(() => null);
+const getTrack = (slug) => catalogo.tracks.getBySlug(slug).catch(() => null);
 
 export async function generateStaticParams() {
-  const tracks = await api.tracks.getAll().catch(() => []);
+  const tracks = await catalogo.tracks.getAll().catch(() => []);
   return tracks.length ? tracks.map((t) => ({ slug: t.slug })) : [{ slug: 'empty' }];
 }
 

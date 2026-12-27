@@ -3,25 +3,27 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
-import { ChevronDown, LogOut, Menu, Settings, TrendingUp, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, TrendingUp, X } from 'lucide-react';
 import { useAuth } from './AuthProvider';
+import { useJuego } from './JuegoProvider';
 import ThemeToggle from './ThemeToggle';
+import Hud from './juego/Hud';
 import { Button } from './ui';
-import { api } from '@/lib/api';
 
 const LINKS = [
+  { href: '/aprender', label: 'Aprender' },
+  { href: '/liga', label: 'Liga' },
   { href: '/carreras', label: 'Carreras' },
   { href: '/courses', label: 'Cursos' },
-  { href: '/categories', label: 'Categorías' },
 ];
 
-export function Logo() {
+export function Logo({ compacto = false }) {
   return (
-    <Link href="/" className="flex items-center gap-2" aria-label="Aprende Programando, inicio">
+    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Aprende Programando, inicio">
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent font-mono text-sm font-bold text-accent-fg" aria-hidden>
         {'</>'}
       </span>
-      <span className="font-display text-base font-semibold tracking-tight text-fg">Aprende Programando</span>
+      <span className={clsx('whitespace-nowrap font-display text-base font-semibold tracking-tight text-fg', compacto && 'hidden xl:inline')}>Aprende Programando</span>
     </Link>
   );
 }
@@ -42,16 +44,12 @@ function useClickOutside(ref, onOutside, active) {
 
 function UserMenu({ user, logout }) {
   const [open, setOpen] = useState(false);
-  const [stats, setStats] = useState(null);
+  const { estado: stats } = useJuego();
   const ref = useRef(null);
   const close = () => setOpen(false);
   useClickOutside(ref, close, open);
 
-  useEffect(() => {
-    api.progress.stats().then(setStats).catch(() => setStats(null));
-  }, [user.token]);
-
-  const name = user.name || user.email?.split('@')[0] || 'Usuario';
+  const name = user.nombre || user.email?.split('@')[0] || 'Usuario';
   const itemClass = 'flex items-center gap-3 px-4 py-2 text-sm text-fg hover:bg-subtle';
 
   return (
@@ -77,19 +75,14 @@ function UserMenu({ user, logout }) {
             <p className="truncate text-xs text-muted">{user.email}</p>
             {stats && (
               <p className="mt-2 text-xs text-muted">
-                {stats.rank} · Nivel {stats.level} · {stats.xp} XP
+                Nivel {stats.nivel} · {stats.xp} XP{stats.liga && ` · Liga ${stats.liga.nombre}`}
               </p>
             )}
           </div>
           <div className="py-1">
-            <Link href="/mi-progreso" onClick={close} className={itemClass} role="menuitem">
+            <Link href="/perfil" onClick={close} className={itemClass} role="menuitem">
               <TrendingUp className="h-4 w-4 text-muted" /> Mi progreso
             </Link>
-            {user.role === 'ADMIN' && (
-              <Link href="/admin" onClick={close} className={itemClass} role="menuitem">
-                <Settings className="h-4 w-4 text-muted" /> Panel de administración
-              </Link>
-            )}
           </div>
           <div className="border-t border-line pt-1">
             <button onClick={() => { logout(); close(); }} className={clsx(itemClass, 'w-full text-left')} role="menuitem">
@@ -110,12 +103,14 @@ export default function Navbar() {
   useEffect(() => setMobileOpen(false), [pathname]);
 
   const isActive = (href) => pathname === href || pathname?.startsWith(`${href}/`);
+  // En una lección no hay distracciones: la lección tiene su propia barra
+  if (pathname?.startsWith('/leccion/')) return null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
-          <Logo />
+        <div className="flex items-center gap-6">
+          <Logo compacto />
           <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
             {LINKS.map((l) => (
               <Link
@@ -134,6 +129,7 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Hud />
           <ThemeToggle />
           {loading ? (
             <div className="h-10 w-24" aria-hidden />
@@ -141,7 +137,7 @@ export default function Navbar() {
             <UserMenu user={user} logout={logout} />
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
-              <Button variant="ghost" onClick={() => openAuth('login')}>Iniciar sesión</Button>
+              <Button variant="ghost" onClick={() => openAuth('login')} className="hidden lg:inline-flex">Iniciar sesión</Button>
               <Button onClick={() => openAuth('register')}>Crear cuenta</Button>
             </div>
           )}
@@ -169,9 +165,7 @@ export default function Navbar() {
                 {l.label}
               </Link>
             ))}
-            {user && (
-              <Link href="/mi-progreso" className="rounded-lg px-3 py-3 text-base font-medium text-muted">Mi progreso</Link>
-            )}
+            <Link href="/perfil" className="rounded-lg px-3 py-3 text-base font-medium text-muted">Mi progreso</Link>
             {!loading && !user && (
               <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
                 <Button variant="secondary" onClick={() => openAuth('login')}>Iniciar sesión</Button>

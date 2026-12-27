@@ -37,3 +37,6 @@ Thumbs.db
 
 # Backup
 *.bak
+
+# Caché de herramientas de diseño
+.impeccable/

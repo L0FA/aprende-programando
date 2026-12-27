@@ -1,109 +1,59 @@
-# Aprende Programando !
+# Aprende Programando
 
-Plataforma gratuita para aprender programación desde cero - Cursos de Frontend, Backend, Videojuegos y más con sistema de XP y progresión.
+Aprendé a programar gratis y en español con lecciones cortas estilo Duolingo.
 
-## 🚀 Características
+## Qué tiene
 
-- **Cursos gratis** de programación (Frontend, Backend, Videojuegos, Frameworks)
-- **Lecciones interactivas** con sistema de progreso
-- **XP y niveles** - Ganas XP completando lecciones
-- **Ranks** - Subí de "Novato" a "Legend" mientras aprendés
-- **Guía personalizada** - Quiz interactivo para sugerirte cursos
+- **Camino por lenguaje**: 17 lenguajes (JavaScript, Python, HTML, CSS, SQL, TypeScript, Java, C#, C, C++, Go, Rust, PHP, Ruby, Kotlin, Swift y Bash). Cada lenguaje tiene unidades con lecciones de unos cinco minutos, que se desbloquean en orden.
+- **Cuatro tipos de ejercicio**: elegir la opción, completar huecos con fichas, ordenar líneas y escribir código. En JavaScript (Web Worker) y Python (Pyodide) el código se ejecuta en el navegador.
+- **Vidas**: arrancás con 5, cada error cuesta una y se recargan cada 4 horas. Repasar una lección ya hecha no gasta vidas y devuelve una.
+- **Racha y meta diaria**: elegís cuánto XP querés sumar por día (10, 20, 30 o 50).
+- **Liga semanal** (con cuenta): de Bronce a Diamante. Al cerrar la semana, el 20 % de arriba sube y el de abajo baja.
+- **Biblioteca**: carreras y cursos con teoría en markdown y ejercicios.
+- **Sin cuenta también se juega**: el progreso queda en el navegador y se importa al crear la cuenta.
 
-## 🛠️ Tech Stack
+## Stack
 
-- **Frontend**: Next.js 14, TailwindCSS, Framer Motion
-- **Backend**: Express, Prisma, SQLite (dev) / Turso (prod)
-- **Autenticación**: JWT, bcrypt
+- **Frontend**: Next.js 14 exportado como sitio estático (`frontend/out`) y Tailwind.
+- **Servidor**: Express 5 y MySQL (`mysql2`). Sirve el sitio y la API (`/api`).
+- **Cuentas**: contraseñas con scrypt y sesión en una cookie httpOnly. En la base solo se guarda el hash del token.
+- **Contenido**: archivos JS en `contenido/`, compartidos por el build y el servidor.
 
-## 📋 Requisitos
+## Estructura
 
-- Node.js 18+
-- npm o yarn
+```
+contenido/
+  camino/        lenguajes del camino (un archivo por lenguaje) + test que ejecuta cada solución
+  biblioteca/    cursos, capítulos, carreras y ejercicios de la biblioteca
+compartido/      reglas del juego (vidas, racha, meta, XP, liga), con tests
+server/          Express: cuentas, juego, progreso de la biblioteca; sirve frontend/out
+frontend/        Next.js (páginas en src/app, componentes del juego en src/components/juego)
+```
 
-## 🏃 Cómo correrlo
-
-### Desarrollo
+## Correrlo
 
 ```bash
-# Frontend
-cd frontend
-npm install
-npm run dev
-# -> http://localhost:3000
-
-# Backend
-cd backend
-npm install
-npm run db:push    # Crear database
-npm run db:seed    # Seedear datos iniciales
-npm run dev
-# -> http://localhost:3001
+npm install                 # dependencias del servidor
+npm run build               # instala y exporta el frontend
+cp .env.example .env        # completá DB_* para tener cuentas (sin ellas, modo invitado)
+npm run server              # http://localhost:3001
 ```
 
-### Producción
+Para desarrollo con recarga: `npm run server` en una terminal y `npm run dev` en otra (Next en http://localhost:3000, que reenvía `/api` al 3001).
 
-```bash
-# Frontend build
-cd frontend
-npm run build
-npm start
+`npm test` revisa las reglas del juego y todo el contenido del camino. Corre cada solución de JavaScript y, si hay `python` instalado, cada solución de Python.
 
-# Backend
-cd backend
-npm run build
-npm start
-```
+## Agregar contenido
 
-## 📁 Estructura
+Cada lenguaje está en `contenido/camino/<lenguaje>.js`. El id de una lección es `lenguaje-unidad-n`. Agregá unidades y lecciones al final, para no mover ids que ya tienen progreso guardado. Corré `npm test` antes de publicar.
 
-```
-aprende-programando/
-├── frontend/          # Next.js app
-│   ├── src/
-│   │   ├── app/      # Pages (routes)
-│   │   ├── components/
-│   │   ├── lib/      # Helpers API
-│   │   └── styles/
-│   └── package.json
-│
-├── backend/          # Express API
-│   ├── src/
-│   │   ├── config/
-│   │   └── routes/   # API endpoints
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── seed.js
-│   └── package.json
-│
-└── README.md
-```
+## Deploy
 
-## 🔗 API Endpoints
+App Node.js en Hostinger con auto-deploy desde `main`:
+- build `build`;
+- entry `server/index.js`;
+- variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`.
 
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/api/courses` | Listar cursos |
-| GET | `/api/courses/:slug` | Ver curso |
-| GET | `/api/categories` | Listar categorías |
-| GET | `/api/lessons/:slug` | Ver lección |
-| POST | `/api/auth/register` | Registrarse |
-| POST | `/api/auth/login` | Iniciar sesión |
-| POST | `/api/progress/complete` | Completar lección |
-| GET | `/api/progress` | Ver progreso usuario |
+## Licencia
 
-## 🎮 Cómo funciona el XP
-
-- +10 XP por lección completada
-- Niveles cada 100 XP
-- **Ranks**:
-  - Novato (0-99 XP)
-  - Principiante (100-299 XP)
-  - Intermedio (300-599 XP)
-  - Avanzado (600-999 XP)
-  - Extreme (1000+ XP)
-  - Legend (5000+ XP)
-
-## 📝 Licencia
-
-MIT# aprende-programando
+MIT

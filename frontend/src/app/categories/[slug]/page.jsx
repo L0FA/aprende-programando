@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import { CourseCard } from '@/components/CourseCard';
 import { ButtonLink, EmptyState, PageHeader } from '@/components/ui';
 
-const getCategory = (slug) => api.categories.getBySlug(slug).catch(() => null);
+const getCategory = (slug) => catalogo.categories.getBySlug(slug).catch(() => null);
 
 export async function generateStaticParams() {
-  const categories = await api.categories.getAll().catch(() => []);
+  const categories = await catalogo.categories.getAll().catch(() => []);
   return categories.length ? categories.map((c) => ({ slug: c.slug })) : [{ slug: 'empty' }];
 }
 

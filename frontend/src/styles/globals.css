@@ -23,6 +23,8 @@
     --accent-text: 9 107 73;
     --danger: 180 35 24;
     --danger-soft: 253 236 234;
+    --fuego: 217 104 6;
+    --fuego-soft: 254 240 222;
     color-scheme: light;
   }
 
@@ -39,6 +41,8 @@
     --accent-text: 92 222 172;
     --danger: 248 113 104;
     --danger-soft: 58 24 24;
+    --fuego: 251 146 60;
+    --fuego-soft: 56 34 16;
     color-scheme: dark;
   }
 
@@ -90,6 +94,32 @@
   .input {
     @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
   }
+
+  /* Camino y lecciones: lo único "táctil" del sitio. Se hunden al tocarlos, como teclas. */
+  .nodo {
+    box-shadow: 0 6px 0 rgb(0 0 0 / 0.2);
+    transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+  }
+  .nodo:not(:disabled):active {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.2);
+  }
+  .ficha {
+    @apply rounded-lg border border-line bg-surface px-3 py-2 font-mono text-sm text-fg;
+    box-shadow: 0 3px 0 rgb(var(--line));
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out, opacity 150ms;
+  }
+  .ficha:not(:disabled):active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgb(var(--line));
+  }
+  .ficha:disabled { @apply opacity-30; box-shadow: none; }
+  .tecla {
+    @apply inline-flex h-12 items-center justify-center rounded-lg px-6 text-base font-semibold transition-colors disabled:cursor-not-allowed;
+    box-shadow: 0 4px 0 rgb(0 0 0 / 0.18);
+  }
+  .tecla:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(0 0 0 / 0.18); }
+  .tecla:disabled { @apply bg-subtle text-muted; box-shadow: none; }
 
   /* Contenido de lecciones (markdown) */
   .markdown {

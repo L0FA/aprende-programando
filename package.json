@@ -1,16 +1,17 @@
 {
   "name": "aprende-programando",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "start": "cd backend && npm start",
-    "dev": "cd backend && npm run dev",
-    "build": "cd backend && npm install && npx prisma generate && cd ../frontend && npm install && npm run build",
-    "db:generate": "cd backend && npx prisma generate",
-    "db:push": "cd backend && npx prisma db push",
-    "db:seed": "cd backend && node prisma/seed.js"
+    "build": "npm --prefix frontend install --include=dev && npm --prefix frontend run build",
+    "start": "node server/index.js",
+    "server": "node --env-file-if-exists=.env server/index.js",
+    "dev": "npm --prefix frontend run dev",
+    "test": "node --test \"compartido/*.test.js\" \"contenido/**/*.test.js\""
   },
   "dependencies": {
-    "dotenv": "^16.4.5"
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0"
   }
 }

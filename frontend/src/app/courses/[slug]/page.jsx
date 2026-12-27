@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import CourseSyllabus from '@/components/CourseSyllabus';
 import { ButtonLink, Difficulty, EmptyState } from '@/components/ui';
 
-const getCourse = (slug) => api.courses.getBySlug(slug).catch(() => null);
+const getCourse = (slug) => catalogo.courses.getBySlug(slug).catch(() => null);
 
 export async function generateStaticParams() {
-  const courses = await api.courses.getAll().catch(() => []);
+  const courses = await catalogo.courses.getAll().catch(() => []);
   return courses.length ? courses.map((c) => ({ slug: c.slug })) : [{ slug: 'empty' }];
 }
 

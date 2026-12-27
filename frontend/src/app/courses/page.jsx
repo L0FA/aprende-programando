@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { api } from '@/lib/api';
+import { catalogo } from '@/lib/catalogo';
 import CourseExplorer from '@/components/CourseExplorer';
 import { PageHeader, Skeleton } from '@/components/ui';
 
@@ -18,8 +18,8 @@ function ExplorerSkeleton() {
 
 export default async function CoursesPage() {
   const [courses, categories] = await Promise.all([
-    api.courses.getAll().catch(() => []),
-    api.categories.getAll().catch(() => []),
+    catalogo.courses.getAll().catch(() => []),
+    catalogo.categories.getAll().catch(() => []),
   ]);
 
   return (

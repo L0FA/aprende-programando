@@ -3,6 +3,7 @@ import '@/styles/globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { AuthProvider } from '@/components/AuthProvider';
+import { JuegoProvider } from '@/components/JuegoProvider';
 import { THEME_SCRIPT } from '@/components/ThemeToggle';
 import { SITE_NAME, SITE_URL } from '@/lib/format';
 
@@ -11,11 +12,11 @@ const body = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], 
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-mono', display: 'swap' });
 
 const DESCRIPTION =
-  'Cursos gratuitos de programación en español: HTML, CSS, JavaScript, React, Node.js, Python y videojuegos, organizados en carreras con ejercicios que se corrigen al instante.';
+  'Aprendé a programar gratis y en español con lecciones cortas estilo Duolingo: JavaScript, Python, HTML, CSS, SQL, Java, C#, Go, Rust y más, con vidas, racha y liga semanal.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME} · Carreras y cursos de programación gratis`, template: `%s · ${SITE_NAME}` },
+  title: { default: `${SITE_NAME} · Aprendé a programar de a poco, todos los días`, template: `%s · ${SITE_NAME}` },
   description: DESCRIPTION,
   keywords: ['programación', 'cursos gratis', 'aprender a programar', 'JavaScript', 'Python', 'desarrollo web', 'ejercicios de programación'],
   openGraph: {
@@ -49,9 +50,11 @@ export default function RootLayout({ children }) {
           Saltar al contenido
         </a>
         <AuthProvider>
-          <Navbar />
-          <main id="contenido" className="min-h-[60vh]">{children}</main>
-          <Footer />
+          <JuegoProvider>
+            <Navbar />
+            <main id="contenido" className="min-h-[60vh]">{children}</main>
+            <Footer />
+          </JuegoProvider>
         </AuthProvider>
       </body>
     </html>

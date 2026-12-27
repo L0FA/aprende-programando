@@ -1,27 +1,12 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+// La API vive en el mismo servidor que el sitio (/api); la sesión viaja en una cookie httpOnly.
+// El contenido estático (biblioteca y camino) está en lib/catalogo.js y lib/camino.js.
 
-export const SESSION_KEY = 'user';
-
-function getToken() {
-  if (typeof window === 'undefined') return null;
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY))?.token ?? null;
-  } catch {
-    return null;
-  }
-}
-
-async function fetchAPI(endpoint, options = {}) {
-  const token = getToken();
-  const res = await fetch(`${API_URL}/api${endpoint}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
+async function pedir(ruta, { method = 'GET', body } = {}) {
+  const res = await fetch(`/api${ruta}`, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
-
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const error = new Error(data.error || `Error ${res.status}`);
@@ -31,33 +16,27 @@ async function fetchAPI(endpoint, options = {}) {
   return data;
 }
 
-const post = (endpoint, body) => fetchAPI(endpoint, { method: 'POST', body: JSON.stringify(body ?? {}) });
+const post = (ruta, body) => pedir(ruta, { method: 'POST', body: body ?? {} });
 
 export const api = {
-  tracks: {
-    getAll: () => fetchAPI('/tracks'),
-    getBySlug: (slug) => fetchAPI(`/tracks/${slug}`),
+  cuenta: {
+    yo: () => pedir('/cuenta/yo'),
+    ingreso: (datos) => post('/cuenta/ingreso', datos),
+    registro: (datos) => post('/cuenta/registro', datos),
+    salida: () => post('/cuenta/salida'),
+    borrar: (password) => pedir('/cuenta/yo', { method: 'DELETE', body: { password } }),
   },
-  categories: {
-    getAll: () => fetchAPI('/categories'),
-    getBySlug: (slug) => fetchAPI(`/categories/${slug}`),
-  },
-  courses: {
-    getAll: () => fetchAPI('/courses'),
-    getBySlug: (slug) => fetchAPI(`/courses/${slug}`),
-  },
-  lessons: {
-    getAll: () => fetchAPI('/lessons'),
-    getBySlug: (slug) => fetchAPI(`/lessons/${slug}`),
-  },
-  auth: {
-    login: (credentials) => post('/auth/login', credentials),
-    register: (data) => post('/auth/register', data),
+  juego: {
+    estado: () => pedir('/juego/estado'),
+    leccion: (datos) => post('/juego/leccion', datos),
+    meta: (meta) => pedir('/juego/meta', { method: 'PUT', body: { meta } }),
+    importar: (datos) => post('/juego/importar', datos),
+    liga: () => pedir('/juego/liga'),
   },
   progress: {
-    stats: () => fetchAPI('/progress/stats'),
-    overview: () => fetchAPI('/progress/overview'),
-    course: (courseId) => fetchAPI(`/progress/progress/${courseId}`),
+    stats: () => pedir('/progress/stats'),
+    overview: () => pedir('/progress/overview'),
+    course: (courseId) => pedir(`/progress/progress/${courseId}`),
     completeLesson: (lessonId) => post(`/progress/lesson/${lessonId}/complete`),
     checkExercise: (exerciseId, answer) => post(`/progress/exercise/${exerciseId}/check`, { answer }),
   },
