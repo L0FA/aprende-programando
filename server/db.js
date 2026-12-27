@@ -26,8 +26,9 @@ const TABLAS = [
     hash VARCHAR(255) NOT NULL,
     creado BIGINT NOT NULL,
     xp INT UNSIGNED NOT NULL DEFAULT 0,
-    vidas TINYINT UNSIGNED NOT NULL DEFAULT 5,
-    vidas_desde BIGINT NOT NULL DEFAULT 0,
+    energia TINYINT UNSIGNED NOT NULL DEFAULT 100,
+    energia_desde BIGINT NOT NULL DEFAULT 0,
+    en_curso VARCHAR(80) NULL,
     racha INT UNSIGNED NOT NULL DEFAULT 0,
     ultimo_dia CHAR(10) NULL,
     meta SMALLINT UNSIGNED NOT NULL DEFAULT 20
@@ -49,4 +50,14 @@ const TABLAS = [
 export async function crearTablas() {
   if (!db) return;
   for (const t of TABLAS) await db.query(`CREATE TABLE IF NOT EXISTS ${t} CHARACTER SET utf8mb4`);
+  // Columnas que se agregaron después de crear la tabla (las vidas viejas quedan sin uso)
+  const [cols] = await db.query("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios'");
+  const hay = new Set(cols.map((r) => r.c));
+  for (const [nombre, def] of COLUMNAS_NUEVAS) if (!hay.has(nombre)) await db.query(`ALTER TABLE usuarios ADD COLUMN ${nombre} ${def}`);
 }
+
+const COLUMNAS_NUEVAS = [
+  ['energia', 'TINYINT UNSIGNED NOT NULL DEFAULT 100'],
+  ['energia_desde', 'BIGINT NOT NULL DEFAULT 0'],
+  ['en_curso', 'VARCHAR(80) NULL'],
+];

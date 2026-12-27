@@ -1,15 +1,18 @@
 'use client';
-// Estado del juego (XP, vidas, racha, meta del día, lecciones hechas). Con cuenta lo guarda el servidor;
+// Estado del juego (XP, energía, racha, meta del día, lecciones hechas). Con cuenta lo guarda el servidor;
 // sin cuenta, el navegador, con las mismas reglas (lib/juego.js). Al iniciar sesión se importa lo del invitado.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useAuth } from './AuthProvider';
 import { api } from '@/lib/api';
 import {
-  dia, ganarVida, META_INICIAL, nivelDeXP, perderVidas, rachaVigente, registrarDia, vidasActuales, VIDAS_MAX, xpDeLeccion,
+  alcanzaParaLeccion, cambiarEnergia, COSTO_LECCION, dia, energiaActual, ENERGIA_MAX, META_INICIAL, nivelDeXP, rachaVigente,
+  recompensaEnergia, registrarDia, xpDeLeccion,
 } from '@/lib/juego';
 
 const CLAVE = 'aprende:invitado';
-const vacio = () => ({ xp: 0, vidas: VIDAS_MAX, vidasDesde: Date.now(), racha: 0, ultimoDia: null, meta: META_INICIAL, completadas: {}, xpPorDia: {} });
+const vacio = () => ({
+  xp: 0, energia: ENERGIA_MAX, energiaDesde: Date.now(), enCurso: null, racha: 0, ultimoDia: null, meta: META_INICIAL, completadas: {}, xpPorDia: {},
+});
 
 function leerInvitado() {
   try {
@@ -23,12 +26,14 @@ const guardarInvitado = (d) => {
 };
 
 function estadoInvitado(d, ahora = Date.now()) {
-  const v = vidasActuales(d, ahora);
+  const e = energiaActual(d, ahora);
   return {
     xp: d.xp,
     nivel: nivelDeXP(d.xp),
-    vidas: v.vidas,
-    proximaVida: v.proxima,
+    energia: e.energia,
+    proximaEnergia: e.proxima,
+    energiaLlena: e.llena,
+    enCurso: d.enCurso,
     racha: rachaVigente(d, ahora),
     xpHoy: d.xpPorDia[dia(ahora)] ?? 0,
     meta: d.meta,
@@ -37,25 +42,30 @@ function estadoInvitado(d, ahora = Date.now()) {
   };
 }
 
+/** La misma cuenta que hace el servidor en POST /api/juego/empezar. */
+function empezarComoInvitado(d, leccion, ahora = Date.now()) {
+  if (d.enCurso === leccion) return d;
+  if (!alcanzaParaLeccion(d, ahora)) throw new Error('No te alcanza la energía. Se recarga sola con el tiempo.');
+  return { ...d, ...cambiarEnergia(d, -COSTO_LECCION, ahora), enCurso: leccion };
+}
+
 /** La misma cuenta que hace el servidor en POST /api/juego/leccion. */
-function terminarComoInvitado(d, { leccion, errores, completada }, ahora = Date.now()) {
-  const yaCompletada = Boolean(d.completadas[leccion]);
-  const antes = { vidas: d.vidas, vidasDesde: d.vidasDesde };
-  if (!yaCompletada && vidasActuales(antes, ahora).vidas === 0) throw new Error('Te quedaste sin vidas. Repasá una lección hecha o esperá a que se recarguen.');
-  const vidas = !yaCompletada ? perderVidas(antes, errores, ahora) : completada ? ganarVida(antes, ahora) : antes;
-  const termino = completada && (yaCompletada || vidasActuales(antes, ahora).vidas > errores);
-  const nuevo = { ...d, ...vidas };
-  let xp = 0;
-  if (termino) {
-    xp = xpDeLeccion({ yaCompletada, errores });
-    const hoy = dia(ahora);
-    nuevo.xp = d.xp + xp;
-    nuevo.completadas = { ...d.completadas, [leccion]: (d.completadas[leccion] ?? 0) + 1 };
-    Object.assign(nuevo, registrarDia(d, ahora));
+function terminarComoInvitado(d, { leccion, errores }, ahora = Date.now()) {
+  if (d.enCurso !== leccion) throw new Error('Esa lección no está empezada.');
+  const xp = xpDeLeccion({ yaCompletada: Boolean(d.completadas[leccion]), errores });
+  const energia = recompensaEnergia(errores);
+  const hoy = dia(ahora);
+  const nuevo = {
+    ...d,
+    ...cambiarEnergia(d, energia, ahora),
+    ...registrarDia(d, ahora),
+    enCurso: null,
+    xp: d.xp + xp,
+    completadas: { ...d.completadas, [leccion]: (d.completadas[leccion] ?? 0) + 1 },
     // Solo hace falta el XP de los últimos días (meta diaria)
-    nuevo.xpPorDia = Object.fromEntries(Object.entries({ ...d.xpPorDia, [hoy]: (d.xpPorDia[hoy] ?? 0) + xp }).sort().slice(-7));
-  }
-  return { datos: nuevo, xp, completada: termino };
+    xpPorDia: Object.fromEntries(Object.entries({ ...d.xpPorDia, [hoy]: (d.xpPorDia[hoy] ?? 0) + xp }).sort().slice(-7)),
+  };
+  return { datos: nuevo, xp, energia };
 }
 
 const JuegoContext = createContext(null);
@@ -98,24 +108,32 @@ export function JuegoProvider({ children }) {
       .catch(() => recargar());
   }, [user, loading, recargar]);
 
-  // Las vidas se recargan con el tiempo: cuando toca, se vuelve a pedir el estado
+  // La energía se recarga sola: el invitado se recalcula en el navegador; con cuenta se pide cada tanto,
+  // para no golpear al servidor cada 3 minutos.
   useEffect(() => {
-    if (!estado?.proximaVida) return;
-    const espera = Math.max(1000, estado.proximaVida - Date.now() + 500);
-    const t = setTimeout(recargar, Math.min(espera, 2 ** 31 - 1));
+    if (!estado?.proximaEnergia) return;
+    const espera = Math.max(1000, estado.proximaEnergia - Date.now() + 500);
+    const t = setTimeout(recargar, user ? Math.max(espera, 5 * 60e3) : espera);
     return () => clearTimeout(t);
-  }, [estado?.proximaVida, recargar]);
+  }, [estado?.proximaEnergia, recargar, user]);
+
+  const empezarLeccion = useCallback(async (leccion) => {
+    if (user) return setEstado(await api.juego.empezar(leccion));
+    const d = empezarComoInvitado(leerInvitado(), leccion);
+    guardarInvitado(d);
+    setEstado(estadoInvitado(d));
+  }, [user]);
 
   const terminarLeccion = useCallback(async (datos) => {
     if (user) {
       const r = await api.juego.leccion(datos);
       setEstado(r.estado);
-      return { xp: r.xp, completada: r.completada };
+      return { xp: r.xp, energia: r.energia };
     }
     const r = terminarComoInvitado(leerInvitado(), datos);
     guardarInvitado(r.datos);
     setEstado(estadoInvitado(r.datos));
-    return { xp: r.xp, completada: r.completada };
+    return { xp: r.xp, energia: r.energia };
   }, [user]);
 
   const cambiarMeta = useCallback(async (meta) => {
@@ -126,7 +144,7 @@ export function JuegoProvider({ children }) {
   }, [user]);
 
   return (
-    <JuegoContext.Provider value={{ estado, error, invitado: !user, terminarLeccion, cambiarMeta, recargar }}>
+    <JuegoContext.Provider value={{ estado, error, invitado: !user, empezarLeccion, terminarLeccion, cambiarMeta, recargar }}>
       {children}
     </JuegoContext.Provider>
   );

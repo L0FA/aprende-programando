@@ -1,8 +1,13 @@
-// Reglas del juego (vidas, racha, meta diaria, XP y ligas). Funciones puras: las usan el servidor
+// Reglas del juego (energía, racha, meta diaria, XP y ligas). Funciones puras: las usan el servidor
 // (cuentas) y el navegador (modo invitado), así las dos versiones nunca se contradicen.
 
-export const VIDAS_MAX = 5;
-export const RECARGA_MS = 4 * 3600e3; // una vida cada 4 horas
+// Energía: cada lección cuesta COSTO_LECCION al empezar y, al terminarla, devuelve una recompensa chica.
+// La recompensa siempre es menor que el costo, así que se termina: con la energía llena y todas las
+// recompensas máximas alcanzan para 10 lecciones (lo verifica juego.test.js).
+export const ENERGIA_MAX = 100;
+export const COSTO_LECCION = 14;
+export const RECARGA_MS = 3 * 60e3; // un punto cada 3 minutos: de 0 a llena en 5 horas
+export const recompensaEnergia = (errores) => (errores === 0 ? 5 : errores <= 2 ? 3 : 1);
 export const METAS = [10, 20, 30, 50];
 export const META_INICIAL = 20;
 export const XP_LECCION = 10;
@@ -23,28 +28,28 @@ export function semana(t = Date.now()) {
 export const semanaAnterior = (s) => sumarDias(s, -7);
 export const finDeSemana = (s) => Date.parse(`${sumarDias(s, 7)}T00:00:00Z`) + OFFSET_AR;
 
-/** Vidas recargadas a `ahora`. `desde` es cuándo empezó a contar la próxima recarga. */
-export function vidasActuales({ vidas, vidasDesde }, ahora = Date.now()) {
-  if (vidas >= VIDAS_MAX) return { vidas: VIDAS_MAX, vidasDesde: ahora, proxima: null };
-  const recargas = Math.max(0, Math.floor((ahora - vidasDesde) / RECARGA_MS));
-  const total = Math.min(VIDAS_MAX, vidas + recargas);
-  if (total >= VIDAS_MAX) return { vidas: VIDAS_MAX, vidasDesde: ahora, proxima: null };
-  const desde = vidasDesde + recargas * RECARGA_MS;
-  return { vidas: total, vidasDesde: desde, proxima: desde + RECARGA_MS };
+/**
+ * Energía recargada a `ahora`. `energiaDesde` es cuándo empezó a contar el próximo punto.
+ * Devuelve también cuándo llega el próximo punto y cuándo se llena (null si ya está llena).
+ */
+export function energiaActual({ energia, energiaDesde }, ahora = Date.now()) {
+  if (energia >= ENERGIA_MAX) return { energia: ENERGIA_MAX, energiaDesde: ahora, proxima: null, llena: null };
+  const recargas = Math.max(0, Math.floor((ahora - energiaDesde) / RECARGA_MS));
+  const total = Math.min(ENERGIA_MAX, energia + recargas);
+  if (total >= ENERGIA_MAX) return { energia: ENERGIA_MAX, energiaDesde: ahora, proxima: null, llena: null };
+  const desde = energiaDesde + recargas * RECARGA_MS;
+  return { energia: total, energiaDesde: desde, proxima: desde + RECARGA_MS, llena: desde + (ENERGIA_MAX - total) * RECARGA_MS };
 }
 
-export function perderVidas(estado, n, ahora = Date.now()) {
-  const v = vidasActuales(estado, ahora);
-  const vidas = Math.max(0, v.vidas - n);
+/** Suma (o resta, con n negativo) energía sin pasar de 0 ni del máximo. */
+export function cambiarEnergia(estado, n, ahora = Date.now()) {
+  const e = energiaActual(estado, ahora);
+  const energia = Math.max(0, Math.min(ENERGIA_MAX, e.energia + n));
   // Si estaba llena, la recarga empieza a contar ahora
-  return { vidas, vidasDesde: v.vidas >= VIDAS_MAX ? ahora : v.vidasDesde };
+  return { energia, energiaDesde: e.energia >= ENERGIA_MAX ? ahora : e.energiaDesde };
 }
 
-export function ganarVida(estado, ahora = Date.now()) {
-  const v = vidasActuales(estado, ahora);
-  const vidas = Math.min(VIDAS_MAX, v.vidas + 1);
-  return { vidas, vidasDesde: vidas >= VIDAS_MAX ? ahora : v.vidasDesde };
-}
+export const alcanzaParaLeccion = (estado, ahora = Date.now()) => energiaActual(estado, ahora).energia >= COSTO_LECCION;
 
 /** Racha que se ve hoy: si el último día activo fue antes de ayer, se cortó. */
 export function rachaVigente({ racha, ultimoDia }, ahora = Date.now()) {

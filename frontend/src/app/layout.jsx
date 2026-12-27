@@ -3,15 +3,16 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { AuthProvider } from '@/components/AuthProvider';
 import { JuegoProvider } from '@/components/JuegoProvider';
+import Movimiento from '@/components/Movimiento';
 import { THEME_SCRIPT } from '@/components/ThemeToggle';
 import { SITE_NAME, SITE_URL } from '@/lib/format';
 
 // Loaded by the browser: next/font/google fails to fetch on Hostinger's build machine.
 const FUENTES =
-  'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap';
 
 const DESCRIPTION =
-  'Aprendé a programar gratis y en español con lecciones cortas estilo Duolingo: JavaScript, Python, HTML, CSS, SQL, Java, C#, Go, Rust y más, con vidas, racha y liga semanal.';
+  'Aprendé a programar gratis y en español con lecciones cortas estilo Duolingo: JavaScript, Python, HTML, CSS, SQL, Java, C#, Go, Rust y más, con energía, racha y liga semanal.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -34,7 +35,7 @@ export const viewport = {
   initialScale: 1,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#16191e' },
+    { media: '(prefers-color-scheme: dark)', color: '#1b1838' },
   ],
 };
 
@@ -51,13 +52,15 @@ export default function RootLayout({ children }) {
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
           Saltar al contenido
         </a>
-        <AuthProvider>
-          <JuegoProvider>
-            <Navbar />
-            <main id="contenido" className="min-h-[60vh]">{children}</main>
-            <Footer />
-          </JuegoProvider>
-        </AuthProvider>
+        <Movimiento>
+          <AuthProvider>
+            <JuegoProvider>
+              <Navbar />
+              <main id="contenido" className="min-h-[60vh]">{children}</main>
+              <Footer />
+            </JuegoProvider>
+          </AuthProvider>
+        </Movimiento>
       </body>
     </html>
   );

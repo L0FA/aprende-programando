@@ -28,6 +28,7 @@ export const api = {
   },
   juego: {
     estado: () => pedir('/juego/estado'),
+    empezar: (leccion) => post('/juego/empezar', { leccion }),
     leccion: (datos) => post('/juego/leccion', datos),
     meta: (meta) => pedir('/juego/meta', { method: 'PUT', body: { meta } }),
     importar: (datos) => post('/juego/importar', datos),

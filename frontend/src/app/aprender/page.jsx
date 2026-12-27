@@ -4,7 +4,7 @@ import { resumenLenguajes } from '@/lib/camino';
 
 export const metadata = {
   title: 'Elegí un lenguaje',
-  description: 'Lecciones cortas de JavaScript, Python, HTML, CSS, SQL, Java, C#, C, C++, Go, Rust y más, con vidas, racha y liga semanal.',
+  description: 'Lecciones cortas de JavaScript, Python, HTML, CSS, SQL, Java, C#, C, C++, Go, Rust y más, con energía, racha y liga semanal.',
 };
 
 export default function AprenderPage() {

@@ -22,7 +22,7 @@ export default function LigaPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    document.title = 'Liga · Aprende Programando';
+    document.title = 'Liga · L0FA Academy';
   }, []);
 
   // Se vuelve a pedir cuando cambia el XP (por ejemplo, al volver de una lección)

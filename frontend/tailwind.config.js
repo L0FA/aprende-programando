@@ -11,8 +11,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
+        display: ['Lexend', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       // Tokens semánticos: cambian solos entre tema claro y oscuro (ver globals.css)
@@ -26,13 +26,11 @@ module.exports = {
         accent: { DEFAULT: token('accent'), fg: token('accent-fg'), soft: token('accent-soft'), text: token('accent-text') },
         danger: { DEFAULT: token('danger'), soft: token('danger-soft') },
         fuego: { DEFAULT: token('fuego'), soft: token('fuego-soft') },
-        // Escalas heredadas que usa el panel de admin
-        primary: {
-          50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7', 400: '#34d399',
-          500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b',
-        },
-        dark: { 100: '#16191e', 200: '#121418', 300: '#0e1013', 400: '#0a0b0d' },
+        sol: { DEFAULT: token('sol'), soft: token('sol-soft'), text: token('sol-text') },
+        exito: { DEFAULT: token('exito'), soft: token('exito-soft'), text: token('exito-text') },
       },
+      // Los componentes de shadcn usan `border` sin color
+      borderColor: { DEFAULT: token('line') },
       boxShadow: {
         overlay: '0 8px 24px -4px rgb(0 0 0 / 0.16), 0 2px 6px -2px rgb(0 0 0 / 0.08)',
       },
@@ -41,5 +39,5 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [require('tailwindcss-animate')],
 };

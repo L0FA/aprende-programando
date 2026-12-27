@@ -92,11 +92,12 @@ function Elegir({ ej, onCambio, bloqueado }) {
               className={clsx(
                 'ficha flex items-center gap-3 px-4 py-3 text-left font-sans text-base',
                 bloqueado && 'pointer-events-none',
-                (tono === 'elegida' || tono === 'bien') && 'border-accent bg-accent-soft text-accent-text',
+                tono === 'elegida' && 'border-accent bg-accent-soft text-accent-text',
+                tono === 'bien' && 'border-exito bg-exito-soft text-exito-text',
                 tono === 'mal' && 'border-danger bg-danger-soft text-danger',
                 tono === 'apagada' && 'opacity-50',
               )}
-              style={tono === 'elegida' || tono === 'bien' ? { boxShadow: '0 3px 0 rgb(var(--accent))' } : tono === 'mal' ? { boxShadow: '0 3px 0 rgb(var(--danger))' } : undefined}
+              style={tono ? { boxShadow: `0 3px 0 rgb(var(--${{ elegida: 'accent', bien: 'exito', mal: 'danger' }[tono] ?? 'line'}))` } : undefined}
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current font-mono text-xs opacity-70" aria-hidden>{pos + 1}</span>
               <span className={pareceCodigo(ej.opciones[i]) ? 'font-mono text-sm' : undefined}>{ej.opciones[i]}</span>

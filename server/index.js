@@ -1,6 +1,6 @@
 // ============================================
-// Aprende Programando — servidor: sirve el sitio estático de Next (frontend/out), las cuentas
-// y el progreso del juego (camino, vidas, racha, meta diaria y liga) y de la biblioteca.
+// L0FA Academy — servidor: sirve el sitio estático de Next (frontend/out), las cuentas
+// y el progreso del juego (camino, energía, racha, meta diaria y liga) y de la biblioteca.
 // ============================================
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -57,7 +57,7 @@ cuenta.post('/registro', async (req, res) => {
   anotarFallo(freno);
   const correo = email.trim().toLowerCase();
   const [r] = await db.execute(
-    'INSERT IGNORE INTO usuarios (email, nombre, hash, creado, vidas_desde) VALUES (?, ?, ?, ?, ?)',
+    'INSERT IGNORE INTO usuarios (email, nombre, hash, creado, energia_desde) VALUES (?, ?, ?, ?, ?)',
     [correo, nombre.trim(), await hashear(password), Date.now(), Date.now()],
   );
   if (!r.affectedRows) return res.status(409).json({ error: 'Ya hay una cuenta con ese email. Probá iniciar sesión.' });
@@ -122,4 +122,4 @@ app.use((err, req, res, next) => {
 
 crearTablas()
   .catch((e) => console.error('No se pudieron crear las tablas:', e.message))
-  .finally(() => app.listen(PUERTO, () => console.log(`Aprende Programando en http://localhost:${PUERTO}${hayBase ? '' : ' (sin base: cuentas desactivadas)'}`)));
+  .finally(() => app.listen(PUERTO, () => console.log(`L0FA Academy en http://localhost:${PUERTO}${hayBase ? '' : ' (sin base: cuentas desactivadas)'}`)));

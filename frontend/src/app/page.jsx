@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Flame, Github, Heart, Route, Trophy } from 'lucide-react';
-import Lenguajes from '@/components/juego/Lenguajes';
+import { ArrowRight, Check, Flame, Github, Route, Trophy, Zap } from 'lucide-react';
+import Lenguajes, { Insignia } from '@/components/juego/Lenguajes';
 import { TrackCard } from '@/components/CourseCard';
 import { ButtonLink } from '@/components/ui';
 import { catalogo } from '@/lib/catalogo';
@@ -8,7 +8,7 @@ import { resumenLenguajes } from '@/lib/camino';
 
 const MECANICAS = [
   { icono: Route, titulo: 'Un camino por lenguaje', texto: 'Lecciones de cinco minutos que se desbloquean en orden. Cada una mezcla elegir, completar, ordenar y escribir código.', tono: 'text-accent-text' },
-  { icono: Heart, titulo: 'Cinco vidas', texto: 'Cada error cuesta una. Se recargan solas cada cuatro horas, o repasando lecciones que ya hiciste.', tono: 'text-danger' },
+  { icono: Zap, titulo: 'Energía', texto: 'Cada lección usa un poco y, al terminarla, te devuelve algo. Con la energía llena hacés hasta 10 lecciones seguidas; después se recarga sola.', tono: 'text-sol' },
   { icono: Flame, titulo: 'Racha y meta diaria', texto: 'Elegís cuánto XP querés sumar por día. Si practicás todos los días, la racha crece.', tono: 'text-fuego' },
   { icono: Trophy, titulo: 'Liga semanal', texto: 'Con cuenta competís por XP con gente de tu liga. Los primeros suben y los últimos bajan, de Bronce a Diamante.', tono: 'text-accent-text' },
 ];
@@ -19,11 +19,11 @@ function Muestra() {
     <div className="card overflow-hidden" aria-label="Ejemplo de ejercicio">
       <div className="flex items-center gap-3 px-6 pt-5">
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-subtle"><div className="h-full w-3/5 rounded-full bg-accent" /></div>
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-danger"><Heart className="h-4 w-4" fill="currentColor" aria-hidden />4</span>
+        <span className="inline-flex items-center gap-1 text-sm font-bold text-sol-text"><Zap className="h-4 w-4 text-sol" fill="currentColor" aria-hidden />86</span>
       </div>
       <div className="px-6 py-6">
         <p className="font-display text-lg font-semibold">Completá para mostrar el mensaje.</p>
-        <pre className="mt-4 rounded-lg border border-line bg-subtle p-4 font-mono text-sm leading-9">
+        <pre className="mt-4 rounded-xl border border-line bg-subtle p-4 font-mono text-sm leading-9">
           <span className="mr-0.5 inline-flex min-w-12 justify-center rounded-md border-b-2 border-accent bg-surface px-2 leading-7">console.log</span>
           {'("Hola mundo");'}
         </pre>
@@ -34,9 +34,9 @@ function Muestra() {
           <span className="ficha">console</span>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-4 bg-accent-soft px-6 py-4">
-        <p className="flex items-center gap-2 text-lg font-semibold text-accent-text"><Check className="h-5 w-5" strokeWidth={3} aria-hidden />¡Bien!</p>
-        <span className="tecla h-10 bg-accent px-5 text-sm text-accent-fg">Continuar</span>
+      <div className="flex items-center justify-between gap-4 bg-exito-soft px-6 py-4">
+        <p className="flex items-center gap-2 font-display text-lg font-semibold text-exito-text"><Check className="h-5 w-5" strokeWidth={3} aria-hidden />¡Bien!</p>
+        <span className="tecla h-10 bg-exito px-5 text-sm text-white dark:text-bg">Continuar</span>
       </div>
     </div>
   );
@@ -52,7 +52,7 @@ export default async function Home() {
       <section className="border-b border-line bg-surface">
         <div className="container-page grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <h1 className="text-4xl font-semibold leading-tight md:text-5xl">Aprendé a programar de a poco, todos los días</h1>
+            <h1 className="text-4xl font-semibold leading-[1.1] sm:text-5xl lg:text-6xl">Aprendé a programar de a poco, todos los días</h1>
             <p className="mt-6 max-w-xl text-lg text-muted">
               {lecciones} lecciones cortas en {lenguajes.length} lenguajes, gratis y en español. Elegís, completás, ordenás y escribís
               código que se corrige al instante; en JavaScript y Python, el código se ejecuta de verdad.
@@ -64,6 +64,16 @@ export default async function Home() {
               <ButtonLink href="/aprender" size="lg" variant="secondary">Ver todos los lenguajes</ButtonLink>
             </div>
             <p className="mt-4 text-sm text-muted">No hace falta cuenta para empezar.</p>
+            <ul className="mt-10 flex flex-wrap gap-2" aria-label="Lenguajes disponibles">
+              {lenguajes.map((l) => (
+                <li key={l.id} title={l.nombre}>
+                  <Link href={`/aprender/${l.id}`} className="block rounded-xl transition-transform hover:-translate-y-0.5">
+                    <Insignia lenguaje={l} className="h-10 w-10 p-1.5" />
+                    <span className="sr-only">{l.nombre}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <Muestra />
         </div>
@@ -112,7 +122,7 @@ export default async function Home() {
           <div className="max-w-xl">
             <h2 className="text-xl font-semibold">Un proyecto abierto y sin costo</h2>
             <p className="mt-2 text-sm text-muted">
-              Aprende Programando es un proyecto personal de código abierto. Podés ver el resto de mis proyectos en GitHub y en mi portfolio.
+              L0FA Academy es un proyecto personal de código abierto. Podés ver el resto de mis proyectos en GitHub y en mi portfolio.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

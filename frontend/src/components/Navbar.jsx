@@ -1,180 +1,152 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
-import { ChevronDown, LogOut, Menu, TrendingUp, X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { BookOpen, ChevronDown, LogOut, Map, Trophy, TrendingUp, UserRound } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { useJuego } from './JuegoProvider';
 import ThemeToggle from './ThemeToggle';
 import Hud from './juego/Hud';
+import { Logo } from './Logo';
 import { Button } from './ui';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from './shadcn/dropdown-menu';
 
 const LINKS = [
-  { href: '/aprender', label: 'Aprender' },
-  { href: '/liga', label: 'Liga' },
-  { href: '/carreras', label: 'Carreras' },
-  { href: '/courses', label: 'Cursos' },
+  { href: '/aprender', label: 'Aprender', icono: Map },
+  { href: '/liga', label: 'Liga', icono: Trophy },
+  { href: '/carreras', label: 'Carreras', icono: BookOpen, soloEscritorio: true },
+  { href: '/courses', label: 'Cursos', icono: BookOpen },
 ];
 
-export function Logo({ compacto = false }) {
+const nombreDe = (user) => user.nombre || user.email?.split('@')[0] || 'Usuario';
+
+function Avatar({ nombre, className }) {
   return (
-    <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Aprende Programando, inicio">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent font-mono text-sm font-bold text-accent-fg" aria-hidden>
-        {'</>'}
-      </span>
-      <span className={clsx('whitespace-nowrap font-display text-base font-semibold tracking-tight text-fg', compacto && 'hidden xl:inline')}>Aprende Programando</span>
-    </Link>
+    <span className={clsx('flex items-center justify-center rounded-full bg-accent font-display text-sm font-semibold uppercase text-accent-fg', className)} aria-hidden>
+      {nombre[0]}
+    </span>
   );
 }
 
-function useClickOutside(ref, onOutside, active) {
-  useEffect(() => {
-    if (!active) return;
-    const onDown = (e) => ref.current && !ref.current.contains(e.target) && onOutside();
-    const onKey = (e) => e.key === 'Escape' && onOutside();
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [ref, onOutside, active]);
+function UserMenu({ user, logout }) {
+  const { estado: stats } = useJuego();
+  const name = nombreDe(user);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="flex h-10 items-center gap-2 rounded-xl px-1.5 text-sm font-medium text-fg outline-none hover:bg-subtle focus-visible:ring-2 focus-visible:ring-accent md:px-2">
+        <Avatar nombre={name} className="h-8 w-8" />
+        <span className="hidden max-w-28 truncate lg:inline">{name}</span>
+        <ChevronDown className="hidden h-4 w-4 text-muted md:block" aria-hidden />
+        <span className="sr-only">Menú de tu cuenta</span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64 rounded-xl p-1.5">
+        <DropdownMenuLabel className="px-2.5 py-2 font-normal">
+          <p className="truncate text-sm font-semibold">{name}</p>
+          <p className="truncate text-xs text-muted">{user.email}</p>
+          {stats && (
+            <p className="mt-2 text-xs text-muted">
+              Nivel {stats.nivel} · {stats.xp} XP{stats.liga && ` · Liga ${stats.liga.nombre}`}
+            </p>
+          )}
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild className="cursor-pointer gap-3 rounded-lg px-2.5 py-2">
+          <Link href="/perfil"><TrendingUp className="h-4 w-4 text-muted" /> Mi perfil</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={logout} className="cursor-pointer gap-3 rounded-lg px-2.5 py-2">
+          <LogOut className="h-4 w-4 text-muted" /> Cerrar sesión
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
-function UserMenu({ user, logout }) {
-  const [open, setOpen] = useState(false);
-  const { estado: stats } = useJuego();
-  const ref = useRef(null);
-  const close = () => setOpen(false);
-  useClickOutside(ref, close, open);
-
-  const name = user.nombre || user.email?.split('@')[0] || 'Usuario';
-  const itemClass = 'flex items-center gap-3 px-4 py-2 text-sm text-fg hover:bg-subtle';
-
+/** Pestañas fijas abajo en celular. */
+function BarraInferior({ activo }) {
+  const pestañas = [...LINKS.filter((l) => !l.soloEscritorio), { href: '/perfil', label: 'Perfil', icono: UserRound }];
   return (
-    <div className="relative" ref={ref}>
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-fg hover:bg-subtle"
-        aria-expanded={open}
-        aria-haspopup="menu"
+    // El espacio que ocupa abajo lo reserva el Footer
+    <>
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        aria-label="Principal"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold uppercase text-accent-text">
-          {name[0]}
-        </span>
-        <span className="hidden max-w-32 truncate md:inline">{name}</span>
-        {stats && <span className="hidden rounded-lg bg-subtle px-2 py-0.5 text-xs text-muted lg:inline">{stats.xp} XP</span>}
-        <ChevronDown className="h-4 w-4 text-muted" aria-hidden />
-      </button>
-
-      {open && (
-        <div role="menu" className="card absolute right-0 mt-2 w-64 py-2 shadow-overlay">
-          <div className="border-b border-line px-4 pb-3 pt-1">
-            <p className="truncate text-sm font-semibold">{name}</p>
-            <p className="truncate text-xs text-muted">{user.email}</p>
-            {stats && (
-              <p className="mt-2 text-xs text-muted">
-                Nivel {stats.nivel} · {stats.xp} XP{stats.liga && ` · Liga ${stats.liga.nombre}`}
-              </p>
-            )}
-          </div>
-          <div className="py-1">
-            <Link href="/perfil" onClick={close} className={itemClass} role="menuitem">
-              <TrendingUp className="h-4 w-4 text-muted" /> Mi progreso
-            </Link>
-          </div>
-          <div className="border-t border-line pt-1">
-            <button onClick={() => { logout(); close(); }} className={clsx(itemClass, 'w-full text-left')} role="menuitem">
-              <LogOut className="h-4 w-4 text-muted" /> Cerrar sesión
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+        <ul className="grid h-16 grid-cols-4">
+          {pestañas.map(({ href, label, icono: Icono }) => {
+            const actual = activo(href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={actual ? 'page' : undefined}
+                  className={clsx('relative flex h-full flex-col items-center justify-center gap-1 text-xs font-semibold', actual ? 'text-accent-text' : 'text-muted')}
+                >
+                  {actual && (
+                    <motion.span layoutId="pestaña" className="absolute inset-x-3 inset-y-1.5 rounded-xl bg-accent-soft" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
+                  )}
+                  <Icono className="relative h-5 w-5" strokeWidth={actual ? 2.5 : 2} aria-hidden />
+                  <span className="relative">{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
 }
 
 export default function Navbar() {
   const { user, loading, logout, openAuth } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => setMobileOpen(false), [pathname]);
-
-  const isActive = (href) => pathname === href || pathname?.startsWith(`${href}/`);
+  const activo = (href) => pathname === href || pathname?.startsWith(`${href}/`);
   // En una lección no hay distracciones: la lección tiene su propia barra
   if (pathname?.startsWith('/leccion/')) return null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-6">
-          <Logo compacto />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={isActive(l.href) ? 'page' : undefined}
-                className={clsx(
-                  'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  isActive(l.href) ? 'text-fg' : 'text-muted hover:text-fg'
-                )}
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+    <>
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+        <div className="container-page flex h-16 items-center justify-between gap-3">
+          <div className="flex items-center gap-6">
+            <Logo compacto />
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+              {LINKS.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={activo(l.href) ? 'page' : undefined}
+                  className={clsx('relative rounded-xl px-3 py-2 text-sm font-semibold transition-colors', activo(l.href) ? 'text-fg' : 'text-muted hover:text-fg')}
+                >
+                  {activo(l.href) && (
+                    <motion.span layoutId="enlace" className="absolute inset-0 rounded-xl bg-subtle" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
+                  )}
+                  <span className="relative">{l.label}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <Hud />
-          <ThemeToggle />
-          {loading ? (
-            <div className="h-10 w-24" aria-hidden />
-          ) : user ? (
-            <UserMenu user={user} logout={logout} />
-          ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button variant="ghost" onClick={() => openAuth('login')} className="hidden lg:inline-flex">Iniciar sesión</Button>
-              <Button onClick={() => openAuth('register')}>Crear cuenta</Button>
-            </div>
-          )}
-          <button
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-fg hover:bg-subtle md:hidden"
-            onClick={() => setMobileOpen((o) => !o)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
-            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {mobileOpen && (
-        <nav id="mobile-nav" className="border-t border-line md:hidden" aria-label="Principal">
-          <div className="container-page flex flex-col py-4">
-            {LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={clsx('rounded-lg px-3 py-3 text-base font-medium', isActive(l.href) ? 'bg-subtle text-fg' : 'text-muted')}
-              >
-                {l.label}
-              </Link>
-            ))}
-            <Link href="/perfil" className="rounded-lg px-3 py-3 text-base font-medium text-muted">Mi progreso</Link>
-            {!loading && !user && (
-              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
-                <Button variant="secondary" onClick={() => openAuth('login')}>Iniciar sesión</Button>
-                <Button onClick={() => openAuth('register')}>Crear cuenta</Button>
-              </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Hud />
+            <ThemeToggle />
+            {loading ? (
+              <div className="h-10 w-10" aria-hidden />
+            ) : user ? (
+              <UserMenu user={user} logout={logout} />
+            ) : (
+              <>
+                <Button variant="ghost" onClick={() => openAuth('login')} className="hidden lg:inline-flex">Iniciar sesión</Button>
+                <Button onClick={() => openAuth('register')} className="hidden sm:inline-flex">Crear cuenta</Button>
+                <Button onClick={() => openAuth('login')} size="sm" className="sm:hidden">Entrar</Button>
+              </>
             )}
           </div>
-        </nav>
-      )}
-    </header>
+        </div>
+      </header>
+      <BarraInferior activo={activo} />
+    </>
   );
 }

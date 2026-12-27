@@ -1,17 +1,18 @@
-// Progreso del camino con cuenta: vidas, racha, meta diaria, XP y liga semanal.
+// Progreso del camino con cuenta: energía, racha, meta diaria, XP y liga semanal.
 // Las reglas están en compartido/juego.js (las mismas que usa el modo invitado en el navegador).
 import express from 'express';
 import { db } from './db.js';
 import { leccionPorId } from '../contenido/camino/index.js';
 import {
-  dia, finDeSemana, ganarVida, LIGAS, METAS, movimientoLiga, nivelDeXP, perderVidas, rachaVigente, registrarDia,
-  semana, semanaAnterior, vidasActuales, XP_LECCION, xpDeLeccion,
+  alcanzaParaLeccion, cambiarEnergia, COSTO_LECCION, dia, energiaActual, finDeSemana, LIGAS, METAS, movimientoLiga, nivelDeXP,
+  rachaVigente, recompensaEnergia, registrarDia, semana, semanaAnterior, XP_LECCION, xpDeLeccion,
 } from '../compartido/juego.js';
 
 async function leerUsuario(id) {
-  const [[u]] = await db.execute('SELECT id, xp, vidas, vidas_desde, racha, ultimo_dia, meta FROM usuarios WHERE id = ?', [id]);
+  const [[u]] = await db.execute('SELECT id, xp, energia, energia_desde, en_curso, racha, ultimo_dia, meta FROM usuarios WHERE id = ?', [id]);
   return u;
 }
+const energiaDe = (u) => ({ energia: u.energia, energiaDesde: Number(u.energia_desde) });
 
 /** Liga que le toca a un usuario en la semana `s`, según cómo le fue en la anterior. */
 async function nivelDeLiga(usuarioId, s) {
@@ -54,15 +55,17 @@ export async function sumarXP(usuarioId, xp, ahora = Date.now()) {
 
 async function estado(usuarioId, ahora = Date.now()) {
   const u = await leerUsuario(usuarioId);
-  const v = vidasActuales({ vidas: u.vidas, vidasDesde: Number(u.vidas_desde) }, ahora);
+  const e = energiaActual(energiaDe(u), ahora);
   const [[hoy]] = await db.execute('SELECT COALESCE(SUM(xp), 0) AS xp FROM xp_eventos WHERE usuario_id = ? AND dia = ?', [usuarioId, dia(ahora)]);
   const [camino] = await db.execute('SELECT leccion, veces FROM camino WHERE usuario_id = ?', [usuarioId]);
   const { nivel } = await nivelDeLiga(usuarioId, semana(ahora));
   return {
     xp: u.xp,
     nivel: nivelDeXP(u.xp),
-    vidas: v.vidas,
-    proximaVida: v.proxima,
+    energia: e.energia,
+    proximaEnergia: e.proxima,
+    energiaLlena: e.llena,
+    enCurso: u.en_curso,
     racha: rachaVigente({ racha: u.racha, ultimoDia: u.ultimo_dia }, ahora),
     xpHoy: Number(hoy.xp),
     meta: u.meta,
@@ -79,43 +82,47 @@ export function rutasJuego(conUsuario) {
 
   r.get('/estado', async (req, res) => res.json(await estado(req.usuario.id)));
 
-  // Termina (o pierde) una lección del camino. La corrección pasa en el navegador para que sea instantánea;
-  // acá se valida la lección y se acotan errores y XP.
+  // Empezar una lección cobra la energía. Si ya estaba empezada (recargó la página), no se cobra de nuevo.
+  r.post('/empezar', async (req, res) => {
+    const { leccion } = req.body ?? {};
+    if (!leccionPorId.has(leccion)) return res.status(404).json({ error: 'Esa lección no existe.' });
+    const ahora = Date.now();
+    const u = await leerUsuario(req.usuario.id);
+    if (u.en_curso !== leccion) {
+      if (!alcanzaParaLeccion(energiaDe(u), ahora)) return res.status(409).json({ error: 'No te alcanza la energía. Se recarga sola con el tiempo.' });
+      const e = cambiarEnergia(energiaDe(u), -COSTO_LECCION, ahora);
+      // La condición en el WHERE evita cobrar dos veces si llegan dos pedidos juntos
+      await db.execute('UPDATE usuarios SET energia = ?, energia_desde = ?, en_curso = ? WHERE id = ? AND energia = ? AND NOT (en_curso <=> ?)',
+        [e.energia, e.energiaDesde, leccion, req.usuario.id, u.energia, leccion]);
+    }
+    res.json(await estado(req.usuario.id, ahora));
+  });
+
+  // Termina la lección empezada. La corrección pasa en el navegador para que sea instantánea;
+  // acá se valida que la lección esté en curso y se acotan errores, XP y energía.
   // shortcut: el servidor confía en la cantidad de errores que manda el navegador; validar respuestas acá si la liga lo necesita.
   r.post('/leccion', async (req, res) => {
-    const { leccion, errores, completada } = req.body ?? {};
-    const datos = leccionPorId.get(leccion);
-    if (!datos) return res.status(404).json({ error: 'Esa lección no existe.' });
-    if (!enteroEntre(errores, 0, 100) || typeof completada !== 'boolean') return res.status(400).json({ error: 'Datos inválidos.' });
+    const { leccion, errores } = req.body ?? {};
+    if (!leccionPorId.has(leccion)) return res.status(404).json({ error: 'Esa lección no existe.' });
+    if (!enteroEntre(errores, 0, 100)) return res.status(400).json({ error: 'Datos inválidos.' });
 
     const ahora = Date.now();
     const u = await leerUsuario(req.usuario.id);
+    // Cerrar en_curso con la condición hace que la misma lección no se pueda cobrar dos veces
+    const [cierre] = await db.execute('UPDATE usuarios SET en_curso = NULL WHERE id = ? AND en_curso = ?', [req.usuario.id, leccion]);
+    if (!cierre.affectedRows) return res.status(409).json({ error: 'Esa lección no está empezada.' });
+
     const [[previa]] = await db.execute('SELECT veces FROM camino WHERE usuario_id = ? AND leccion = ?', [req.usuario.id, leccion]);
-    const yaCompletada = Boolean(previa);
-    const antes = { vidas: u.vidas, vidasDesde: Number(u.vidas_desde) };
-
-    // Repasar lecciones hechas no cuesta vidas y, si la terminás, devuelve una
-    let vidas = antes;
-    if (!yaCompletada) {
-      if (vidasActuales(antes, ahora).vidas === 0) return res.status(409).json({ error: 'Te quedaste sin vidas. Repasá una lección hecha o esperá a que se recarguen.' });
-      vidas = perderVidas(antes, errores, ahora);
-    } else if (completada) {
-      vidas = ganarVida(antes, ahora);
-    }
-    // Con más errores que vidas no se pudo haber terminado
-    const termino = completada && (yaCompletada || vidasActuales(antes, ahora).vidas > errores);
-    await db.execute('UPDATE usuarios SET vidas = ?, vidas_desde = ? WHERE id = ?', [vidas.vidas, vidas.vidasDesde, req.usuario.id]);
-
-    let xp = 0;
-    if (termino) {
-      xp = xpDeLeccion({ yaCompletada, errores });
-      await db.execute(
-        'INSERT INTO camino (usuario_id, leccion, completada, veces) VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE veces = veces + 1',
-        [req.usuario.id, leccion, ahora],
-      );
-      await sumarXP(req.usuario.id, xp, ahora);
-    }
-    res.json({ xp, completada: termino, estado: await estado(req.usuario.id, ahora) });
+    const xp = xpDeLeccion({ yaCompletada: Boolean(previa), errores });
+    const energia = recompensaEnergia(errores);
+    const e = cambiarEnergia(energiaDe(u), energia, ahora);
+    await db.execute('UPDATE usuarios SET energia = ?, energia_desde = ? WHERE id = ?', [e.energia, e.energiaDesde, req.usuario.id]);
+    await db.execute(
+      'INSERT INTO camino (usuario_id, leccion, completada, veces) VALUES (?, ?, ?, 1) ON DUPLICATE KEY UPDATE veces = veces + 1',
+      [req.usuario.id, leccion, ahora],
+    );
+    await sumarXP(req.usuario.id, xp, ahora);
+    res.json({ xp, energia, estado: await estado(req.usuario.id, ahora) });
   });
 
   r.put('/meta', async (req, res) => {

@@ -1,44 +1,70 @@
 'use client';
-// Una lección del camino: ejercicios de a uno, corrección al instante y vidas.
-// Un error vuelve a poner el ejercicio al final: para terminar hay que acertarlos todos.
+// Una lección del camino: se paga con energía al empezar, ejercicios de a uno con corrección al instante,
+// y al terminar devuelve un poco de energía. Un error vuelve a poner el ejercicio al final: para terminar hay que acertarlos todos.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
-import { Check, Flame, HeartCrack, Lock, X, Zap } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BatteryLow, Check, Flame, Lock, Play, RotateCcw, Sparkles, X, Zap } from 'lucide-react';
 import { useJuego } from '../JuegoProvider';
 import { useAuth } from '../AuthProvider';
-import { Vidas } from './Hud';
+import { Energia } from './Hud';
+import Confeti from './Confeti';
+import { Insignia } from './Lenguajes';
 import { ConCodigo, corregir, pareceCodigo, respuestaCorrecta, WIDGETS } from './ejercicios';
-import { ButtonLink, ProgressBar, Skeleton } from '../ui';
+import { Button, ButtonLink, ProgressBar, Skeleton } from '../ui';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../shadcn/dialog';
+import { COSTO_LECCION, recompensaEnergia } from '@/lib/juego';
+
+const hora = (t) => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+const resorte = { type: 'spring', stiffness: 420, damping: 34 };
 
 function Pantalla({ icono: Icono, tono = 'accent', titulo, children }) {
+  const tonos = { accent: 'bg-accent-soft text-accent-text', exito: 'bg-exito-soft text-exito-text', sol: 'bg-sol-soft text-sol-text', muted: 'bg-subtle text-muted' };
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-4 text-center">
-      <span className={clsx('flex h-16 w-16 items-center justify-center rounded-full', tono === 'accent' ? 'bg-accent-soft text-accent-text' : tono === 'fuego' ? 'bg-fuego-soft text-fuego' : 'bg-danger-soft text-danger')}>
-        <Icono className="h-8 w-8" aria-hidden />
-      </span>
-      <h1 className="mt-6 text-2xl font-semibold">{titulo}</h1>
+    <div className="relative mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center px-4 py-10 text-center">
+      <motion.span
+        className={clsx('flex h-20 w-20 items-center justify-center rounded-full', tonos[tono])}
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+      >
+        <Icono className="h-10 w-10" aria-hidden />
+      </motion.span>
+      <h1 className="mt-6 font-display text-2xl font-semibold sm:text-3xl">{titulo}</h1>
       {children}
     </div>
   );
 }
 
+function Dato({ etiqueta, valor, icono: Icono, tono, retraso }) {
+  return (
+    <motion.div className="card p-4" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...resorte, delay: retraso }}>
+      <dt className="text-xs font-semibold text-muted">{etiqueta}</dt>
+      <dd className={clsx('mt-1 flex items-center justify-center gap-1 font-display text-2xl font-semibold', tono)}>
+        {Icono && <Icono className="h-5 w-5" fill="currentColor" aria-hidden />}
+        {valor}
+      </dd>
+    </motion.div>
+  );
+}
+
 export default function Sesion({ leccion, lenguaje, anterior }) {
   const router = useRouter();
-  const { estado, terminarLeccion } = useJuego();
+  const { estado, empezarLeccion, terminarLeccion } = useJuego();
   const { user, openAuth } = useAuth();
   const ruta = `/aprender/${lenguaje.id}`;
   const total = leccion.ejercicios.length;
 
-  // Lo que había al empezar: define si es repaso y con cuántas vidas arranca
+  // Lo que había al entrar: define si es repaso y cómo venían la racha y la meta
   const inicio = useRef(null);
   if (estado && !inicio.current) {
-    inicio.current = { practica: Boolean(estado.completadas[leccion.id]), vidas: estado.vidas, racha: estado.racha, xpHoy: estado.xpHoy, meta: estado.meta };
+    inicio.current = { practica: Boolean(estado.completadas[leccion.id]), racha: estado.racha, xpHoy: estado.xpHoy, meta: estado.meta };
   }
   const practica = inicio.current?.practica;
 
-  const [fase, setFase] = useState(leccion.intro ? 'intro' : 'ejercicio');
+  const [fase, setFase] = useState('inicio');
   const [cola, setCola] = useState(() => leccion.ejercicios.map((_, i) => i));
   const [pos, setPos] = useState(0);
   const [aciertos, setAciertos] = useState(0);
@@ -46,11 +72,26 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
   const [respuesta, setRespuesta] = useState(null);
   const [resultado, setResultado] = useState(null);
   const [comprobando, setComprobando] = useState(false);
+  const [empezando, setEmpezando] = useState(false);
   const [final, setFinal] = useState(null);
   const [falla, setFalla] = useState('');
+  const [salirAbierto, setSalirAbierto] = useState(false);
 
   const ej = leccion.ejercicios[cola[pos]];
-  const vidasRestantes = practica ? null : (inicio.current?.vidas ?? 0) - errores;
+  const yaEmpezada = estado?.enCurso === leccion.id;
+
+  const empezar = useCallback(async () => {
+    setEmpezando(true);
+    setFalla('');
+    try {
+      await empezarLeccion(leccion.id);
+      setFase('ejercicio');
+    } catch (e) {
+      setFalla(e.message || 'No se pudo empezar la lección.');
+    } finally {
+      setEmpezando(false);
+    }
+  }, [empezarLeccion, leccion.id]);
 
   const comprobar = useCallback(async () => {
     if (respuesta === null || resultado || comprobando) return;
@@ -62,39 +103,29 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
     else setErrores((n) => n + 1);
   }, [ej, respuesta, resultado, comprobando]);
 
-  const guardar = useCallback(async (completada, erroresFinales) => {
+  const guardar = useCallback(async (erroresFinales) => {
     try {
-      const r = await terminarLeccion({ leccion: leccion.id, errores: erroresFinales, completada });
-      setFinal(r);
-      setFase(r.completada ? 'fin' : 'sinVidas');
+      setFinal(await terminarLeccion({ leccion: leccion.id, errores: erroresFinales }));
     } catch (e) {
       setFalla(e.message || 'No se pudo guardar el progreso.');
-      setFase(completada ? 'fin' : 'sinVidas');
     }
+    setFase('fin');
   }, [terminarLeccion, leccion.id]);
 
   const continuar = useCallback(() => {
     if (!resultado) return;
-    if (!resultado.correcto && !practica && vidasRestantes <= 0) return void guardar(false, errores);
     const nuevaCola = resultado.correcto ? cola : [...cola, cola[pos]];
     setResultado(null);
     setRespuesta(null);
-    if (pos + 1 >= nuevaCola.length) return void guardar(true, errores);
+    if (pos + 1 >= nuevaCola.length) return void guardar(errores);
     setCola(nuevaCola);
     setPos(pos + 1);
-  }, [resultado, practica, vidasRestantes, guardar, errores, cola, pos]);
-
-  // Salir a la mitad: los errores ya cometidos cuestan vidas igual
-  const salir = async () => {
-    if (!practica && errores > 0 && fase === 'ejercicio') await terminarLeccion({ leccion: leccion.id, errores, completada: false }).catch(() => {});
-    router.push(ruta);
-  };
+  }, [resultado, guardar, errores, cola, pos]);
 
   // Enter comprueba y continúa (salvo escribiendo código, donde Enter es salto de línea)
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== 'Enter' || e.target instanceof HTMLTextAreaElement) return;
-      if (fase === 'intro') return setFase('ejercicio');
+      if (e.key !== 'Enter' || e.target instanceof HTMLTextAreaElement || salirAbierto) return;
       if (fase !== 'ejercicio') return;
       e.preventDefault();
       if (resultado) continuar();
@@ -102,7 +133,7 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [fase, resultado, continuar, comprobar]);
+  }, [fase, resultado, continuar, comprobar, salirAbierto]);
 
   if (!estado) {
     return (
@@ -123,24 +154,51 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
     );
   }
 
-  if (!practica && inicio.current.vidas === 0 && fase !== 'fin') {
+  if (fase === 'inicio') {
+    const alcanza = yaEmpezada || estado.energia >= COSTO_LECCION;
+    if (!alcanza) {
+      return (
+        <Pantalla icono={BatteryLow} tono="sol" titulo="Te quedaste sin energía">
+          <p className="mt-3 text-muted">
+            Cada lección usa {COSTO_LECCION} y tenés {estado.energia}. Se recarga sola, un punto cada 3 minutos
+            {estado.energiaLlena && `: a las ${hora(estado.energiaLlena)} vas a tenerla llena`}.
+          </p>
+          <ButtonLink href={ruta} className="mt-8" size="lg">Volver al camino</ButtonLink>
+        </Pantalla>
+      );
+    }
     return (
-      <Pantalla icono={HeartCrack} tono="danger" titulo="Te quedaste sin vidas">
-        <p className="mt-3 text-muted">Se recarga una cada 4 horas. Mientras tanto, repasá una lección hecha: no gasta vidas y te devuelve una.</p>
-        <ButtonLink href={ruta} className="mt-8" size="lg">Ir a repasar</ButtonLink>
-      </Pantalla>
-    );
-  }
-
-  if (fase === 'sinVidas') {
-    return (
-      <Pantalla icono={HeartCrack} tono="danger" titulo="Se terminaron las vidas">
-        <p className="mt-3 text-muted">
-          Llegaste a {aciertos} de {total} ejercicios. Repasá una lección que ya hiciste para recuperar vidas y volvé a intentarlo.
-        </p>
-        {falla && <p className="mt-3 text-sm text-danger" role="alert">{falla}</p>}
-        <ButtonLink href={ruta} className="mt-8" size="lg">Volver al camino</ButtonLink>
-      </Pantalla>
+      <div className="flex min-h-screen flex-col">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 pt-5">
+          <Link href={ruta} className="rounded-xl p-2 text-muted hover:bg-subtle hover:text-fg" aria-label="Volver al camino">
+            <X className="h-6 w-6" />
+          </Link>
+          <Energia valor={estado.energia} />
+        </div>
+        <motion.section className="mx-auto w-full max-w-2xl flex-1 px-4 py-10" initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={resorte}>
+          <div className="flex items-center gap-3">
+            <Insignia lenguaje={lenguaje} />
+            <p className="font-semibold text-muted">{lenguaje.nombre}{practica && ' · repaso'}</p>
+          </div>
+          <h1 className="mt-5 font-display text-3xl font-semibold leading-tight sm:text-4xl">{leccion.titulo}</h1>
+          {leccion.intro && <p className="mt-6 text-lg leading-8 text-fg/90"><ConCodigo texto={leccion.intro} /></p>}
+          <ul className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
+            <li className="rounded-xl bg-subtle px-3 py-1.5 text-muted">{total} ejercicios</li>
+            <li className="inline-flex items-center gap-1 rounded-xl bg-sol-soft px-3 py-1.5 text-sol-text">
+              <Zap className="h-4 w-4" fill="currentColor" aria-hidden />
+              {yaEmpezada ? 'Ya pagada: retomala sin costo' : `Usa ${COSTO_LECCION}, devuelve hasta ${recompensaEnergia(0)}`}
+            </li>
+          </ul>
+          {falla && <p className="mt-6 text-sm text-danger" role="alert">{falla}</p>}
+        </motion.section>
+        <div className="sticky bottom-0 border-t border-line bg-bg">
+          <div className="mx-auto flex w-full max-w-2xl px-4 py-5 sm:justify-end">
+            <button className="tecla w-full bg-accent text-accent-fg sm:w-auto sm:min-w-48" onClick={empezar} disabled={empezando} autoFocus>
+              {yaEmpezada ? <><RotateCcw className="mr-2 h-5 w-5" aria-hidden /> Retomar</> : <><Play className="mr-2 h-5 w-5" fill="currentColor" aria-hidden /> Empezar</>}
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -148,37 +206,30 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
     const xp = final?.xp ?? 0;
     const metaAntes = inicio.current.xpHoy < inicio.current.meta;
     const metaAhora = estado.xpHoy >= estado.meta;
+    const perfecta = errores === 0;
     return (
-      <Pantalla icono={Check} titulo={practica ? 'Repaso hecho' : 'Lección completa'}>
+      <Pantalla icono={perfecta ? Sparkles : Check} tono="exito" titulo={perfecta ? '¡Lección perfecta!' : practica ? 'Repaso hecho' : 'Lección completa'}>
+        {perfecta && !falla && <Confeti />}
         {falla ? (
           <p className="mt-3 text-sm text-danger" role="alert">{falla}</p>
         ) : (
           <>
             <dl className="mt-8 grid w-full grid-cols-3 gap-3">
-              <div className="card p-4">
-                <dt className="text-xs text-muted">XP</dt>
-                <dd className="mt-1 flex items-center justify-center gap-1 font-display text-2xl font-semibold text-accent-text"><Zap className="h-5 w-5" aria-hidden />+{xp}</dd>
-              </div>
-              <div className="card p-4">
-                <dt className="text-xs text-muted">Errores</dt>
-                <dd className="mt-1 font-display text-2xl font-semibold">{errores}</dd>
-              </div>
-              <div className="card p-4">
-                <dt className="text-xs text-muted">Racha</dt>
-                <dd className="mt-1 flex items-center justify-center gap-1 font-display text-2xl font-semibold text-fuego"><Flame className="h-5 w-5" fill="currentColor" aria-hidden />{estado.racha}</dd>
-              </div>
+              <Dato etiqueta="XP" valor={`+${xp}`} icono={Sparkles} tono="text-accent-text" retraso={0.1} />
+              <Dato etiqueta="Energía" valor={`+${final?.energia ?? 0}`} icono={Zap} tono="text-sol-text" retraso={0.2} />
+              <Dato etiqueta="Racha" valor={estado.racha} icono={Flame} tono="text-fuego" retraso={0.3} />
             </dl>
             <p className="mt-6 text-muted">
-              {errores === 0 && !practica ? 'Sin errores: sumaste el bonus de lección perfecta.' : practica ? 'Recuperaste una vida por repasar.' : 'Bien hecho. Repasarla más adelante te ayuda a fijarla.'}
+              {perfecta ? 'Sin errores: sumaste el bonus de XP y la mayor recarga de energía.' : `Te equivocaste ${errores} ${errores === 1 ? 'vez' : 'veces'}. Repasarla más adelante te ayuda a fijarla.`}
             </p>
-            {metaAntes && metaAhora && <p className="mt-2 font-semibold text-accent-text">Cumpliste tu meta de hoy.</p>}
+            {metaAntes && metaAhora && <p className="mt-2 font-semibold text-exito-text">Cumpliste tu meta de hoy.</p>}
             {inicio.current.racha === 0 && estado.racha === 1 && <p className="mt-2 font-semibold text-fuego">Empezaste una racha. Volvé mañana para que crezca.</p>}
           </>
         )}
         {!user && (
           <p className="mt-6 text-sm text-muted">
             Tu progreso queda en este navegador.{' '}
-            <button onClick={() => openAuth('register')} className="font-medium text-accent-text hover:underline">Creá una cuenta</button>{' '}
+            <button onClick={() => openAuth('register')} className="font-semibold text-accent-text hover:underline">Creá una cuenta</button>{' '}
             para guardarlo y entrar a la liga.
           </p>
         )}
@@ -192,83 +243,99 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="mx-auto flex w-full max-w-2xl items-center gap-4 px-4 pt-6">
-        <button onClick={salir} className="rounded-lg p-2 text-muted hover:bg-subtle hover:text-fg" aria-label="Salir de la lección">
-          <X className="h-5 w-5" />
+      <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 pt-5 sm:gap-4">
+        <button onClick={() => setSalirAbierto(true)} className="rounded-xl p-2 text-muted hover:bg-subtle hover:text-fg" aria-label="Salir de la lección">
+          <X className="h-6 w-6" />
         </button>
-        <ProgressBar value={(aciertos / total) * 100} label="Avance de la lección" className="h-3" />
-        {practica ? <span className="shrink-0 text-sm font-medium text-muted">Repaso</span> : <Vidas valor={Math.max(0, vidasRestantes)} />}
+        <ProgressBar value={(aciertos / total) * 100} label="Avance de la lección" className="h-4" />
+        {practica && <span className="shrink-0 text-sm font-semibold text-muted">Repaso</span>}
       </div>
 
-      {fase === 'intro' ? (
-        <section className="mx-auto w-full max-w-2xl flex-1 px-4 py-12">
-          <p className="flex items-center gap-2 text-sm font-medium text-muted">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: lenguaje.color }} aria-hidden />
-            {lenguaje.nombre}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold">{leccion.titulo}</h1>
-          <p className="mt-6 text-lg leading-8 text-fg/90"><ConCodigo texto={leccion.intro} /></p>
-          <button className="tecla mt-10 w-full bg-accent text-accent-fg sm:w-auto" onClick={() => setFase('ejercicio')} autoFocus>
-            Empezar
-          </button>
-        </section>
-      ) : (
-        <>
-          <section className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">
-            <h1 className="mb-8 text-xl font-semibold leading-8 md:text-2xl"><ConCodigo texto={ej.enunciado} /></h1>
-            <Widget key={`${pos}-${cola[pos]}`} ej={ej} onCambio={setRespuesta} bloqueado={Boolean(resultado)} />
+      <section className="mx-auto w-full max-w-2xl flex-1 overflow-x-clip px-4 py-8 sm:py-10">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${pos}-${cola[pos]}`}
+            initial={{ x: 40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: -40, opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
+            <h1 className="mb-8 font-display text-xl font-semibold leading-8 md:text-2xl"><ConCodigo texto={ej.enunciado} /></h1>
+            <Widget ej={ej} onCambio={setRespuesta} bloqueado={Boolean(resultado)} />
             {resultado?.consola && (
-              <pre className={clsx('mt-4 whitespace-pre-wrap rounded-lg bg-subtle px-4 py-3 font-mono text-sm', resultado.consola.error && 'text-danger')}>
+              <pre className={clsx('mt-4 whitespace-pre-wrap rounded-xl bg-subtle px-4 py-3 font-mono text-sm', resultado.consola.error && 'text-danger')}>
                 {resultado.consola.error ?? (resultado.consola.output || '(sin salida)')}
               </pre>
             )}
-          </section>
+          </motion.div>
+        </AnimatePresence>
+      </section>
 
-          <div
-            className={clsx(
-              'sticky bottom-0 border-t transition-colors',
-              !resultado && 'border-line bg-bg',
-              resultado?.correcto && 'border-transparent bg-accent-soft',
-              resultado && !resultado.correcto && 'border-transparent bg-danger-soft',
+      <div className="sticky bottom-0">
+        <div className="relative overflow-hidden border-t border-line bg-bg">
+          <AnimatePresence>
+            {resultado && (
+              <motion.div
+                key="tono"
+                className={clsx('absolute inset-0', resultado.correcto ? 'bg-exito-soft' : 'bg-danger-soft')}
+                initial={{ y: '100%' }}
+                animate={{ y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={resorte}
+                aria-hidden
+              />
             )}
-          >
-            <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-              <div role="status" aria-live="polite" className="min-w-0">
-                {resultado?.correcto && (
-                  <>
-                    <p className="text-lg font-semibold text-accent-text">¡Bien!</p>
-                    {ej.explicacion && <p className="text-sm text-fg/80"><ConCodigo texto={ej.explicacion} /></p>}
-                  </>
-                )}
-                {correcta && (
-                  <>
-                    <p className="text-lg font-semibold text-danger">{ej.tipo === 'codigo' ? 'La salida no coincide' : 'Respuesta correcta:'}</p>
-                    {ej.tipo === 'codigo' && <p className="text-sm text-fg/80">Se esperaba: <code className="font-mono">{ej.salida}</code>. Una solución posible:</p>}
-                    {correcta.texto && <p className={clsx('text-fg', pareceCodigo(correcta.texto) && 'font-mono text-sm')}>{correcta.texto}</p>}
-                    {correcta.codigo && <pre className="mt-1 max-h-40 overflow-auto whitespace-pre font-mono text-sm text-fg">{correcta.codigo}</pre>}
-                    {ej.explicacion && <p className="mt-1 text-sm text-fg/80"><ConCodigo texto={ej.explicacion} /></p>}
-                  </>
-                )}
-              </div>
-              {resultado ? (
-                <button
-                  className={clsx('tecla shrink-0 sm:min-w-40', resultado.correcto ? 'bg-accent text-accent-fg' : 'bg-danger text-white')}
-                  onClick={continuar}
-                  autoFocus
-                >
-                  Continuar
-                </button>
-              ) : (
-                <button className="tecla shrink-0 bg-accent text-accent-fg sm:min-w-40" onClick={comprobar} disabled={respuesta === null || comprobando}>
-                  {comprobando ? 'Corriendo…' : 'Comprobar'}
-                </button>
+          </AnimatePresence>
+          <div className="relative mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div role="status" aria-live="polite" className="min-w-0">
+              {resultado?.correcto && (
+                <motion.div initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={resorte}>
+                  <p className="flex items-center gap-2 font-display text-xl font-semibold text-exito-text"><Check className="h-6 w-6" strokeWidth={3} aria-hidden /> ¡Bien!</p>
+                  {ej.explicacion && <p className="mt-1 text-sm text-fg/80"><ConCodigo texto={ej.explicacion} /></p>}
+                </motion.div>
+              )}
+              {correcta && (
+                <motion.div initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={resorte}>
+                  <p className="font-display text-xl font-semibold text-danger">{ej.tipo === 'codigo' ? 'La salida no coincide' : 'Respuesta correcta:'}</p>
+                  {ej.tipo === 'codigo' && <p className="text-sm text-fg/80">Se esperaba: <code className="font-mono">{ej.salida}</code>. Una solución posible:</p>}
+                  {correcta.texto && <p className={clsx('text-fg', pareceCodigo(correcta.texto) && 'font-mono text-sm')}>{correcta.texto}</p>}
+                  {correcta.codigo && <pre className="mt-1 max-h-40 overflow-auto whitespace-pre font-mono text-sm text-fg">{correcta.codigo}</pre>}
+                  {ej.explicacion && <p className="mt-1 text-sm text-fg/80"><ConCodigo texto={ej.explicacion} /></p>}
+                  <p className="mt-1 text-sm text-muted">Este ejercicio vuelve al final.</p>
+                </motion.div>
               )}
             </div>
+            {resultado ? (
+              <button
+                className={clsx('tecla shrink-0 sm:min-w-44', resultado.correcto ? 'bg-exito text-white dark:text-bg' : 'bg-danger text-white dark:text-bg')}
+                onClick={continuar}
+                autoFocus
+              >
+                Continuar
+              </button>
+            ) : (
+              <button className="tecla shrink-0 bg-accent text-accent-fg sm:min-w-44" onClick={comprobar} disabled={respuesta === null || comprobando}>
+                {comprobando ? 'Corriendo…' : 'Comprobar'}
+              </button>
+            )}
           </div>
-        </>
-      )}
+        </div>
+      </div>
 
-      {fase === 'intro' && <div className="pb-6 text-center text-sm text-muted"><Link href={ruta} className="hover:text-fg">Volver al camino</Link></div>}
+      <Dialog open={salirAbierto} onOpenChange={setSalirAbierto}>
+        <DialogContent className="max-w-sm rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="font-display">¿Salir de la lección?</DialogTitle>
+            <DialogDescription>
+              Vas a perder lo que hiciste en esta lección. La energía que usaste no vuelve, pero podés retomarla sin pagar de nuevo mientras no empieces otra.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="secondary" onClick={() => router.push(ruta)}>Salir</Button>
+            <Button onClick={() => setSalirAbierto(false)} autoFocus>Seguir aprendiendo</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

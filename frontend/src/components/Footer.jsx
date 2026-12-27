@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Logo } from './Navbar';
+import { Logo } from './Logo';
 
 const COLUMNS = [
   {
@@ -38,7 +38,7 @@ export default function Footer() {
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm text-muted">
-            Aprendé a programar gratis y en español con lecciones cortas, vidas, rachas y una liga semanal.
+            Aprendé a programar gratis y en español con lecciones cortas, energía, rachas y una liga semanal.
           </p>
         </div>
         {COLUMNS.map((col) => (
@@ -60,9 +60,11 @@ export default function Footer() {
       </div>
       <div className="border-t border-line">
         <p className="container-page py-6 text-xs text-muted">
-          © {new Date().getFullYear()} Aprende Programando. Contenido gratuito bajo licencia MIT.
+          © {new Date().getFullYear()} L0FA Academy. Contenido gratuito bajo licencia MIT.
         </p>
       </div>
+      {/* Lugar para la barra de pestañas fija del celular (Navbar) */}
+      <div className="h-[calc(4rem+env(safe-area-inset-bottom))] md:hidden" aria-hidden />
     </footer>
   );
 }

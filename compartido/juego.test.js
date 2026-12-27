@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dia, semana, semanaAnterior, finDeSemana, vidasActuales, perderVidas, ganarVida, rachaVigente, registrarDia, xpDeLeccion, movimientoLiga, RECARGA_MS, VIDAS_MAX } from './juego.js';
+import {
+  dia, semana, semanaAnterior, finDeSemana, energiaActual, cambiarEnergia, alcanzaParaLeccion, recompensaEnergia, rachaVigente,
+  registrarDia, xpDeLeccion, movimientoLiga, RECARGA_MS, ENERGIA_MAX, COSTO_LECCION,
+} from './juego.js';
 
 const T = (iso) => Date.parse(iso);
 
@@ -17,17 +20,34 @@ test('la semana arranca el lunes', () => {
   assert.equal(finDeSemana('2026-12-28'), T('2027-01-04T03:00:00Z'));
 });
 
-test('las vidas se recargan de a una y no pasan del máximo', () => {
+test('la energía se recarga de a un punto y no pasa del máximo', () => {
   const t0 = T('2026-12-26T00:00:00Z');
-  const perdidas = perderVidas({ vidas: VIDAS_MAX, vidasDesde: 0 }, 3, t0);
-  assert.deepEqual(perdidas, { vidas: 2, vidasDesde: t0 });
-  assert.equal(vidasActuales(perdidas, t0 + RECARGA_MS - 1).vidas, 2);
-  const una = vidasActuales(perdidas, t0 + RECARGA_MS + 5);
-  assert.equal(una.vidas, 3);
-  assert.equal(una.proxima, t0 + 2 * RECARGA_MS);
-  assert.equal(vidasActuales(perdidas, t0 + 10 * RECARGA_MS).vidas, VIDAS_MAX);
-  assert.equal(perderVidas({ vidas: 1, vidasDesde: t0 }, 4, t0).vidas, 0);
-  assert.equal(ganarVida({ vidas: 4, vidasDesde: t0 }, t0).vidas, 5);
+  const gastada = cambiarEnergia({ energia: ENERGIA_MAX, energiaDesde: 0 }, -30, t0);
+  assert.deepEqual(gastada, { energia: 70, energiaDesde: t0 });
+  assert.equal(energiaActual(gastada, t0 + RECARGA_MS - 1).energia, 70);
+  const uno = energiaActual(gastada, t0 + RECARGA_MS + 5);
+  assert.equal(uno.energia, 71);
+  assert.equal(uno.proxima, t0 + 2 * RECARGA_MS);
+  assert.equal(uno.llena, t0 + 30 * RECARGA_MS);
+  assert.equal(energiaActual(gastada, t0 + 1000 * RECARGA_MS).energia, ENERGIA_MAX);
+  assert.equal(cambiarEnergia({ energia: 5, energiaDesde: t0 }, -20, t0).energia, 0);
+  assert.equal(cambiarEnergia({ energia: 98, energiaDesde: t0 }, 5, t0).energia, ENERGIA_MAX);
+});
+
+test('la energía llena rinde 10 lecciones como máximo, aun con todas las recompensas', () => {
+  for (const errores of [0, 1, 3]) assert.ok(recompensaEnergia(errores) < COSTO_LECCION);
+  const t0 = T('2026-12-26T00:00:00Z');
+  const contar = (errores) => {
+    let e = { energia: ENERGIA_MAX, energiaDesde: t0 };
+    let n = 0;
+    while (alcanzaParaLeccion(e, t0)) {
+      e = cambiarEnergia(cambiarEnergia(e, -COSTO_LECCION, t0), recompensaEnergia(errores), t0);
+      n += 1;
+    }
+    return n;
+  };
+  assert.equal(contar(0), 10); // todas perfectas
+  assert.ok(contar(5) >= 7 && contar(5) < 10);
 });
 
 test('racha: sigue con días seguidos, se corta si saltás uno', () => {

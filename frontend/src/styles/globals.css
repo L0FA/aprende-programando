@@ -3,46 +3,64 @@
 @tailwind utilities;
 
 /*
-  Sistema de diseño
+  Sistema de diseño de L0FA Academy
   - Espaciado: escala de 4px de Tailwind (1, 2, 3, 4, 6, 8, 12, 16, 24).
-  - Radio: 8px (rounded-lg) en todo componente; rounded-full solo en barras de progreso y avatares.
+  - Radio: 12px (rounded-xl) en tarjetas y botones, 8px en piezas chicas; rounded-full en nodos, barras y avatares.
   - Sombras: ninguna en tarjetas (se separan con borde); shadow-overlay solo para menús y modales.
-  - Color: neutros + un acento verde. Rojo únicamente para errores.
+    Lo táctil (nodos, fichas, teclas) lleva un "escalón" sólido abajo y se hunde al tocarlo.
+  - Color, cada uno con un solo significado:
+      uva (accent)  marca, selección y acción principal
+      sol           energía
+      menta (exito) respuesta correcta y lecciones hechas
+      fuego         racha
+      danger        errores
 */
 @layer base {
   :root {
-    --bg: 247 247 245;
+    --bg: 247 246 251;
     --surface: 255 255 255;
-    --subtle: 240 240 236;
-    --line: 226 226 221;
-    --fg: 22 24 29;
-    --muted: 88 95 107;
-    --accent: 11 122 83;
+    --subtle: 239 237 248;
+    --line: 224 221 238;
+    --fg: 30 27 58;
+    --muted: 92 88 122;
+    --accent: 90 69 224;
     --accent-fg: 255 255 255;
-    --accent-soft: 227 242 235;
-    --accent-text: 9 107 73;
-    --danger: 180 35 24;
-    --danger-soft: 253 236 234;
-    --fuego: 217 104 6;
-    --fuego-soft: 254 240 222;
+    --accent-soft: 236 233 253;
+    --accent-text: 74 54 201;
+    --sol: 255 182 25;
+    --sol-soft: 255 244 214;
+    --sol-text: 158 102 0;
+    --exito: 11 133 90;
+    --exito-soft: 227 246 238;
+    --exito-text: 11 127 85;
+    --danger: 217 58 58;
+    --danger-soft: 253 236 236;
+    --fuego: 236 102 20;
+    --fuego-soft: 255 239 226;
     color-scheme: light;
   }
 
   .dark {
-    --bg: 14 16 19;
-    --surface: 22 25 30;
-    --subtle: 29 33 39;
-    --line: 44 49 57;
-    --fg: 236 238 241;
-    --muted: 156 163 175;
-    --accent: 61 211 154;
-    --accent-fg: 10 12 14;
-    --accent-soft: 20 48 38;
-    --accent-text: 92 222 172;
-    --danger: 248 113 104;
-    --danger-soft: 58 24 24;
-    --fuego: 251 146 60;
-    --fuego-soft: 56 34 16;
+    --bg: 19 17 42;
+    --surface: 27 24 56;
+    --subtle: 36 32 74;
+    --line: 52 48 94;
+    --fg: 238 237 248;
+    --muted: 166 163 196;
+    --accent: 140 123 255;
+    --accent-fg: 19 17 42;
+    --accent-soft: 42 36 86;
+    --accent-text: 169 156 255;
+    --sol: 255 199 77;
+    --sol-soft: 58 46 22;
+    --sol-text: 255 205 102;
+    --exito: 61 211 154;
+    --exito-soft: 20 52 48;
+    --exito-text: 92 222 172;
+    --danger: 255 120 112;
+    --danger-soft: 66 26 40;
+    --fuego: 255 150 70;
+    --fuego-soft: 60 36 26;
     color-scheme: dark;
   }
 
@@ -80,7 +98,7 @@
   }
 
   .card {
-    @apply rounded-lg border border-line bg-surface;
+    @apply rounded-xl border border-line bg-surface;
   }
 
   .card-link {
@@ -88,11 +106,11 @@
   }
 
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wider text-muted;
+    @apply text-sm font-semibold text-muted;
   }
 
   .input {
-    @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+    @apply h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
   }
 
   /* Camino y lecciones: lo único "táctil" del sitio. Se hunden al tocarlos, como teclas. */
@@ -115,7 +133,7 @@
   }
   .ficha:disabled { @apply opacity-30; box-shadow: none; }
   .tecla {
-    @apply inline-flex h-12 items-center justify-center rounded-lg px-6 text-base font-semibold transition-colors disabled:cursor-not-allowed;
+    @apply inline-flex h-12 items-center justify-center rounded-xl px-6 text-base font-semibold transition-colors disabled:cursor-not-allowed;
     box-shadow: 0 4px 0 rgb(0 0 0 / 0.18);
   }
   .tecla:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 rgb(0 0 0 / 0.18); }

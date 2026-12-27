@@ -1,5 +1,5 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://aprendeprogramando.portfolioslf.com';
-export const SITE_NAME = 'Aprende Programando';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://lofacademy.portfolioslf.com';
+export const SITE_NAME = 'L0FA Academy';
 
 export const DIFFICULTY = {
   BEGINNER: { label: 'Principiante', level: 1 },
