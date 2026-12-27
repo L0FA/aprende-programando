@@ -89,7 +89,7 @@ for (const l of lenguajes) {
 
 // Documentación oficial de cada lenguaje, MDN y DevDocs: nada de blogs ni sitios que copian.
 const FUENTES_OK = [
-  'developer.mozilla.org', 'devdocs.io', 'docs.python.org', 'www.typescriptlang.org', 'go.dev', 'doc.rust-lang.org',
+  'developer.mozilla.org', 'devdocs.io', 'docs.python.org', 'www.typescriptlang.org', 'go.dev', 'pkg.go.dev', 'doc.rust-lang.org',
   'www.php.net', 'docs.ruby-lang.org', 'www.ruby-lang.org', 'kotlinlang.org', 'docs.swift.org', 'www.swift.org',
   'www.gnu.org', 'learn.microsoft.com', 'dev.java', 'docs.oracle.com', 'en.cppreference.com', 'www.postgresql.org',
   'sqlite.org', 'www.sqlite.org', 'html.spec.whatwg.org', 'nodejs.org',

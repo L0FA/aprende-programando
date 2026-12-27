@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const LIBRO = 'https://doc.rust-lang.org/book';
 
 export default {
   id: 'rust',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Rust',
           intro: 'El programa arranca en `fn main()`. `println!` es una macro (por eso lleva `!`).',
+          fuentes: [['El libro de Rust: Hola mundo (en inglés)', `${LIBRO}/ch01-02-hello-world.html`], ['El libro de Rust: Cargo (en inglés)', `${LIBRO}/ch01-03-hello-cargo.html`]],
           ejercicios: [
+            teoria('Rápido y seguro', 'Rust compila a código de máquina, como C, pero su compilador revisa el uso de la memoria y no deja pasar errores que en C terminan en fallas de seguridad. Cargo es la herramienta que crea proyectos, baja dependencias y compila.', 'fn main() {\n    println!("Hola mundo");\n}'),
             completar('Mostrá el mensaje.', '__("Hola mundo");', ['println!', 'println', 'print', 'echo!'], ['println!']),
             elegir('¿Qué indica el `!` en `println!`?', ['Que es una macro', 'Que es urgente', 'Que niega el valor', 'Que es privado']),
             ordenar('Ordená el programa.', ['fn main() {', '    println!("Hola");', '}']),
+            teoria('Un compilador que enseña', 'Los mensajes de error de Rust son famosos por lo claros: dicen qué pasó, dónde, y muchas veces cómo arreglarlo. Al principio vas a pelear con el compilador; la recompensa es que, cuando compila, muchos errores ya no pueden pasar.'),
             elegir('¿Con qué herramienta se crea y compila un proyecto de Rust?', ['cargo', 'npm', 'pip', 'gradle']),
             elegir('¿Qué promete Rust?', ['Seguridad de memoria sin recolector de basura', 'Correr solo en navegadores', 'No tener tipos', 'Ser interpretado']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Variables',
           intro: 'Las variables son inmutables salvo que uses `mut`. El tipo se escribe después de `:`.',
+          fuentes: [['El libro de Rust: variables y mutabilidad (en inglés)', `${LIBRO}/ch03-01-variables-and-mutability.html`], ['El libro de Rust: tipos de datos (en inglés)', `${LIBRO}/ch03-02-data-types.html`]],
           ejercicios: [
+            teoria('Inmutable por defecto', 'Con `let` creás una variable que no se puede cambiar. Si tiene que cambiar, lo declarás con `let mut`. Así, al leer el código, sabés qué cosas se mueven. El tipo casi siempre se deduce; si hace falta, va después de dos puntos.', 'let nombre = "Ada";\nlet mut puntos: u32 = 0;\npuntos += 10;'),
             elegir('¿Las variables en Rust se pueden cambiar por defecto?', ['No, son inmutables', 'Sí, siempre', 'Solo los números', 'Solo dentro de main']),
             completar('Hacé que el contador se pueda cambiar.', 'let __ contador = 0;\ncontador += 1;', ['mut', 'var', 'const', 'muta'], ['mut']),
             completar('Indicá el tipo.', 'let edad__ u32 = 30;', [':', '=', '->', 'as'], [':']),
+            teoria('Textos', 'Hay dos tipos de texto: `&str`, un texto prestado que no cambia (como los literales entre comillas), y `String`, un texto propio que puede crecer. En `println!`, cada `{}` se reemplaza por el valor que le sigue.', 'let saludo: &str = "Hola";\nlet mut nombre = String::from("Ada");\nnombre.push_str(" Lovelace");\nprintln!("{} {}", saludo, nombre);'),
             elegir('¿Qué muestra `{}` en `println!("Hola {}", nombre)`?', ['El valor de nombre', 'Un objeto vacío', 'Un error', 'Las llaves tal cual']),
             elegir('¿Qué tipo es un texto propio que puede crecer?', ['String', '&str', 'char', 'text']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Propiedad y match',
           intro: 'Cada valor tiene un dueño. Con `&` lo prestás sin cederlo. `match` cubre todos los casos.',
+          fuentes: [['El libro de Rust: propiedad (en inglés)', `${LIBRO}/ch04-01-what-is-ownership.html`], ['El libro de Rust: match (en inglés)', `${LIBRO}/ch06-02-match.html`]],
           ejercicios: [
+            teoria('Un dueño por valor', 'En Rust cada valor tiene un solo dueño, y cuando el dueño sale de alcance, el valor se libera. Asignar un `String` a otra variable mueve la propiedad: la variable vieja ya no sirve. Para usarlo sin quedártelo, se presta con `&`.', 'let a = String::from("hola");\nlet b = a;          // a ya no se puede usar\nlet largo = medir(&b); // b se presta y sigue siendo de b'),
             elegir('Después de `let b = a;` con un String, ¿qué pasa con `a`?', ['Ya no se puede usar: el valor pasó a b', 'Sigue igual, se copió el texto', 'Se vacía pero se puede usar', 'Es un error de sintaxis']),
             completar('Prestá el valor sin cederlo.', 'mostrar(__nombre);', ['&', '*', 'mut', '@'], ['&']),
+            teoria('match', '`match` compara un valor con patrones y ejecuta el brazo que coincide. El compilador exige cubrir todos los casos; `_` atrapa todo lo que no se nombró.', 'match nota {\n    10 => println!("Excelente"),\n    6..=9 => println!("Aprobado"),\n    _ => println!("A recuperar"),\n}'),
             completar('Cubrí el resto de los casos.', 'match numero {\n    1 => println!("uno"),\n    __ => println!("otro"),\n}', ['_', 'default', 'else', '*'], ['_']),
             elegir('¿Qué tipo representa un valor que puede faltar?', ['Option', 'Maybe', 'Null', 'Nullable']),
             ordenar('Ordená el bucle que muestra 1, 2 y 3.', ['for i in 1..4 {', '    println!("{}", i);', '}']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: conversor de temperaturas',
+          proyecto: true,
+          intro: 'Vas a escribir funciones que convierten temperaturas y una tabla que las muestra.',
+          fuentes: [['El libro de Rust: funciones (en inglés)', `${LIBRO}/ch03-03-how-functions-work.html`]],
+          ejercicios: [
+            teoria('El plan', 'Dos funciones hacen las fórmulas y devuelven `f64`. En Rust, la última expresión de una función sin punto y coma es lo que devuelve. Un `for` con rango arma la tabla y `match` agrega un comentario según la temperatura.'),
+            completar('Paso 1: la función devuelve un decimal.', 'fn a_fahrenheit(c: f64) __ f64 {\n    c * 9.0 / 5.0 + 32.0\n}', ['->', ':', '=>', '='], ['->']),
+            elegir('Paso 2: ¿por qué la última línea no lleva punto y coma?', ['Porque es la expresión que se devuelve', 'Es un error', 'Por estilo', 'Porque es un comentario']),
+            ordenar('Paso 3: ordená la tabla de 0 a 40 de a 10.', ['for c in (0..=40).step_by(10) {', '    let f = a_fahrenheit(c as f64);', '    println!("{} °C = {:.1} °F", c, f);', '}']),
+            completar('Paso 4: un comentario según la temperatura.', 'let texto = __ c {\n    0..=10 => "frío",\n    11..=25 => "templado",\n    _ => "calor",\n};', ['match', 'if', 'switch', 'case'], ['match']),
+            elegir('Paso 5: ¿qué hace `{:.1}` en `println!`?', ['Muestra el número con un decimal', 'Muestra el primer carácter', 'Redondea a entero', 'Lo muestra en una línea nueva']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'structs',
+      titulo: 'Structs y enums',
+      descripcion: 'Tipos propios, métodos y valores que pueden faltar.',
+      lecciones: [
+        {
+          titulo: 'Structs y métodos',
+          intro: 'Un `struct` agrupa campos. Los métodos van en un bloque `impl`.',
+          fuentes: [['El libro de Rust: structs (en inglés)', `${LIBRO}/ch05-01-defining-structs.html`], ['El libro de Rust: métodos (en inglés)', `${LIBRO}/ch05-03-method-syntax.html`]],
+          ejercicios: [
+            teoria('Datos y comportamiento', 'Un `struct` define un tipo con campos. Sus métodos se escriben en un bloque `impl`: el primer parámetro, `&self`, es el objeto (prestado). Si el método modifica el objeto, recibe `&mut self`.', 'struct Rectangulo {\n    ancho: u32,\n    alto: u32,\n}\n\nimpl Rectangulo {\n    fn area(&self) -> u32 {\n        self.ancho * self.alto\n    }\n}'),
+            completar('El bloque de métodos.', '__ Rectangulo {\n    fn area(&self) -> u32 { self.ancho * self.alto }\n}', ['impl', 'class', 'methods', 'trait'], ['impl']),
+            elegir('¿Qué recibe un método que solo lee el objeto?', ['&self', '&mut self', 'self', 'this']),
+            completar('El método modifica el objeto.', 'fn agrandar(__ self, n: u32) {\n    self.ancho += n;\n}', ['&mut', '&', 'mut', '*'], ['&mut']),
+            teoria('Constructores', 'Rust no tiene constructores especiales: por convención se escribe una función `new` dentro del `impl`, sin `self`, que devuelve el struct. Se llama con `Tipo::new(...)`.', 'impl Rectangulo {\n    fn new(ancho: u32, alto: u32) -> Self {\n        Self { ancho, alto }\n    }\n}\nlet r = Rectangulo::new(3, 4);'),
+            elegir('¿Cómo se llama a la función `new` de Rectangulo?', ['Rectangulo::new(3, 4)', 'new Rectangulo(3, 4)', 'Rectangulo.new(3, 4)', 'r.new(3, 4)']),
+          ],
+        },
+        {
+          titulo: 'Enums y Option',
+          intro: 'Un `enum` es un valor que puede ser una de varias variantes. `Option<T>` reemplaza a null.',
+          fuentes: [['El libro de Rust: enums (en inglés)', `${LIBRO}/ch06-01-defining-an-enum.html`], ['El libro de Rust: if let (en inglés)', `${LIBRO}/ch06-03-if-let.html`]],
+          ejercicios: [
+            teoria('Una cosa u otra', 'Un `enum` enumera las formas posibles de un valor, y cada variante puede llevar datos. Junto con `match`, el compilador te obliga a contemplar todas.\n\nRust no tiene `null`: un valor que puede faltar es un `Option<T>`, que vale `Some(valor)` o `None`.', 'enum Pago {\n    Efectivo,\n    Tarjeta { cuotas: u8 },\n}\n\nlet encontrado: Option<u32> = Some(3);'),
+            completar('Un valor que puede faltar.', 'let telefono: __<String> = None;', ['Option', 'Maybe', 'Null', 'Result'], ['Option']),
+            elegir('¿Qué valores puede tener un `Option<u32>`?', ['Some(n) o None', 'Un número o null', 'true o false', 'Cualquier número']),
+            completar('Hacé algo solo si hay valor.', '__ Some(t) = telefono {\n    println!("Llamar a {}", t);\n}', ['if let', 'match', 'when', 'if'], ['if let']),
+            elegir('¿Qué pasa si un `match` sobre un enum olvida una variante?', ['No compila', 'Ignora esa variante', 'Falla al ejecutar', 'Usa la primera']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: semáforo',
+          proyecto: true,
+          intro: 'Vas a modelar un semáforo con un enum: cada color sabe cuánto dura y cuál sigue.',
+          fuentes: [['El libro de Rust: el control de flujo con match (en inglés)', `${LIBRO}/ch06-02-match.html`]],
+          ejercicios: [
+            teoria('El plan', 'El enum `Luz` tiene tres variantes. Un método `duracion` devuelve los segundos de cada una y otro, `siguiente`, devuelve la luz que viene. Con `match`, el compilador garantiza que no falte ningún color.'),
+            ordenar('Paso 1: ordená el enum.', ['enum Luz {', '    Verde,', '    Amarilla,', '    Roja,', '}']),
+            completar('Paso 2: la duración de cada luz.', 'fn duracion(&self) -> u32 {\n    __ self {\n        Luz::Verde => 30,\n        Luz::Amarilla => 5,\n        Luz::Roja => 25,\n    }\n}', ['match', 'if', 'switch', 'for'], ['match']),
+            completar('Paso 3: qué luz viene después de la roja.', 'Luz::Roja => Luz::__,', ['Verde', 'Amarilla', 'Roja', 'None'], ['Verde']),
+            completar('Paso 4: los métodos van en el bloque de implementación.', '__ Luz {\n    fn siguiente(&self) -> Luz { /* ... */ }\n}', ['impl', 'enum', 'struct', 'mod'], ['impl']),
+            elegir('Paso 5: si agregás `Luz::Intermitente`, ¿qué pasa con los match?', ['No compilan hasta que contemples la nueva luz', 'Se ignora la nueva', 'Siguen igual', 'Usan Verde por defecto']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'colecciones',
+      titulo: 'Colecciones',
+      descripcion: 'Vec, HashMap e iteradores.',
+      lecciones: [
+        {
+          titulo: 'Vec y HashMap',
+          intro: '`Vec<T>` es una lista que crece. `HashMap<K, V>` asocia claves con valores.',
+          fuentes: [['El libro de Rust: vectores (en inglés)', `${LIBRO}/ch08-01-vectors.html`], ['El libro de Rust: hash maps (en inglés)', `${LIBRO}/ch08-03-hash-maps.html`]],
+          ejercicios: [
+            teoria('Listas y diccionarios', 'Un `Vec<T>` crece con `push`; la macro `vec![]` lo crea con valores. Un `HashMap` (que se importa con `use std::collections::HashMap`) guarda pares con `insert` y busca con `get`, que devuelve un `Option` porque la clave puede no estar.', 'let mut notas = vec![7, 9];\nnotas.push(10);\n\nlet mut stock = HashMap::new();\nstock.insert("yerba", 10);\nif let Some(n) = stock.get("yerba") { println!("{}", n); }'),
+            completar('Creá un vector con valores.', 'let primos = __[2, 3, 5];', ['vec!', 'Vec', 'list!', 'array'], ['vec!']),
+            completar('Agregá un elemento.', 'notas.__(10);', ['push', 'add', 'append', 'insert'], ['push']),
+            elegir('¿Qué devuelve `stock.get("termo")` si no existe?', ['None', '0', 'Un error', 'null']),
+            completar('Sumá 1 al contador, creándolo en 0 si no existe.', '*contador.entry(palabra).__(0) += 1;', ['or_insert', 'or_default_value', 'insert', 'get'], ['or_insert']),
+          ],
+        },
+        {
+          titulo: 'Iteradores',
+          intro: '`.iter()` recorre una colección; `map`, `filter` y `sum` la transforman sin bucles a mano.',
+          fuentes: [['El libro de Rust: iteradores (en inglés)', `${LIBRO}/ch13-02-iterators.html`]],
+          ejercicios: [
+            teoria('Encadenar operaciones', 'Un iterador recorre elementos de a uno. Con `map` transformás, con `filter` elegís y al final `sum`, `count` o `collect` producen el resultado. Los iteradores son perezosos: no hacen nada hasta ese paso final.', 'let total: u32 = precios.iter()\n    .filter(|p| **p > 1000)\n    .sum();\n\nlet dobles: Vec<i32> = nums.iter().map(|n| n * 2).collect();'),
+            completar('Convertí el iterador en un vector.', 'let dobles: Vec<i32> = v.iter().map(|n| n * 2).__();', ['collect', 'to_vec', 'list', 'done'], ['collect']),
+            elegir('¿Qué es `|n| n * 2`?', ['Una closure: una función anónima', 'Un valor absoluto', 'Un o lógico', 'Un comentario']),
+            teoria('Perezosos', 'Escribir `v.iter().map(|n| n * 2);` solo no hace nada: el compilador incluso avisa. El trabajo pasa recién cuando algo consume el iterador, como `collect()` o un `for`.'),
+            completar('Contá los pares.', 'let pares = v.iter().__(|n| *n % 2 == 0).count();', ['filter', 'map', 'find', 'take'], ['filter']),
+            elegir('¿Qué hace `v.iter().map(|n| n * 2);` sin nada después?', ['Nada: los iteradores son perezosos', 'Duplica el vector', 'Da error de compilación', 'Imprime los dobles']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: contador de palabras',
+          proyecto: true,
+          intro: 'Vas a contar cuántas veces aparece cada palabra de un texto y mostrar las más usadas.',
+          fuentes: [['El libro de Rust: actualizar un HashMap (en inglés)', `${LIBRO}/ch08-03-hash-maps.html#updating-a-value-based-on-the-old-value`]],
+          ejercicios: [
+            teoria('El plan', 'Partís el texto en palabras con `split_whitespace`, pasás cada una a minúscula, contás con un `HashMap` y `entry`, y después ordenás los pares de mayor a menor para mostrar el podio.'),
+            completar('Paso 1: separá el texto en palabras.', 'for palabra in texto.__() {\n    // ...\n}', ['split_whitespace', 'words', 'split_words', 'lines'], ['split_whitespace']),
+            ordenar('Paso 2: ordená el conteo.', ['let mut conteo = HashMap::new();', 'for palabra in texto.split_whitespace() {', '    *conteo.entry(palabra.to_lowercase()).or_insert(0) += 1;', '}']),
+            completar('Paso 3: pasá los pares a un vector para ordenarlos.', 'let mut pares: Vec<_> = conteo.into_iter().__();', ['collect', 'sort', 'to_list', 'vec'], ['collect']),
+            completar('Paso 4: ordená de mayor a menor cantidad.', 'pares.sort_by(|a, b| b.1.__(&a.1));', ['cmp', 'compare', 'sub', 'max'], ['cmp']),
+            elegir('Paso 5: ¿por qué `b.1.cmp(&a.1)` y no `a.1.cmp(&b.1)`?', ['Para ordenar de mayor a menor', 'Por estilo', 'Porque a no existe', 'Da lo mismo']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'errores',
+      titulo: 'Errores y traits',
+      descripcion: 'Result, el operador ? y comportamiento compartido.',
+      lecciones: [
+        {
+          titulo: 'Result y ?',
+          intro: 'Las operaciones que pueden fallar devuelven `Result<T, E>`. El operador `?` propaga el error.',
+          fuentes: [['El libro de Rust: errores recuperables (en inglés)', `${LIBRO}/ch09-02-recoverable-errors-with-result.html`]],
+          ejercicios: [
+            teoria('Fallar sin excepciones', 'Leer un archivo o convertir un texto a número puede fallar: esas funciones devuelven `Result`, que vale `Ok(valor)` o `Err(error)`. El compilador no te deja usar el valor sin contemplar el error.', 'match "42".parse::<u32>() {\n    Ok(n) => println!("Número: {}", n),\n    Err(e) => println!("Error: {}", e),\n}'),
+            completar('El resultado exitoso.', 'fn dividir(a: f64, b: f64) -> Result<f64, String> {\n    if b == 0.0 { return Err("división por cero".into()); }\n    __(a / b)\n}', ['Ok', 'Some', 'Return', 'Success'], ['Ok']),
+            elegir('¿Qué valores puede tener un `Result<u32, String>`?', ['Ok(n) o Err(texto)', 'Some(n) o None', 'Un número o null', 'true o false']),
+            teoria('El signo de pregunta', 'Dentro de una función que devuelve `Result`, poner `?` después de una operación hace esto: si salió bien, te da el valor; si falló, devuelve el error enseguida a quien llamó. Reemplaza muchos `match` repetidos.', 'fn leer_edad(texto: &str) -> Result<u32, std::num::ParseIntError> {\n    let edad = texto.trim().parse::<u32>()?;\n    Ok(edad)\n}'),
+            completar('Propagá el error.', 'let n = texto.parse::<u32>()__;', ['?', '!', '.unwrap', '&'], ['?']),
+            elegir('¿Por qué conviene evitar `.unwrap()` en código real?', ['Porque si hay error el programa se cae', 'Porque es lento', 'Porque no compila', 'Porque cambia el tipo']),
+          ],
+        },
+        {
+          titulo: 'Traits',
+          intro: 'Un `trait` define comportamiento compartido, como una interfaz. Los tipos lo implementan con `impl Trait for Tipo`.',
+          fuentes: [['El libro de Rust: traits (en inglés)', `${LIBRO}/ch10-02-traits.html`]],
+          ejercicios: [
+            teoria('Comportamiento compartido', 'Un trait lista métodos que distintos tipos pueden implementar. Así una función puede aceptar "cualquier cosa que sepa describirse". La biblioteca estándar usa traits para todo: `Display` para mostrar, `Clone` para copiar, `Debug` para depurar.', 'trait Describir {\n    fn describir(&self) -> String;\n}\n\nimpl Describir for Libro {\n    fn describir(&self) -> String {\n        format!("{} de {}", self.titulo, self.autor)\n    }\n}'),
+            completar('Implementá el trait para el tipo.', 'impl Describir __ Pelicula {\n    fn describir(&self) -> String { self.titulo.clone() }\n}', ['for', 'on', 'to', 'in'], ['for']),
+            elegir('¿A qué se parece un trait en otros lenguajes?', ['A una interfaz', 'A una variable global', 'A un bucle', 'A un comentario']),
+            completar('Una función que acepta cualquier cosa que implemente el trait.', 'fn mostrar(item: &impl __) {\n    println!("{}", item.describir());\n}', ['Describir', 'Libro', 'trait', 'Self'], ['Describir']),
+            elegir('¿Qué hace `#[derive(Debug)]` arriba de un struct?', ['Implementa Debug automáticamente para poder imprimirlo con {:?}', 'Lo hace público', 'Lo borra al compilar', 'Lo convierte en enum']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: lector de configuración',
+          proyecto: true,
+          intro: 'Vas a leer líneas `clave=valor` de una configuración, con errores claros para cada problema.',
+          fuentes: [['El libro de Rust: propagar errores (en inglés)', `${LIBRO}/ch09-02-recoverable-errors-with-result.html#propagating-errors`]],
+          ejercicios: [
+            teoria('El plan', 'Cada línea tiene la forma `puerto=8080`. Una función la separa con `split_once`, revisa que tenga las dos partes y convierte el valor a número. Si algo falla, devuelve un error con el problema; quien llama usa `?`.'),
+            completar('Paso 1: separá la clave del valor.', 'let (clave, valor) = linea.__(\'=\').ok_or("falta el =")?;', ['split_once', 'split', 'find', 'divide'], ['split_once']),
+            elegir('Paso 2: ¿qué hace `.ok_or("falta el =")`?', ['Convierte el Option en Result con ese error', 'Ignora el error', 'Termina el programa', 'Agrega un igual']),
+            completar('Paso 3: convertí el valor a número y propagá el error.', 'let numero: u16 = valor.trim().parse().map_err(|_| "no es un número")__;', ['?', '!', '.unwrap()', ';'], ['?']),
+            ordenar('Paso 4: ordená la función completa.', ['fn leer_puerto(linea: &str) -> Result<u16, &str> {', '    let (_, valor) = linea.split_once(\'=\').ok_or("falta el =")?;', '    let puerto = valor.trim().parse().map_err(|_| "no es un número")?;', '    Ok(puerto)', '}']),
+            elegir('Paso 5: ¿qué devuelve `leer_puerto("puerto=abc")`?', ['Err("no es un número")', 'Ok(0)', 'Err("falta el =")', 'El programa se cae']),
           ],
         },
       ],

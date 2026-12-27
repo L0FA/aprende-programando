@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const TOUR = 'https://go.dev/tour';
 
 export default {
   id: 'go',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Go',
           intro: 'Todo archivo pertenece a un paquete. El programa arranca en `func main()` del paquete `main`.',
+          fuentes: [['Tour de Go: paquetes (en inglés)', `${TOUR}/basics/1`], ['Go: primeros pasos (en inglés)', 'https://go.dev/doc/tutorial/getting-started']],
           ejercicios: [
+            teoria('Simple a propósito', 'Go fue diseñado en Google para que el código sea fácil de leer y compile rápido. Tiene pocas palabras clave y una sola forma de formatear el código (`go fmt`). Todo archivo empieza diciendo a qué paquete pertenece.', 'package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hola mundo")\n}'),
             completar('Mostrá el mensaje.', 'fmt.__("Hola mundo")', ['Println', 'println!', 'Print_line', 'log'], ['Println']),
             ordenar('Ordená el programa.', ['package main', 'import "fmt"', 'func main() {', '    fmt.Println("Hola")', '}']),
             elegir('¿De qué paquete es `Println`?', ['fmt', 'io', 'print', 'os']),
+            teoria('Mayúsculas que exportan', 'En Go, lo que empieza con mayúscula se puede usar desde otros paquetes (`fmt.Println`) y lo que empieza con minúscula es privado del paquete. No hay palabras como `public` o `private`.'),
             elegir('¿Con qué palabra se declara una función en Go?', ['func', 'function', 'def', 'fn']),
             elegir('¿Hace falta escribir punto y coma al final de cada línea?', ['No, Go los agrega solo', 'Sí, siempre', 'Solo en main', 'Solo en los if']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Variables y slices',
           intro: '`x := valor` declara y asigna. Un slice (`[]int`) es una lista que crece con `append`.',
+          fuentes: [['Tour de Go: variables (en inglés)', `${TOUR}/basics/8`], ['Tour de Go: slices (en inglés)', `${TOUR}/moretypes/7`]],
           ejercicios: [
+            teoria('Declarar', '`var nombre tipo = valor` es la forma larga; dentro de una función se usa casi siempre `:=`, que declara y deduce el tipo. Go no compila si declarás una variable y no la usás: te obliga a mantener el código limpio.', 'var edad int = 30\nnombre := "Ada"   // string'),
             completar('Declará y asigná en un paso.', 'nombre __ "Ada"', [':=', '=', '==', '<-'], [':=']),
             elegir('¿Qué pasa si declarás una variable y no la usás?', ['No compila', 'Nada', 'Se borra sola', 'Avisa pero compila']),
             completar('Indicá el tipo entero.', 'var edad __ = 30', ['int', 'integer', 'number', 'Int'], ['int']),
+            teoria('Slices', 'Un slice es una lista de largo variable: `[]int{1, 2, 3}`. `append` devuelve el slice con el elemento agregado, por eso se reasigna: `notas = append(notas, 10)`. `len(s)` da el largo.'),
             elegir('¿Cómo se crea un slice de enteros?', ['[]int{1, 2, 3}', 'int[]{1, 2, 3}', '[1, 2, 3]int', 'list(1, 2, 3)']),
             completar('Agregá el 10.', 'notas = __(notas, 10)', ['append', 'push', 'add', 'insert'], ['append']),
           ],
@@ -38,12 +46,167 @@ export default {
         {
           titulo: 'Bucles y errores',
           intro: 'Go tiene un solo bucle, `for`. Los errores se devuelven como un valor más.',
+          fuentes: [['Tour de Go: for (en inglés)', `${TOUR}/flowcontrol/1`], ['Blog de Go: manejo de errores (en inglés)', 'https://go.dev/blog/error-handling-and-go']],
           ejercicios: [
+            teoria('Un solo bucle', '`for` cubre todos los casos: con tres partes como en C, solo con condición (como un while) o con `range` para recorrer un slice, que da el índice y el valor. Si no querés el índice, se descarta con `_`.', 'for i := 0; i < 3; i++ { }\nfor n > 0 { n-- }\nfor _, nota := range notas { fmt.Println(nota) }'),
             elegir('¿Cuántos tipos de bucle tiene Go?', ['Uno: for', 'Dos: for y while', 'Tres', 'Ninguno']),
             ordenar('Ordená el bucle que muestra 0, 1 y 2.', ['for i := 0; i < 3; i++ {', '    fmt.Println(i)', '}']),
             completar('Recorré el slice.', 'for _, n := __ notas {\n    fmt.Println(n)\n}', ['range', 'in', 'of', 'each'], ['range']),
+            teoria('Errores como valores', 'Go no tiene excepciones para los errores comunes: una función que puede fallar devuelve dos valores, el resultado y un `error`. Quien la llama revisa si el error es distinto de `nil` y decide qué hacer.', 'n, err := strconv.Atoi("42")\nif err != nil {\n    fmt.Println("no es un número")\n    return\n}'),
             elegir('¿Cómo avisa un error una función en Go?', ['Lo devuelve como último valor', 'Con throw', 'Con raise', 'Go no tiene errores']),
             completar('Revisá si hubo error.', 'if err __ nil {\n    return err\n}', ['!=', '==', '<>', 'is not'], ['!=']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: lista de tareas',
+          proyecto: true,
+          intro: 'Vas a escribir una lista de tareas en consola con un slice: agregar, listar numerado y contar.',
+          fuentes: [['Tour de Go: append (en inglés)', `${TOUR}/moretypes/15`]],
+          ejercicios: [
+            teoria('El plan', 'Las tareas viven en un `[]string`. Una función agrega, otra lista con número y la última muestra cuántas quedan. Como `append` devuelve un slice nuevo, la función que agrega lo devuelve.'),
+            completar('Paso 1: un slice vacío de textos.', 'tareas := []__{}', ['string', 'str', 'text', 'String'], ['string']),
+            completar('Paso 2: la función devuelve el slice con la tarea agregada.', 'func agregar(t []string, tarea string) []string {\n    return __(t, tarea)\n}', ['append', 'push', 'add', 'concat'], ['append']),
+            ordenar('Paso 3: ordená el listado numerado desde 1.', ['for i, t := range tareas {', '    fmt.Printf("%d. %s\\n", i+1, t)', '}']),
+            completar('Paso 4: cuántas tareas hay.', 'fmt.Println("Quedan", __(tareas))', ['len', 'size', 'count', 'length'], ['len']),
+            elegir('Paso 5: ¿por qué hay que escribir `tareas = agregar(tareas, "Comprar pan")`?', ['Porque append devuelve el slice actualizado', 'Por estilo', 'Porque Go no tiene funciones', 'No hace falta reasignar']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'tipos',
+      titulo: 'Tipos propios',
+      descripcion: 'Structs, métodos y mapas.',
+      lecciones: [
+        {
+          titulo: 'Structs y métodos',
+          intro: 'Un `struct` agrupa campos. Un método es una función con receptor: `func (c Cuenta) Saldo()`.',
+          fuentes: [['Tour de Go: structs (en inglés)', `${TOUR}/moretypes/2`], ['Tour de Go: métodos (en inglés)', `${TOUR}/methods/1`]],
+          ejercicios: [
+            teoria('Datos con nombre', 'Go no tiene clases: tiene structs, que agrupan campos, y métodos, que son funciones atadas a un tipo. El receptor va entre paréntesis antes del nombre del método.', 'type Producto struct {\n    Nombre string\n    Precio float64\n}\n\nfunc (p Producto) ConIVA() float64 {\n    return p.Precio * 1.21\n}'),
+            completar('Definí el tipo.', '__ Punto struct {\n    X, Y int\n}', ['type', 'struct', 'class', 'def'], ['type']),
+            elegir('¿Go tiene clases?', ['No: usa structs con métodos', 'Sí, como Java', 'Solo en paquetes', 'Solo con interfaces']),
+            teoria('Receptor puntero', 'Si el método tiene que modificar el struct, el receptor es un puntero: `func (c *Cuenta) Depositar(m float64)`. Con receptor por valor, el método trabaja sobre una copia y los cambios se pierden.', 'func (c *Cuenta) Depositar(monto float64) {\n    c.Saldo += monto\n}'),
+            completar('El método modifica la cuenta.', 'func (c __Cuenta) Depositar(m float64) {\n    c.Saldo += m\n}', ['*', '&', '', '@'], ['*']),
+            elegir('Con receptor por valor, ¿qué pasa si el método cambia un campo?', ['Cambia una copia y el original queda igual', 'Cambia el original', 'No compila', 'Borra el struct']),
+          ],
+        },
+        {
+          titulo: 'Mapas',
+          intro: 'Un `map[clave]valor` asocia claves con valores. Leer una clave que no está devuelve el valor cero.',
+          fuentes: [['Tour de Go: mapas (en inglés)', `${TOUR}/moretypes/19`]],
+          ejercicios: [
+            teoria('Pares clave-valor', 'Un mapa se crea con `make(map[string]int)` o con un literal. Se escribe y se lee con corchetes. Leer una clave inexistente no falla: devuelve el valor cero del tipo (0, "" o false). Para saber si existe, se usa la forma de dos valores.', 'stock := map[string]int{"yerba": 10}\nstock["mate"] = 3\nn, ok := stock["termo"]   // n = 0, ok = false'),
+            completar('Creá un mapa vacío.', 'edades := __(map[string]int)', ['make', 'new', 'map', 'create'], ['make']),
+            elegir('¿Qué devuelve `stock["termo"]` si la clave no existe y el valor es int?', ['0', 'nil', 'Un error', '-1']),
+            completar('Preguntá si la clave existe.', 'precio, __ := precios["yerba"]', ['ok', 'err', 'nil', 'existe?'], ['ok']),
+            completar('Borrá una clave.', '__(stock, "mate")', ['delete', 'remove', 'drop', 'del'], ['delete']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: libreta de contactos',
+          proyecto: true,
+          intro: 'Vas a modelar una libreta de contactos con un struct y un mapa indexado por nombre.',
+          fuentes: [['Effective Go: mapas (en inglés)', 'https://go.dev/doc/effective_go#maps']],
+          ejercicios: [
+            teoria('El plan', 'Cada `Contacto` tiene teléfono y email. La `Libreta` es un struct con un mapa de nombre a contacto, con métodos para agregar y buscar. Buscar devuelve también si lo encontró.'),
+            ordenar('Paso 1: ordená los tipos.', ['type Contacto struct{ Telefono, Email string }', 'type Libreta struct {', '    contactos map[string]Contacto', '}']),
+            completar('Paso 2: agregar modifica la libreta: receptor puntero.', 'func (l __Libreta) Agregar(nombre string, c Contacto) {\n    l.contactos[nombre] = c\n}', ['*', '&', '', '[]'], ['*']),
+            completar('Paso 3: buscar devuelve el contacto y si existe.', 'func (l *Libreta) Buscar(nombre string) (Contacto, __) {\n    c, ok := l.contactos[nombre]\n    return c, ok\n}', ['bool', 'error', 'int', 'string'], ['bool']),
+            completar('Paso 4: el mapa hay que crearlo antes de usarlo.', 'l := Libreta{contactos: __(map[string]Contacto)}', ['make', 'new', 'map', 'init'], ['make']),
+            elegir('Paso 5: ¿qué pasa si escribís en un mapa nil (sin make)?', ['El programa entra en pánico', 'Lo crea solo', 'No hace nada', 'No compila']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'interfaces',
+      titulo: 'Interfaces y errores',
+      descripcion: 'Interfaces implícitas y errores con contexto.',
+      lecciones: [
+        {
+          titulo: 'Interfaces',
+          intro: 'Una interfaz lista métodos. Un tipo la cumple solo con tener esos métodos, sin declararlo.',
+          fuentes: [['Tour de Go: interfaces (en inglés)', `${TOUR}/methods/9`]],
+          ejercicios: [
+            teoria('Implementación implícita', 'En Go no se escribe "implementa": si un tipo tiene todos los métodos de una interfaz, la cumple. Eso permite escribir funciones que aceptan cualquier cosa que sepa hacer algo, como `fmt.Stringer`, cualquier tipo con un método `String()`.', 'type Figura interface {\n    Area() float64\n}\n\ntype Cuadrado struct{ Lado float64 }\nfunc (c Cuadrado) Area() float64 { return c.Lado * c.Lado }\n// Cuadrado ya es una Figura'),
+            completar('Definí la interfaz.', 'type Notificador __ {\n    Enviar(msj string) error\n}', ['interface', 'struct', 'type', 'trait'], ['interface']),
+            elegir('¿Cómo indica un tipo que cumple una interfaz?', ['No lo indica: alcanza con tener los métodos', 'Con implements', 'Con extends', 'Con un comentario']),
+            elegir('¿Qué interfaz cumple un tipo con `String() string`?', ['fmt.Stringer', 'io.Reader', 'error', 'Ninguna']),
+            completar('Una función que acepta cualquier figura.', 'func Describir(f __) {\n    fmt.Println(f.Area())\n}', ['Figura', 'Cuadrado', 'interface', 'any[]'], ['Figura']),
+          ],
+        },
+        {
+          titulo: 'Errores a fondo',
+          intro: '`errors.New` crea errores, `fmt.Errorf` con `%w` les agrega contexto y `errors.Is` los reconoce.',
+          fuentes: [['Blog de Go: errores en Go 1.13 (en inglés)', 'https://go.dev/blog/go1.13-errors'], ['Paquete errors', 'https://pkg.go.dev/errors']],
+          ejercicios: [
+            teoria('Errores con contexto', '`error` es una interfaz con un método `Error() string`. `errors.New("...")` crea uno simple. Al pasar un error hacia arriba conviene agregarle contexto con `fmt.Errorf("... %w", err)`: el `%w` lo envuelve sin perder el original.', 'var ErrSinStock = errors.New("sin stock")\n\nif err != nil {\n    return fmt.Errorf("vender %s: %w", producto, err)\n}'),
+            completar('Creá un error.', 'var ErrNoEncontrado = errors.__("no encontrado")', ['New', 'Create', 'Error', 'Make'], ['New']),
+            completar('Envolvé el error con contexto.', 'return fmt.Errorf("leer config: %__", err)', ['w', 'v', 's', 'e'], ['w']),
+            teoria('Reconocer un error', '`errors.Is(err, ErrSinStock)` mira a través de los envoltorios y dice si en algún lugar está ese error. Así quien llama puede reaccionar distinto a "sin stock" que a "sin conexión".'),
+            completar('¿Es un error de stock?', 'if errors.__(err, ErrSinStock) {\n    fmt.Println("Avisar al proveedor")\n}', ['Is', 'Equal', 'Has', 'Match'], ['Is']),
+            elegir('¿Qué ventaja tiene `%w` sobre `%v` en `fmt.Errorf`?', ['Conserva el error original para errors.Is', 'Lo muestra en rojo', 'Es más corto', 'Ninguna']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: medios de pago',
+          proyecto: true,
+          intro: 'Vas a cobrar con distintos medios de pago detrás de una sola interfaz, con errores claros.',
+          fuentes: [['Effective Go: interfaces (en inglés)', 'https://go.dev/doc/effective_go#interfaces']],
+          ejercicios: [
+            teoria('El plan', 'La interfaz `MedioDePago` tiene `Cobrar(monto float64) error`. `Tarjeta` y `Efectivo` la cumplen. Si el efectivo no alcanza devuelve `ErrSaldoInsuficiente`, y la caja reconoce ese error para pedir otro medio.'),
+            ordenar('Paso 1: ordená la interfaz y el error.', ['type MedioDePago interface {', '    Cobrar(monto float64) error', '}', 'var ErrSaldoInsuficiente = errors.New("saldo insuficiente")']),
+            completar('Paso 2: el efectivo avisa si no alcanza.', 'func (e *Efectivo) Cobrar(monto float64) error {\n    if monto > e.Disponible {\n        return __\n    }\n    e.Disponible -= monto\n    return nil\n}', ['ErrSaldoInsuficiente', 'nil', 'false', 'panic'], ['ErrSaldoInsuficiente']),
+            completar('Paso 3: la caja acepta cualquier medio.', 'func Cobrar(m __, monto float64) error {\n    return m.Cobrar(monto)\n}', ['MedioDePago', 'Efectivo', 'Tarjeta', 'error'], ['MedioDePago']),
+            completar('Paso 4: si no alcanzó, pedí otro medio.', 'if errors.Is(err, __) {\n    fmt.Println("Probá con otro medio de pago")\n}', ['ErrSaldoInsuficiente', 'nil', 'err', 'MedioDePago'], ['ErrSaldoInsuficiente']),
+            elegir('Paso 5: si mañana agregás `Transferencia` con un método `Cobrar`, ¿qué hay que cambiar en la caja?', ['Nada: ya la acepta', 'Agregar un case', 'Declarar implements', 'Reescribir la interfaz']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'concurrencia',
+      titulo: 'Concurrencia',
+      descripcion: 'Goroutines, canales y esperar a que terminen.',
+      lecciones: [
+        {
+          titulo: 'Goroutines',
+          intro: '`go f()` ejecuta una función en paralelo. `sync.WaitGroup` espera a que terminen todas.',
+          fuentes: [['Tour de Go: goroutines (en inglés)', `${TOUR}/concurrency/1`], ['Paquete sync', 'https://pkg.go.dev/sync']],
+          ejercicios: [
+            teoria('Muchas cosas a la vez', 'Poner `go` delante de una llamada la ejecuta en una goroutine: un hilo liviano que corre a la par del resto. Son tan baratas que un programa puede tener miles. El problema es saber cuándo terminaron: para eso está `sync.WaitGroup`.', 'var wg sync.WaitGroup\nfor _, url := range urls {\n    wg.Add(1)\n    go func(u string) {\n        defer wg.Done()\n        descargar(u)\n    }(url)\n}\nwg.Wait()'),
+            completar('Ejecutá la función en una goroutine.', '__ procesar(archivo)', ['go', 'async', 'spawn', 'run'], ['go']),
+            elegir('¿Qué pasa con las goroutines si `main` termina?', ['Se cortan todas', 'Siguen corriendo', 'main espera solo', 'Dan error']),
+            completar('Esperá a que terminen todas.', 'wg.__()', ['Wait', 'Join', 'Done', 'Sleep'], ['Wait']),
+            elegir('¿Qué hace `defer wg.Done()`?', ['Avisa que terminó cuando la función sale', 'Espera a las demás', 'Cancela la goroutine', 'Nada']),
+          ],
+        },
+        {
+          titulo: 'Canales',
+          intro: 'Un canal (`chan`) comunica goroutines: una manda con `ch <- v` y otra recibe con `<-ch`.',
+          fuentes: [['Tour de Go: canales (en inglés)', `${TOUR}/concurrency/2`], ['Tour de Go: select (en inglés)', `${TOUR}/concurrency/5`]],
+          ejercicios: [
+            teoria('Comunicar en vez de compartir', 'La idea de Go es que las goroutines se pasen datos por canales en lugar de tocar la misma variable. Enviar y recibir esperan a que la otra parte esté lista, así que los canales también sincronizan.', 'resultados := make(chan int)\ngo func() { resultados <- calcular() }()\nn := <-resultados  // espera el valor'),
+            completar('Creá un canal de enteros.', 'ch := make(__ int)', ['chan', 'channel', 'pipe', 'queue'], ['chan']),
+            completar('Mandá el valor por el canal.', 'ch __ 42', ['<-', '->', '=', '<<'], ['<-']),
+            teoria('Cerrar y recorrer', 'Quien manda puede cerrar el canal con `close(ch)` cuando no hay más datos. Del otro lado, `for v := range ch` recibe hasta que se cierra. `select` espera varios canales a la vez y atiende el que llegue primero.'),
+            completar('Recibí hasta que se cierre.', 'for v := __ ch {\n    fmt.Println(v)\n}', ['range', 'in', 'of', '<-'], ['range']),
+            elegir('¿Qué hace recibir (`<-ch`) si nadie mandó nada todavía?', ['Espera hasta que llegue un valor', 'Devuelve 0 enseguida', 'Da error', 'Cierra el canal']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: chequeo de sitios en paralelo',
+          proyecto: true,
+          intro: 'Vas a revisar varios sitios web a la vez y juntar los resultados con un canal.',
+          fuentes: [['Paquete net/http', 'https://pkg.go.dev/net/http'], ['Tour de Go: canales con buffer (en inglés)', `${TOUR}/concurrency/3`]],
+          ejercicios: [
+            teoria('El plan', 'Una goroutine por sitio hace un pedido HTTP y manda el resultado (sitio y si respondió) a un canal. `main` recibe tantos resultados como sitios y los muestra. Revisar diez sitios tarda lo mismo que revisar el más lento.'),
+            ordenar('Paso 1: ordená el tipo del resultado.', ['type Resultado struct {', '    Sitio string', '    OK    bool', '}']),
+            completar('Paso 2: un canal con lugar para todos los resultados.', 'resultados := make(chan Resultado, __(sitios))', ['len', 'cap', 'size', 'count'], ['len']),
+            ordenar('Paso 3: ordená la goroutine de cada sitio.', ['for _, s := range sitios {', '    go func(sitio string) {', '        resp, err := http.Get(sitio)', '        resultados <- Resultado{sitio, err == nil && resp.StatusCode == 200}', '    }(s)', '}']),
+            completar('Paso 4: recibí un resultado por sitio.', 'for range sitios {\n    r := __resultados\n    fmt.Println(r.Sitio, r.OK)\n}', ['<-', '->', '*', '&'], ['<-']),
+            elegir('Paso 5: ¿por qué `main` recibe exactamente `len(sitios)` veces?', ['Porque cada goroutine manda un solo resultado', 'Porque el canal se cierra solo', 'Por costumbre', 'Para que tarde menos']),
           ],
         },
       ],
