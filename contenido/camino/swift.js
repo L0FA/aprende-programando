@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const LIBRO = 'https://docs.swift.org/swift-book/documentation/the-swift-programming-language';
 
 export default {
   id: 'swift',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Swift',
           intro: '`print(...)` muestra un texto. `\\(variable)` mete un valor dentro de un texto.',
+          fuentes: [['El libro de Swift: lo básico (en inglés)', `${LIBRO}/thebasics`], ['Swift: primeros pasos (en inglés)', 'https://www.swift.org/getting-started/']],
           ejercicios: [
+            teoria('El lenguaje de Apple', 'Swift es el lenguaje con el que se hacen las apps de iPhone, iPad, Mac y Apple Watch, aunque también corre en Linux y Windows. Es seguro con los tipos y los nulos, y fácil de leer.', 'let nombre = "Ada"\nprint("Hola, \\(nombre)")'),
             completar('Mostrá el mensaje.', '__("Hola mundo")', ['print', 'println', 'echo', 'say'], ['print']),
             elegir('¿Para qué se usa principalmente Swift?', ['Apps de iPhone, iPad y Mac', 'Apps de Android', 'Hojas de estilo', 'Bases de datos']),
             completar('Meté el nombre en el saludo.', 'let nombre = "Ada"\nprint("Hola \\(__)")', ['nombre', '$nombre', '{nombre}', '#nombre'], ['nombre']),
+            teoria('let y var', '`let` declara una constante y `var` una variable que puede cambiar. Swift recomienda `let` siempre que se pueda, y el compilador te avisa si declaraste `var` algo que nunca cambia.'),
             elegir('¿Qué diferencia hay entre `let` y `var`?', ['let es constante; var se puede cambiar', 'Ninguna', 'var es constante', 'let es solo para textos']),
             ordenar('Ordená para que muestre 2.', ['var vidas = 3', 'vidas -= 1', 'print(vidas)']),
           ],
@@ -27,10 +32,13 @@ export default {
         {
           titulo: 'Tipos y opcionales',
           intro: 'Un opcional (`String?`) puede tener un valor o `nil`. `if let` lo abre de forma segura.',
+          fuentes: [['El libro de Swift: opcionales (en inglés)', `${LIBRO}/thebasics#Optionals`], ['El libro de Swift: colecciones (en inglés)', `${LIBRO}/collectiontypes`]],
           ejercicios: [
+            teoria('Valores que pueden faltar', 'En Swift una variable común nunca vale `nil`. Si un valor puede faltar, su tipo lleva `?` y es un opcional. Antes de usarlo hay que abrirlo: `if let` lo hace de forma segura y `??` da un valor de reemplazo.', 'var apodo: String? = nil\nif let a = apodo {\n    print("Apodo: \\(a)")\n}\nprint(apodo ?? "sin apodo")'),
             completar('Indicá el tipo.', 'var edad__ Int = 30', [':', '=', '->', 'as'], [':']),
             completar('Permití que el apodo sea nil.', 'var apodo: String__ = nil', ['?', '!', '*', '&'], ['?']),
             elegir('¿Cómo se saca el valor de un opcional de forma segura?', ['if let valor = opcional { ... }', 'opcional!', 'opcional.value()', 'unwrap(opcional)']),
+            teoria('Arrays y diccionarios', 'Un array (`[Int]`) es una lista ordenada que crece con `append`. Un diccionario (`[String: Int]`) asocia claves con valores; leer una clave devuelve un opcional, porque puede no existir.'),
             completar('Agregá el 10 al final.', 'var notas = [7, 9]\nnotas.__(10)', ['append', 'push', 'add', 'insert'], ['append']),
             elegir('¿Qué es `[String: Int]`?', ['Un diccionario de textos a números', 'Un array de textos', 'Un error', 'Una tupla']),
           ],
@@ -38,12 +46,165 @@ export default {
         {
           titulo: 'Control y funciones',
           intro: 'Las funciones indican lo que devuelven con `->`. `1...3` es un rango que incluye el 3.',
+          fuentes: [['El libro de Swift: control de flujo (en inglés)', `${LIBRO}/controlflow`], ['El libro de Swift: funciones (en inglés)', `${LIBRO}/functions`]],
           ejercicios: [
+            teoria('Funciones con etiquetas', 'Las funciones se declaran con `func` y el tipo de retorno va después de `->`. Cada parámetro tiene una etiqueta que se escribe al llamar, para que se lea como una frase; `_` la omite.', 'func saludar(a nombre: String) -> String {\n    return "Hola \\(nombre)"\n}\nprint(saludar(a: "Ada"))'),
             ordenar('Ordená el bucle que muestra 1, 2 y 3.', ['for i in 1...3 {', '    print(i)', '}']),
             completar('Indicá qué devuelve la función.', 'func doble(_ n: Int) __ Int {\n    return n * 2\n}', ['->', ':', '=>', 'as'], ['->']),
             elegir('¿Qué números incluye el rango `1...3`?', ['1, 2 y 3', '1 y 2', '2 y 3', 'Solo 1 y 3']),
             completar('Cubrí el resto de los casos.', 'switch dia {\ncase 1:\n    print("Lunes")\n__:\n    print("Otro")\n}', ['default', 'else', '_', 'otherwise'], ['default']),
             elegir('¿Con qué framework se arman interfaces modernas en Swift?', ['SwiftUI', 'React', 'Flutter', 'Tailwind']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: lista de compras',
+          proyecto: true,
+          intro: 'Vas a escribir la lógica de una lista de compras: agregar sin repetir, tachar y contar lo que falta.',
+          fuentes: [['El libro de Swift: arrays (en inglés)', `${LIBRO}/collectiontypes#Arrays`]],
+          ejercicios: [
+            teoria('El plan', 'La lista es un array de textos. Una función agrega un producto solo si no estaba, otra lo saca cuando lo compraste y al final se muestra cuántos faltan.'),
+            completar('Paso 1: un array vacío de textos.', 'var compras: [__] = []', ['String', 'Text', 'str', 'Array'], ['String']),
+            completar('Paso 2: agregá solo si no está.', 'if !compras.__(producto) {\n    compras.append(producto)\n}', ['contains', 'has', 'includes', 'exists'], ['contains']),
+            completar('Paso 3: sacá el producto comprado.', 'compras.removeAll { $0 __ "Pan" }', ['==', '=', '===', '!='], ['==']),
+            ordenar('Paso 4: ordená el mensaje final.', ['if compras.isEmpty {', '    print("¡Listo!")', '} else {', '    print("Faltan \\(compras.count) productos")', '}']),
+            elegir('Paso 5: ¿qué es `$0` dentro de `{ $0 == "Pan" }`?', ['El primer parámetro de la closure', 'Una variable global', 'El índice', 'Dinero']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'colecciones',
+      titulo: 'Colecciones y closures',
+      descripcion: 'Diccionarios, sets y funciones que se pasan como valor.',
+      lecciones: [
+        {
+          titulo: 'Diccionarios y sets',
+          intro: 'Un diccionario asocia claves con valores; un `Set` guarda valores sin repetir.',
+          fuentes: [['El libro de Swift: diccionarios (en inglés)', `${LIBRO}/collectiontypes#Dictionaries`]],
+          ejercicios: [
+            teoria('Elegir la colección', 'Un diccionario guarda pares clave-valor; leer una clave devuelve un opcional. Un `Set` guarda valores únicos sin orden: preguntar si algo está es muy rápido. Los tres tipos (array, diccionario, set) se recorren con `for`.', 'var stock = ["yerba": 10, "mate": 3]\nstock["termo"] = 5\nlet etiquetas: Set = ["oferta", "nuevo"]\nfor (producto, cantidad) in stock {\n    print("\\(producto): \\(cantidad)")\n}'),
+            completar('Leé con un valor por defecto.', 'let cantidad = stock["termo", __: 0]', ['default', 'else', 'or', 'nil']  , ['default']),
+            elegir('¿Qué guarda un Set?', ['Valores únicos, sin orden', 'Pares clave-valor', 'Valores ordenados con repetidos', 'Solo números']),
+            completar('Recorré clave y valor.', 'for (producto, cantidad) __ stock {\n    print(producto, cantidad)\n}', ['in', 'of', 'from', 'at'], ['in']),
+            elegir('¿Qué devuelve `stock["termo"]` si no existe?', ['nil', '0', 'Un error', '""']),
+          ],
+        },
+        {
+          titulo: 'Closures',
+          intro: 'Una closure es una función sin nombre. `map`, `filter` y `reduce` las reciben.',
+          fuentes: [['El libro de Swift: closures (en inglés)', `${LIBRO}/closures`]],
+          ejercicios: [
+            teoria('Funciones como valores', 'Una closure se escribe entre llaves. Los métodos de las colecciones las reciben: `map` transforma, `filter` elige, `reduce` combina y `sorted(by:)` ordena. Los parámetros se pueden abreviar como `$0`, `$1`.', 'let precios = [1200, 3500, 800]\nlet caros = precios.filter { $0 > 1000 }\nlet total = precios.reduce(0, +)'),
+            completar('Duplicá cada número.', 'let dobles = numeros.__ { $0 * 2 }', ['map', 'filter', 'forEach', 'sum'], ['map']),
+            completar('Quedate con los pares.', 'let pares = (1...10).__ { $0 % 2 == 0 }', ['filter', 'map', 'first', 'reduce'], ['filter']),
+            teoria('Closure al final', 'Si el último parámetro de una función es una closure, se escribe después de los paréntesis (trailing closure). Por eso en SwiftUI se ven bloques como `Button("OK") { ... }`.'),
+            elegir('¿Qué devuelve `[3, 4].reduce(0, +)`?', ['7', '12', '34', '0']),
+            completar('Ordená de mayor a menor.', 'let ordenados = notas.sorted { $0 __ $1 }', ['>', '<', '==', '>=']  , ['>']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: notas de un curso',
+          proyecto: true,
+          intro: 'Con las notas de un curso en un diccionario vas a calcular promedio, mejor alumno y aprobados.',
+          fuentes: [['El libro de Swift: funciones de orden superior (en inglés)', `${LIBRO}/closures#Closure-Expressions`]],
+          ejercicios: [
+            teoria('El plan', 'El diccionario va de nombre a nota. Vas a calcular el promedio, encontrar la nota más alta con `max(by:)`, filtrar los aprobados y listarlos en orden alfabético.'),
+            completar('Paso 1: el promedio.', 'let promedio = Double(notas.values.reduce(0, +)) / Double(notas.__)', ['count', 'length', 'size', 'total'], ['count']),
+            completar('Paso 2: el mejor alumno.', 'let mejor = notas.__ { $0.value < $1.value }', ['max', 'min', 'sorted', 'first'], ['max']),
+            completar('Paso 3: los aprobados.', 'let aprobados = notas.__ { $0.value >= 6 }', ['filter', 'map', 'reduce', 'first'], ['filter']),
+            ordenar('Paso 4: ordená el listado alfabético.', ['for nombre in aprobados.keys.sorted() {', '    print(nombre)', '}']),
+            elegir('Paso 5: ¿por qué `Double(...)` en el promedio?', ['Para que la división dé decimales', 'Para redondear', 'Porque las notas son texto', 'No hace falta']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'tipos',
+      titulo: 'Tipos propios',
+      descripcion: 'Structs, clases, enums y protocolos.',
+      lecciones: [
+        {
+          titulo: 'Structs y clases',
+          intro: 'Los structs se copian al asignarlos; las clases se comparten. En Swift se prefieren los structs.',
+          fuentes: [['El libro de Swift: structs y clases (en inglés)', `${LIBRO}/classesandstructures`]],
+          ejercicios: [
+            teoria('Valor o referencia', 'Un struct es un tipo de valor: al asignarlo a otra variable se copia, y cambiar la copia no toca el original. Una clase es un tipo de referencia: las dos variables apuntan al mismo objeto. Swift recomienda structs salvo que necesites compartir el objeto.', 'struct Punto {\n    var x: Int\n    var y: Int\n}\nvar a = Punto(x: 1, y: 2)\nvar b = a\nb.x = 10   // a.x sigue en 1'),
+            completar('Definí el tipo de valor.', '__ Cancion {\n    let titulo: String\n}', ['struct', 'class', 'enum', 'type'], ['struct']),
+            elegir('Si copiás un struct y cambiás la copia, ¿qué pasa con el original?', ['No cambia', 'Cambia también', 'Se borra', 'Da error']),
+            teoria('mutating', 'Los métodos de un struct no pueden modificar sus propiedades salvo que estén marcados `mutating`. Así queda claro qué métodos cambian el valor.', 'struct Contador {\n    var valor = 0\n    mutating func sumar() {\n        valor += 1\n    }\n}'),
+            completar('El método modifica el struct.', '__ func reiniciar() {\n    valor = 0\n}', ['mutating', 'var', 'inout', 'override'], ['mutating']),
+            elegir('¿Qué se recomienda en Swift por defecto?', ['Structs', 'Clases', 'Diccionarios', 'Variables globales']),
+          ],
+        },
+        {
+          titulo: 'Enums y protocolos',
+          intro: 'Un `enum` enumera casos posibles. Un protocolo define lo que un tipo promete hacer.',
+          fuentes: [['El libro de Swift: enumeraciones (en inglés)', `${LIBRO}/enumerations`], ['El libro de Swift: protocolos (en inglés)', `${LIBRO}/protocols`]],
+          ejercicios: [
+            teoria('Casos y contratos', 'Un enum lista los valores posibles de algo, y cada caso puede llevar datos. Un `switch` sobre un enum tiene que cubrir todos los casos. Un protocolo enumera propiedades o métodos que un tipo se compromete a tener.', 'enum Clima {\n    case soleado\n    case lluvia(milimetros: Int)\n}\n\nprotocol Describible {\n    var descripcion: String { get }\n}'),
+            completar('Un caso del enum.', 'enum Direccion {\n    __ norte, sur, este, oeste\n}', ['case', 'let', 'var', 'value'], ['case']),
+            completar('El tipo cumple el protocolo.', 'struct Libro__ Describible {\n    var descripcion: String { "Un libro" }\n}', [':', 'implements', 'extends', '->'], [':']),
+            elegir('Si un switch sobre un enum olvida un caso, ¿qué pasa?', ['No compila', 'Lo ignora', 'Falla al ejecutar', 'Usa el primero']),
+            elegir('¿A qué se parece un protocolo en otros lenguajes?', ['A una interfaz', 'A un bucle', 'A un array', 'A un comentario']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: reproductor de música',
+          proyecto: true,
+          intro: 'Vas a modelar un reproductor: canciones, una lista de reproducción y los estados de reproducción.',
+          fuentes: [['El libro de Swift: propiedades (en inglés)', `${LIBRO}/properties`]],
+          ejercicios: [
+            teoria('El plan', 'Cada `Cancion` es un struct. El estado del reproductor es un enum: detenido, reproduciendo (con la canción) o en pausa. Un método cambia de estado y una propiedad calculada da la duración total de la lista.'),
+            ordenar('Paso 1: ordená el struct de la canción.', ['struct Cancion {', '    let titulo: String', '    let segundos: Int', '}']),
+            ordenar('Paso 2: ordená el enum de estados.', ['enum Estado {', '    case detenido', '    case reproduciendo(Cancion)', '    case pausa', '}']),
+            completar('Paso 3: la duración total, calculada.', 'var duracionTotal: Int {\n    canciones.__(0) { $0 + $1.segundos }\n}', ['reduce', 'map', 'filter', 'sum'], ['reduce']),
+            completar('Paso 4: reproducir modifica el reproductor.', '__ func reproducir(_ c: Cancion) {\n    estado = .reproduciendo(c)\n}', ['mutating', 'static', 'override', 'final'], ['mutating']),
+            elegir('Paso 5: ¿qué es `duracionTotal`?', ['Una propiedad calculada: se recalcula cada vez que se lee', 'Una constante', 'Un método estático', 'Un caso del enum']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'errores',
+      titulo: 'Errores y concurrencia',
+      descripcion: 'throws, do/catch y async/await.',
+      lecciones: [
+        {
+          titulo: 'Manejo de errores',
+          intro: 'Una función que puede fallar se marca `throws`; se llama con `try` dentro de `do`/`catch`.',
+          fuentes: [['El libro de Swift: manejo de errores (en inglés)', `${LIBRO}/errorhandling`]],
+          ejercicios: [
+            teoria('Fallar con claridad', 'Los errores se definen como un enum que cumple `Error`. Una función que puede fallar se marca `throws` y avisa con `throw`. Quien la llama escribe `try` y la envuelve en `do`/`catch`.', 'enum ErrorDeCompra: Error {\n    case sinStock\n    case saldoInsuficiente\n}\n\nfunc comprar() throws {\n    throw ErrorDeCompra.sinStock\n}\n\ndo {\n    try comprar()\n} catch {\n    print("No se pudo: \\(error)")\n}'),
+            completar('La función puede fallar.', 'func cargar() __ -> String', ['throws', 'throw', 'try', 'fails'], ['throws']),
+            completar('Llamala avisando que puede fallar.', 'let datos = __ cargar()', ['try', 'await', 'do', 'catch'], ['try']),
+            elegir('¿Qué hace `try?` en lugar de `try`?', ['Devuelve nil si falla, sin lanzar el error', 'Ignora la función', 'Hace que no falle nunca', 'Lanza el error dos veces']),
+            elegir('¿Qué tiene que cumplir un tipo para lanzarse como error?', ['El protocolo Error', 'Ser una clase', 'Ser un String', 'Nada']),
+          ],
+        },
+        {
+          titulo: 'async y await',
+          intro: 'Una función `async` puede esperar sin trabar la app; se llama con `await`.',
+          fuentes: [['El libro de Swift: concurrencia (en inglés)', `${LIBRO}/concurrency`]],
+          ejercicios: [
+            teoria('Esperar sin congelar', 'Descargar algo de internet tarda. Una función `async` puede suspenderse mientras espera y dejar que la app siga respondiendo. Se llama con `await`. Si además puede fallar, es `async throws` y se llama con `try await`.', 'func descargarPerfil() async throws -> Perfil {\n    let (datos, _) = try await URLSession.shared.data(from: url)\n    return try JSONDecoder().decode(Perfil.self, from: datos)\n}'),
+            completar('Una función asíncrona.', 'func cargarNoticias() __ -> [Noticia]', ['async', 'await', 'throws', 'lazy'], ['async']),
+            completar('Esperá el resultado.', 'let noticias = __ cargarNoticias()', ['await', 'async', 'try', 'wait'], ['await']),
+            elegir('¿Cómo se llama una función `async throws`?', ['try await f()', 'await try f()', 'f()', 'async f()']),
+            elegir('¿Qué pasa si una app descarga datos en el hilo principal sin async?', ['La interfaz se congela', 'Va más rápido', 'No pasa nada', 'No compila']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: clima de tu ciudad',
+          proyecto: true,
+          intro: 'Vas a escribir la parte que consulta un servicio del clima y convierte la respuesta JSON en un struct.',
+          fuentes: [['El libro de Swift: concurrencia (en inglés)', `${LIBRO}/concurrency`]],
+          ejercicios: [
+            teoria('El plan', 'La respuesta JSON se convierte en un struct `Clima` que cumple `Decodable`. Una función `async throws` descarga y decodifica. Quien la usa maneja dos errores: sin conexión y respuesta inválida.'),
+            completar('Paso 1: el struct se puede crear desde JSON.', 'struct Clima: __ {\n    let ciudad: String\n    let temperatura: Double\n}', ['Decodable', 'JSON', 'Error', 'Codable?'], ['Decodable']),
+            completar('Paso 2: la función descarga y puede fallar.', 'func consultar(_ ciudad: String) async __ -> Clima', ['throws', 'throw', 'try', 'fails'], ['throws']),
+            completar('Paso 3: convertí los datos en un Clima.', 'return try JSONDecoder().__(Clima.self, from: datos)', ['decode', 'parse', 'read', 'load'], ['decode']),
+            ordenar('Paso 4: ordená el uso con manejo de error.', ['do {', '    let clima = try await consultar("Rosario")', '    print("\\(clima.temperatura)°")', '} catch {', '    print("No se pudo cargar el clima")', '}']),
+            elegir('Paso 5: si el JSON trae un campo que el struct no declara, ¿qué pasa?', ['Se ignora y decodifica igual', 'Falla siempre', 'Se agrega al struct', 'No compila']),
           ],
         },
       ],

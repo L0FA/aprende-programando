@@ -1,4 +1,6 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const KT = 'https://kotlinlang.org/docs';
 
 export default {
   id: 'kotlin',
@@ -16,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Kotlin',
           intro: 'El programa arranca en `fun main()`. `$nombre` mete una variable dentro de un texto.',
+          fuentes: [['Kotlin: sintaxis básica (en inglés)', `${KT}/basic-syntax.html`]],
           ejercicios: [
+            teoria('Moderno y compatible', 'Kotlin corre en la misma máquina virtual que Java y puede usar todas sus librerías, pero con mucho menos código. Google lo eligió como lenguaje principal de Android. No hacen falta punto y coma ni clases para empezar.', 'fun main() {\n    val nombre = "Ada"\n    println("Hola, $nombre")\n}'),
             completar('Mostrá el mensaje.', 'fun main() {\n    __("Hola mundo")\n}', ['println', 'print_line', 'System.out', 'echo'], ['println']),
             elegir('¿Con qué palabra se declara una función?', ['fun', 'func', 'function', 'def']),
             elegir('¿Para qué se usa mucho Kotlin?', ['Apps de Android', 'Hojas de estilo', 'Bases de datos', 'Macros de Excel']),
+            teoria('Plantillas de texto', 'Dentro de un texto, `$variable` inserta su valor y `${expresión}` inserta el resultado de una cuenta o una llamada: `"Total: ${precio * 2}"`.'),
             completar('Meté el nombre en el saludo.', 'val nombre = "Ada"\nprintln("Hola __nombre")', ['$', '#', '@', '&'], ['$']),
             ordenar('Ordená el programa.', ['fun main() {', '    val edad = 30', '    println(edad)', '}']),
           ],
@@ -27,9 +32,12 @@ export default {
         {
           titulo: 'val, var y nulos',
           intro: '`val` no se reasigna; `var` sí. Un tipo con `?` acepta `null`.',
+          fuentes: [['Kotlin: tipos básicos (en inglés)', `${KT}/basic-types.html`], ['Kotlin: seguridad ante nulos (en inglés)', `${KT}/null-safety.html`]],
           ejercicios: [
+            teoria('Fijo o cambiante', '`val` declara algo que no se reasigna y `var` algo que sí. Preferí `val`: el código es más fácil de seguir. El tipo se deduce, pero podés escribirlo después de dos puntos.', 'val nombre = "Ada"   // String\nvar puntos: Int = 0\npuntos += 10'),
             elegir('¿Qué diferencia hay entre `val` y `var`?', ['val no se puede reasignar; var sí', 'Ninguna', 'var no se puede reasignar', 'val es solo para números']),
             completar('Declará un contador que va a cambiar.', '__ contador = 0\ncontador += 1', ['var', 'val', 'let', 'const'], ['var']),
+            teoria('Nulos bajo control', 'En Kotlin una variable no puede valer `null` salvo que su tipo lo diga con `?`. Para usarla, `?.` llama solo si no es nula y `?:` (el operador Elvis) da un valor de reemplazo. Así se evitan los errores de nulo típicos de Java.', 'var apodo: String? = null\nprintln(apodo?.length ?: 0)  // 0'),
             completar('Permití que el apodo sea nulo.', 'var apodo: String__ = null', ['?', '!', '*', '#'], ['?']),
             elegir('¿Qué hace `apodo ?: "anónimo"`?', ['Usa "anónimo" si apodo es nulo', 'Compara apodo con "anónimo"', 'Lanza un error', 'Convierte apodo en texto']),
             completar('Creá una lista.', 'val notas = __(7, 9, 10)', ['listOf', 'list', 'newList', 'makeList'], ['listOf']),
@@ -38,12 +46,166 @@ export default {
         {
           titulo: 'Control y clases',
           intro: '`when` reemplaza al switch y los rangos se escriben `1..3`. Las `data class` guardan datos.',
+          fuentes: [['Kotlin: control de flujo (en inglés)', `${KT}/control-flow.html`], ['Kotlin: data classes (en inglés)', `${KT}/data-classes.html`]],
           ejercicios: [
+            teoria('when y rangos', '`when` compara un valor con varios casos y es una expresión: devuelve un resultado. `1..3` es un rango que incluye el 3 y se recorre con `for (i in 1..3)`.', 'val texto = when (nota) {\n    10 -> "Excelente"\n    in 6..9 -> "Aprobado"\n    else -> "A recuperar"\n}'),
             ordenar('Ordená el bucle que muestra 1, 2 y 3.', ['for (i in 1..3) {', '    println(i)', '}']),
             completar('Cubrí el resto de los casos.', 'when (dia) {\n    1 -> println("Lunes")\n    __ -> println("Otro")\n}', ['else', 'default', '_', 'otherwise'], ['else']),
             elegir('¿Qué es una `data class`?', ['Una clase para guardar datos, con equals y toString ya hechos', 'Una base de datos', 'Una clase sin métodos', 'Un archivo JSON']),
             completar('Indicá el tipo que devuelve.', 'fun doble(n: Int)__ Int = n * 2', [':', '->', '=>', 'as'], [':']),
             elegir('¿Kotlin puede usar librerías de Java?', ['Sí', 'No', 'Solo en Android', 'Solo las de Google']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: calculadora de propinas',
+          proyecto: true,
+          intro: 'Vas a calcular la propina y lo que paga cada persona al dividir la cuenta.',
+          fuentes: [['Kotlin: funciones (en inglés)', `${KT}/functions.html`]],
+          ejercicios: [
+            teoria('El plan', 'Una función calcula la propina según el porcentaje (10 % si no se indica otro). Otra divide el total entre las personas. Al final se muestra todo con dos decimales.'),
+            completar('Paso 1: el porcentaje tiene un valor por defecto.', 'fun propina(cuenta: Double, porcentaje: Double __ 10.0): Double =\n    cuenta * porcentaje / 100', ['=', ':', '->', '?:'], ['=']),
+            completar('Paso 2: lo que paga cada uno.', 'fun porPersona(total: Double, personas: Int): Double = total __ personas', ['/', '*', '%', '-'], ['/']),
+            ordenar('Paso 3: ordená el cálculo.', ['val cuenta = 24000.0', 'val total = cuenta + propina(cuenta)', 'println("Cada uno paga ${"%.2f".format(porPersona(total, 4))}")']),
+            elegir('Paso 4: ¿cuánto da `propina(24000.0)`?', ['2400.0', '240.0', '24000.0', '10.0']),
+            elegir('Paso 5: ¿qué pasa con `porPersona(total, 0)`?', ['Divide por cero: hay que validar que haya al menos una persona', 'Devuelve 0', 'No compila', 'Devuelve el total']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'colecciones',
+      titulo: 'Colecciones',
+      descripcion: 'Listas, mapas y funciones que reciben funciones.',
+      lecciones: [
+        {
+          titulo: 'Listas y mapas',
+          intro: '`listOf` y `mapOf` crean colecciones de solo lectura; `mutableListOf` y `mutableMapOf`, modificables.',
+          fuentes: [['Kotlin: colecciones (en inglés)', `${KT}/collections-overview.html`]],
+          ejercicios: [
+            teoria('Leer o modificar', 'Kotlin separa las colecciones de solo lectura (`listOf`, `mapOf`) de las modificables (`mutableListOf`, `mutableMapOf`). Si una lista no tiene que cambiar, el tipo lo garantiza. Un mapa se arma con pares `clave to valor`.', 'val precios = mapOf("yerba" to 3000, "mate" to 8000)\nval compras = mutableListOf("pan")\ncompras.add("leche")'),
+            completar('Una lista que se puede modificar.', 'val tareas = __("Comprar pan")', ['mutableListOf', 'listOf', 'arrayOf', 'setOf'], ['mutableListOf']),
+            completar('Armá el par del mapa.', 'val stock = mapOf("tornillos" __ 120)', ['to', '=>', ':', '->'], ['to']),
+            elegir('¿Se puede hacer `add` en una lista creada con `listOf`?', ['No: es de solo lectura', 'Sí', 'Solo con números', 'Solo una vez']),
+            elegir('¿Qué devuelve `precios["termo"]` si la clave no existe?', ['null', '0', 'Un error', '""']),
+          ],
+        },
+        {
+          titulo: 'Lambdas',
+          intro: 'Una lambda (`{ n -> n * 2 }`) es una función que se pasa como valor. `it` es su parámetro implícito.',
+          fuentes: [['Kotlin: lambdas (en inglés)', `${KT}/lambdas.html`], ['Kotlin: filtrar colecciones (en inglés)', `${KT}/collection-filtering.html`]],
+          ejercicios: [
+            teoria('Funciones como valores', 'Las colecciones tienen métodos que reciben una lambda: `map` transforma, `filter` elige, `sumOf` suma y `sortedBy` ordena. Si la lambda tiene un solo parámetro, se llama `it` y no hace falta nombrarlo.', 'val precios = listOf(1200, 3500, 800)\nval caros = precios.filter { it > 1000 }\nval total = precios.sumOf { it }'),
+            completar('Duplicá cada número.', 'val dobles = numeros.__ { it * 2 }', ['map', 'filter', 'forEach', 'sum'], ['map']),
+            completar('Quedate con los pares.', 'val pares = (1..10).__ { it % 2 == 0 }', ['filter', 'map', 'find', 'take'], ['filter']),
+            teoria('La lambda va afuera', 'Si el último parámetro de una función es una lambda, se escribe afuera de los paréntesis, y si es el único, los paréntesis se omiten. Por eso se ve `lista.filter { ... }` y no `lista.filter({ ... })`.'),
+            elegir('¿Qué es `it` dentro de `{ it > 1000 }`?', ['El parámetro implícito de la lambda', 'Una variable global', 'El índice', 'El resultado']),
+            completar('Ordená por precio.', 'val ordenados = productos.__ { it.precio }', ['sortedBy', 'sort', 'orderBy', 'sorted']  , ['sortedBy']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: ranking de canciones',
+          proyecto: true,
+          intro: 'Con las canciones más escuchadas de la semana vas a armar el ranking y algunas estadísticas.',
+          fuentes: [['Kotlin: agrupar colecciones (en inglés)', `${KT}/collection-grouping.html`]],
+          ejercicios: [
+            teoria('El plan', 'Cada canción es una `data class` con título, artista y reproducciones. Vas a ordenarlas de mayor a menor, mostrar el top 3, sumar el total y agrupar por artista.'),
+            ordenar('Paso 1: ordená la data class.', ['data class Cancion(', '    val titulo: String,', '    val artista: String,', '    val reproducciones: Int,', ')']),
+            completar('Paso 2: de más a menos escuchada.', 'val ranking = canciones.__ { it.reproducciones }', ['sortedByDescending', 'sortedBy', 'filter', 'maxBy'], ['sortedByDescending']),
+            completar('Paso 3: el top 3.', 'ranking.__(3).forEach { println(it.titulo) }', ['take', 'first', 'limit', 'top'], ['take']),
+            completar('Paso 4: canciones por artista.', 'val porArtista = canciones.__ { it.artista }', ['groupBy', 'sortedBy', 'associate', 'partition'], ['groupBy']),
+            elegir('Paso 5: ¿qué devuelve `groupBy`?', ['Un mapa de artista a lista de canciones', 'Una lista ordenada', 'La canción más escuchada', 'Un número']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'clases',
+      titulo: 'Clases',
+      descripcion: 'Clases, herencia y sealed classes.',
+      lecciones: [
+        {
+          titulo: 'Clases',
+          intro: 'El constructor principal va en la misma línea de la clase. `open` permite heredar.',
+          fuentes: [['Kotlin: clases (en inglés)', `${KT}/classes.html`], ['Kotlin: herencia (en inglés)', `${KT}/inheritance.html`]],
+          ejercicios: [
+            teoria('Clases cortas', 'En Kotlin las propiedades se declaran directo en el constructor: `class Cuenta(val titular: String)`. No hace falta `new` para crear un objeto. Las clases son cerradas por defecto: para heredar de una, tiene que ser `open`.', 'open class Animal(val nombre: String) {\n    open fun sonido() = "..."\n}\nclass Perro(nombre: String) : Animal(nombre) {\n    override fun sonido() = "Guau"\n}\nval p = Perro("Toby")'),
+            completar('Creá el objeto (sin new).', 'val c = __("Ada")', ['Cuenta', 'new Cuenta', 'Cuenta.new', 'create Cuenta'], ['Cuenta']),
+            completar('Permití que otras clases hereden.', '__ class Vehiculo(val ruedas: Int)', ['open', 'public', 'abstract', 'base'], ['open']),
+            elegir('¿Qué palabra se usa para reemplazar un método heredado?', ['override', 'virtual', 'new', 'super']),
+            elegir('¿Las clases de Kotlin se pueden heredar por defecto?', ['No: hay que marcarlas open', 'Sí, siempre', 'Solo las data class', 'Solo en Android']),
+          ],
+        },
+        {
+          titulo: 'Sealed classes',
+          intro: 'Una `sealed class` tiene un conjunto cerrado de subclases, y `when` puede cubrirlas todas.',
+          fuentes: [['Kotlin: sealed classes (en inglés)', `${KT}/sealed-classes.html`]],
+          ejercicios: [
+            teoria('Casos cerrados', 'Una `sealed class` (o interface) declara todas sus variantes en el mismo lugar. Así, un `when` que las cubre no necesita `else`, y si mañana agregás una variante, el compilador te marca cada `when` que la olvida.', 'sealed interface Resultado\ndata class Ok(val datos: String) : Resultado\ndata class Error(val mensaje: String) : Resultado\n\nfun mostrar(r: Resultado) = when (r) {\n    is Ok -> r.datos\n    is Error -> "Falló: ${r.mensaje}"\n}'),
+            completar('Una jerarquía cerrada.', '__ interface Estado', ['sealed', 'open', 'abstract', 'final'], ['sealed']),
+            completar('Preguntá de qué tipo es.', 'when (r) {\n    __ Ok -> println(r.datos)\n    is Error -> println(r.mensaje)\n}', ['is', 'as', 'in', 'of'], ['is']),
+            teoria('Smart cast', 'Después de `is Ok`, Kotlin ya sabe que `r` es un `Ok` y te deja usar `r.datos` sin convertirlo. Lo mismo pasa después de revisar que algo no es nulo.'),
+            elegir('Si el when cubre todas las variantes de una sealed class, ¿hace falta `else`?', ['No', 'Sí, siempre', 'Solo si hay más de dos', 'Solo en Android']),
+            elegir('¿Qué pasa si agregás una variante nueva y un when no la contempla?', ['No compila', 'Se ignora', 'Usa else', 'Falla al ejecutar']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: estados de un pedido',
+          proyecto: true,
+          intro: 'Vas a modelar los estados de un pedido de delivery y el mensaje que ve el cliente en cada uno.',
+          fuentes: [['Kotlin: expresión when (en inglés)', `${KT}/control-flow.html#when-expressions-and-statements`]],
+          ejercicios: [
+            teoria('El plan', 'Un pedido puede estar `Preparando`, `EnCamino` (con los minutos que faltan), `Entregado` o `Cancelado` (con un motivo). Con una sealed interface y un `when`, cada estado tiene su mensaje y ninguno se olvida.'),
+            ordenar('Paso 1: ordená los estados.', ['sealed interface EstadoPedido', 'object Preparando : EstadoPedido', 'data class EnCamino(val minutos: Int) : EstadoPedido', 'object Entregado : EstadoPedido', 'data class Cancelado(val motivo: String) : EstadoPedido']),
+            completar('Paso 2: el mensaje en camino usa los minutos.', 'is EnCamino -> "Llega en ${estado.__} minutos"', ['minutos', 'motivo', 'tiempo', 'it'], ['minutos']),
+            completar('Paso 3: los estados sin datos son objetos únicos.', '__ Entregado : EstadoPedido', ['object', 'class', 'data class', 'val'], ['object']),
+            completar('Paso 4: el when devuelve el texto.', 'fun mensaje(estado: EstadoPedido): String = __ (estado) {\n    // casos\n}', ['when', 'if', 'switch', 'match'], ['when']),
+            elegir('Paso 5: ¿por qué `Preparando` es un `object` y no una `data class`?', ['Porque no tiene datos: alcanza con una única instancia', 'Porque es más rápido', 'Por estilo', 'Porque no puede ser data class']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'avanzado',
+      titulo: 'Kotlin moderno',
+      descripcion: 'Extensiones, funciones de alcance y corrutinas.',
+      lecciones: [
+        {
+          titulo: 'Extensiones y alcance',
+          intro: 'Una función de extensión agrega un método a un tipo existente. `let`, `apply` y compañía ordenan el código.',
+          fuentes: [['Kotlin: extensiones (en inglés)', `${KT}/extensions.html`], ['Kotlin: funciones de alcance (en inglés)', `${KT}/scope-functions.html`]],
+          ejercicios: [
+            teoria('Sumar métodos', 'Con `fun String.capitalizarPalabras()` le agregás un método a todos los String, sin tocar la clase. Adentro, `this` es el texto. Es muy usado para que el código se lea natural.', 'fun Int.esPar() = this % 2 == 0\n\nprintln(4.esPar())  // true'),
+            completar('Una extensión para Int.', 'fun __.doble() = this * 2', ['Int', 'this', 'it', 'Number[]'], ['Int']),
+            elegir('Dentro de una función de extensión, ¿qué es `this`?', ['El valor sobre el que se llamó', 'La clase entera', 'null', 'El primer parámetro']),
+            teoria('let y apply', '`valor?.let { ... }` ejecuta el bloque solo si el valor no es nulo, con `it` adentro. `apply { ... }` configura un objeto y lo devuelve, útil al crearlo.', 'val usuario = Usuario().apply {\n    nombre = "Ada"\n    email = "ada@example.com"\n}\napodo?.let { println("Apodo: $it") }'),
+            completar('Ejecutá solo si no es nulo.', 'email?.__ { enviar(it) }', ['let', 'run', 'if', 'also']  , ['let']),
+            elegir('¿Qué devuelve `apply`?', ['El mismo objeto, ya configurado', 'El resultado del bloque', 'Unit', 'null']),
+          ],
+        },
+        {
+          titulo: 'Corrutinas',
+          intro: 'Las corrutinas hacen tareas lentas sin trabar la app: una función `suspend` puede esperar sin bloquear.',
+          fuentes: [['Kotlin: corrutinas básicas (en inglés)', `${KT}/coroutines-basics.html`]],
+          ejercicios: [
+            teoria('Esperar sin trabar', 'En una app, si descargás datos en el hilo principal, la pantalla se congela. Una función `suspend` puede pausarse mientras espera y dejar que el resto siga. `launch` arranca una corrutina y `async`/`await` sirve cuando hace falta el resultado.', 'suspend fun cargarPerfil(): Perfil {\n    delay(500)  // simula la red\n    return Perfil("Ada")\n}'),
+            completar('Una función que puede pausarse.', '__ fun descargar(): String', ['suspend', 'async', 'await', 'lazy'], ['suspend']),
+            elegir('¿Qué pasa si descargás datos en el hilo principal de una app?', ['La pantalla se congela', 'Va más rápido', 'No pasa nada', 'No compila']),
+            completar('Arrancá dos tareas y esperá los resultados.', 'val a = async { cargarA() }\nval b = async { cargarB() }\nprintln(a.__() + b.await())', ['await', 'get', 'join', 'result'], ['await']),
+            elegir('¿Qué hace `delay(500)` dentro de una corrutina?', ['Pausa esa corrutina medio segundo sin bloquear el hilo', 'Bloquea toda la app', 'Espera 500 segundos', 'Nada']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: pantalla de inicio',
+          proyecto: true,
+          intro: 'Vas a cargar en paralelo los datos de la pantalla de inicio de una app: perfil y novedades.',
+          fuentes: [['Kotlin: composición de funciones suspend (en inglés)', `${KT}/composing-suspending-functions.html`]],
+          ejercicios: [
+            teoria('El plan', 'La pantalla necesita el perfil y las novedades, que vienen de dos servicios. Cargarlos en paralelo con `async` tarda lo que el más lento, no la suma. Si algo falla, se muestra un mensaje en vez de romper.'),
+            completar('Paso 1: las dos cargas en paralelo.', 'val perfil = __ { api.perfil() }\nval novedades = async { api.novedades() }', ['async', 'launch', 'suspend', 'lazy'], ['async']),
+            completar('Paso 2: armá la pantalla con los dos resultados.', 'val pantalla = Inicio(perfil.await(), novedades.__())', ['await', 'get', 'join', 'value'], ['await']),
+            ordenar('Paso 3: ordená el manejo de error.', ['try {', '    mostrar(cargarInicio())', '} catch (e: IOException) {', '    mostrarError("Sin conexión")', '}']),
+            elegir('Paso 4: si el perfil tarda 1 s y las novedades 2 s, ¿cuánto tarda en paralelo?', ['Unos 2 segundos', '3 segundos', '1 segundo', '0,5 segundos']),
+            elegir('Paso 5: ¿por qué la función que carga la pantalla tiene que ser `suspend`?', ['Porque espera resultados de otras corrutinas', 'Por estilo', 'Porque es pública', 'No hace falta']),
           ],
         },
       ],

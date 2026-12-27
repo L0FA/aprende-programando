@@ -1,4 +1,7 @@
-import { completar, elegir, ordenar } from './ayudantes.js';
+import { completar, elegir, ordenar, teoria } from './ayudantes.js';
+
+const MANUAL = 'https://www.gnu.org/software/bash/manual/bash.html';
+const CORE = 'https://www.gnu.org/software/coreutils/manual/html_node';
 
 export default {
   id: 'bash',
@@ -16,10 +19,13 @@ export default {
         {
           titulo: 'Comandos básicos',
           intro: '`pwd` dice dónde estás, `ls` lista archivos, `cd` cambia de carpeta y `echo` muestra texto.',
+          fuentes: [['Manual de Bash (en inglés)', MANUAL], ['Coreutils: ls (en inglés)', `${CORE}/ls-invocation.html`]],
           ejercicios: [
+            teoria('Hablarle a la computadora', 'La terminal te deja manejar la computadora escribiendo comandos. Bash es el intérprete de comandos más común en Linux y macOS. Cada comando es un programa: escribís su nombre, opciones (que empiezan con guion) y argumentos.', 'pwd              # dónde estoy\nls -l            # qué hay, con detalle\ncd Documentos    # entrar a una carpeta\ncd ..            # volver a la anterior'),
             completar('Mostrá el mensaje.', '__ "Hola mundo"', ['echo', 'print', 'puts', 'say'], ['echo']),
             elegir('¿Qué comando muestra la carpeta actual?', ['pwd', 'ls', 'cd', 'where']),
             elegir('¿Qué comando lista los archivos?', ['ls', 'pwd', 'cat', 'mkdir']),
+            teoria('Crear y mover', '`mkdir` crea una carpeta, `touch` crea un archivo vacío, `cp` copia, `mv` mueve o renombra y `rm` borra. Ojo: `rm` no pasa por la papelera, lo borrado no vuelve.'),
             completar('Entrá a la carpeta proyectos.', '__ proyectos', ['cd', 'ls', 'go', 'open'], ['cd']),
             ordenar('Creá la carpeta, entrá y creá el archivo.', ['mkdir notas', 'cd notas', 'touch hoy.txt']),
           ],
@@ -27,9 +33,12 @@ export default {
         {
           titulo: 'Variables y redirecciones',
           intro: '`nombre="Ada"` (sin espacios) crea una variable y `$nombre` la usa. `>` manda la salida a un archivo.',
+          fuentes: [['Manual de Bash: parámetros (en inglés)', `${MANUAL}#Shell-Parameters`], ['Manual de Bash: redirecciones (en inglés)', `${MANUAL}#Redirections`]],
           ejercicios: [
+            teoria('Variables', 'Una variable se crea con `nombre=valor`, sin espacios alrededor del igual. Para usarla se antepone `$`. Conviene poner las variables entre comillas dobles (`"$nombre"`) para que los espacios no partan el valor en dos.', 'nombre="Ada Lovelace"\necho "Hola, $nombre"'),
             completar('Usá la variable.', 'nombre="Ada"\necho "Hola __nombre"', ['$', '#', '@', '%'], ['$']),
             elegir('¿Por qué falla `nombre = "Ada"`?', ['Bash no acepta espacios alrededor del =', 'Falta el punto y coma', 'Las comillas están mal', 'Bash no tiene variables']),
+            teoria('Redirigir y encadenar', '`>` manda la salida de un comando a un archivo (pisándolo) y `>>` la agrega al final. `|` (tubería) pasa la salida de un comando como entrada del siguiente: así se combinan programas chicos.', 'ls > lista.txt\necho "otra línea" >> lista.txt\nls | grep ".txt"'),
             elegir('¿Qué hace el `|` en `ls | grep txt`?', ['Pasa la salida de un comando al siguiente', 'Ejecuta los dos en paralelo', 'Comenta la línea', 'Guarda en un archivo']),
             completar('Guardá la salida en un archivo (pisándolo).', 'ls __ lista.txt', ['>', '<', '|', '&'], ['>']),
             elegir('¿Qué hace `>>` en lugar de `>`?', ['Agrega al final del archivo', 'Borra el archivo', 'Lee el archivo', 'Duplica la salida en pantalla']),
@@ -38,12 +47,167 @@ export default {
         {
           titulo: 'Scripts',
           intro: 'Un script es un archivo con comandos. Empieza con `#!/bin/bash` y necesita permiso de ejecución.',
+          fuentes: [['Manual de Bash: construcciones condicionales (en inglés)', `${MANUAL}#Conditional-Constructs`], ['Manual de Bash: bucles (en inglés)', `${MANUAL}#Looping-Constructs`]],
           ejercicios: [
+            teoria('Guardar comandos', 'Un script es un archivo de texto con comandos que se ejecutan en orden. La primera línea (`#!/bin/bash`) dice con qué programa ejecutarlo. Para poder correrlo con `./script.sh`, hay que darle permiso de ejecución con `chmod +x`.', '#!/bin/bash\necho "Hoy es $(date +%A)"\nfor f in *.txt; do\n  echo "Archivo: $f"\ndone'),
             ordenar('Ordená el bucle que muestra cada .txt.', ['for f in *.txt; do', '  echo "$f"', 'done']),
             completar('Completá la condición.', 'if [ -f notas.txt ]; __\n  echo "existe"\nfi', ['then', 'do', '{', ':'], ['then']),
             elegir('¿Con qué se cierra un `if` en Bash?', ['fi', 'end', 'endif', '}']),
+            teoria('Condiciones de archivos', 'Entre corchetes van las pruebas: `-f archivo` (existe y es un archivo), `-d carpeta` (existe y es carpeta), `-z "$x"` (el texto está vacío). Los espacios dentro de los corchetes son obligatorios.'),
             completar('Dale permiso de ejecución al script.', '__ +x script.sh', ['chmod', 'chown', 'exec', 'run'], ['chmod']),
             elegir('¿Qué va en la primera línea de un script de Bash?', ['#!/bin/bash', '// bash', '<?bash', 'import bash']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: ordenar descargas',
+          proyecto: true,
+          intro: 'Vas a escribir un script que ordena la carpeta de descargas en subcarpetas por tipo de archivo.',
+          fuentes: [['Coreutils: mv (en inglés)', `${CORE}/mv-invocation.html`], ['Coreutils: mkdir (en inglés)', `${CORE}/mkdir-invocation.html`]],
+          ejercicios: [
+            teoria('El plan', 'El script crea las carpetas `imagenes`, `documentos` y `otros` si no existen, recorre los archivos de la carpeta y los mueve según su extensión. `mkdir -p` no se queja si la carpeta ya existe.'),
+            completar('Paso 1: creá las carpetas sin error si ya existen.', 'mkdir __ imagenes documentos otros', ['-p', '-r', '-f', '-a'], ['-p']),
+            ordenar('Paso 2: ordená el recorrido de los archivos.', ['for f in *; do', '  [ -f "$f" ] || continue', '  echo "Procesando $f"', 'done']),
+            completar('Paso 3: elegí la carpeta según la extensión.', 'case "$f" in\n  *.jpg|*.png) destino=imagenes ;;\n  *.pdf|*.docx) destino=documentos ;;\n  __) destino=otros ;;\nesac', ['*', 'else', 'default', '_'], ['*']),
+            completar('Paso 4: mové el archivo.', '__ "$f" "$destino/"', ['mv', 'cp', 'rm', 'ln'], ['mv']),
+            elegir('Paso 5: ¿por qué `"$f"` va entre comillas?', ['Para que los nombres con espacios no se partan', 'Por estilo', 'Para que sea más rápido', 'Porque es obligatorio en mv']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'texto',
+      titulo: 'Procesar texto',
+      descripcion: 'Buscar, filtrar, ordenar y contar con tuberías.',
+      lecciones: [
+        {
+          titulo: 'Buscar y contar',
+          intro: '`grep` busca líneas, `wc` cuenta, `head` y `tail` muestran el principio o el final.',
+          fuentes: [['Manual de grep (en inglés)', 'https://www.gnu.org/software/grep/manual/grep.html'], ['Coreutils: wc (en inglés)', `${CORE}/wc-invocation.html`]],
+          ejercicios: [
+            teoria('Herramientas de texto', 'Unix tiene programas chicos que hacen una cosa bien: `grep patrón archivo` muestra las líneas que coinciden, `wc -l` cuenta líneas, `head -n 5` muestra las primeras cinco y `tail -n 5` las últimas. `cat` muestra un archivo entero.', 'grep "ERROR" app.log\ngrep -i "error" app.log | wc -l\ntail -n 20 app.log'),
+            completar('Buscá las líneas con "ERROR".', '__ "ERROR" app.log', ['grep', 'find', 'search', 'cat'], ['grep']),
+            completar('Contá las líneas.', 'grep "ERROR" app.log | wc __', ['-l', '-c', '-w', '-n'], ['-l']),
+            elegir('¿Qué hace `grep -i`?', ['Ignora mayúsculas y minúsculas', 'Invierte la búsqueda', 'Muestra el número de línea', 'Busca en carpetas']),
+            elegir('¿Qué comando muestra las últimas líneas de un archivo?', ['tail', 'head', 'last', 'end']),
+          ],
+        },
+        {
+          titulo: 'Ordenar y resumir',
+          intro: '`sort` ordena, `uniq -c` cuenta repetidos seguidos y `cut` corta columnas.',
+          fuentes: [['Coreutils: sort (en inglés)', `${CORE}/sort-invocation.html`], ['Coreutils: uniq (en inglés)', `${CORE}/uniq-invocation.html`]],
+          ejercicios: [
+            teoria('Armar un resumen', '`cut -d"," -f2` se queda con la segunda columna de un archivo separado por comas. `sort` ordena las líneas y `uniq -c` cuenta las que se repiten seguidas, por eso casi siempre va después de `sort`. Con `sort -rn` se ordena por número, de mayor a menor.', 'cut -d"," -f2 ventas.csv | sort | uniq -c | sort -rn | head -n 3'),
+            completar('Quedate con la segunda columna.', 'cut -d"," __ ventas.csv', ['-f2', '-c2', '-2', '-n2'], ['-f2']),
+            elegir('¿Por qué `uniq -c` va después de `sort`?', ['Porque solo cuenta repetidos que están seguidos', 'Por costumbre', 'Porque sort borra duplicados', 'No hace falta']),
+            completar('Ordená por número, de mayor a menor.', 'sort __ cantidades.txt', ['-rn', '-n', '-r', '-u'], ['-rn']),
+            teoria('Pensar en tuberías', 'Para resolver algo con tuberías, pensalo como una cadena: de dónde salen los datos, qué parte te interesa, cómo ordenarlos y qué resumir. Cada paso se prueba solo antes de agregar el siguiente.'),
+            ordenar('Ordená la tubería: las 3 ciudades con más clientes.', ['cut -d"," -f3 clientes.csv', '| sort', '| uniq -c', '| sort -rn', '| head -n 3']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: analizar un log',
+          proyecto: true,
+          intro: 'Vas a sacar estadísticas del log de un servidor web: pedidos, errores y las páginas más visitadas.',
+          fuentes: [['Manual de grep: uso (en inglés)', 'https://www.gnu.org/software/grep/manual/grep.html#Usage'], ['Coreutils: cut (en inglés)', `${CORE}/cut-invocation.html`]],
+          ejercicios: [
+            teoria('El plan', 'Cada línea de `access.log` tiene la IP, la fecha, la página pedida y el código de respuesta, separados por espacios. Vas a contar los pedidos, los errores 404, las IPs distintas y el top 5 de páginas.'),
+            completar('Paso 1: cuántos pedidos hubo.', 'wc __ < access.log', ['-l', '-w', '-c', '-n'], ['-l']),
+            completar('Paso 2: cuántos terminaron en 404.', 'grep -c " __ " access.log', ['404', '200', '500', 'ERROR'], ['404']),
+            ordenar('Paso 3: ordená el conteo de IPs distintas.', ['cut -d" " -f1 access.log', '| sort', '| uniq', '| wc -l']),
+            ordenar('Paso 4: ordená el top 5 de páginas.', ['cut -d" " -f7 access.log', '| sort', '| uniq -c', '| sort -rn', '| head -n 5']),
+            elegir('Paso 5: ¿qué hace `grep -c`?', ['Cuenta las líneas que coinciden', 'Muestra las líneas en color', 'Busca en carpetas', 'Corta columnas']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'scripts',
+      titulo: 'Scripts a fondo',
+      descripcion: 'Argumentos, códigos de salida, funciones y aritmética.',
+      lecciones: [
+        {
+          titulo: 'Argumentos y códigos de salida',
+          intro: '`$1`, `$2`… son los argumentos del script y `$#` cuántos hay. Cada comando termina con un código: 0 es éxito.',
+          fuentes: [['Manual de Bash: parámetros posicionales (en inglés)', `${MANUAL}#Positional-Parameters`], ['Manual de Bash: estado de salida (en inglés)', `${MANUAL}#Exit-Status`]],
+          ejercicios: [
+            teoria('Recibir datos', 'Un script recibe argumentos al llamarlo: en `./saludar.sh Ada`, `$1` vale "Ada". `$#` dice cuántos argumentos llegaron y `"$@"` los representa a todos. Es buena costumbre revisar que estén y mostrar cómo se usa si faltan.', '#!/bin/bash\nif [ $# -lt 1 ]; then\n  echo "Uso: $0 nombre"\n  exit 1\nfi\necho "Hola, $1"'),
+            completar('El primer argumento.', 'echo "Procesando __"', ['$1', '$0', '$#', '$@'], ['$1']),
+            elegir('¿Qué vale `$#`?', ['La cantidad de argumentos', 'El nombre del script', 'El primer argumento', 'El último código de salida']),
+            teoria('Éxito o fracaso', 'Todo comando termina con un código: 0 si salió bien, otro número si falló. `$?` guarda el último. `&&` ejecuta lo siguiente solo si lo anterior salió bien y `||` solo si falló.', 'mkdir copia && echo "Carpeta creada"\ncd carpeta-que-no-existe || echo "No existe"'),
+            completar('Creá la carpeta y entrá solo si se pudo crear.', 'mkdir proyecto __ cd proyecto', ['&&', '||', '|', ';'], ['&&']),
+            elegir('¿Qué código de salida significa que todo salió bien?', ['0', '1', '-1', '200']),
+          ],
+        },
+        {
+          titulo: 'Funciones y aritmética',
+          intro: 'Las funciones agrupan comandos. `$(( ))` hace cuentas con enteros y `$( )` guarda la salida de un comando.',
+          fuentes: [['Manual de Bash: funciones (en inglés)', `${MANUAL}#Shell-Functions`], ['Manual de Bash: aritmética (en inglés)', `${MANUAL}#Shell-Arithmetic`]],
+          ejercicios: [
+            teoria('Reutilizar y calcular', 'Una función se define con `nombre() { ... }` y recibe argumentos igual que un script (`$1`, `$2`). `local` hace que una variable exista solo adentro. `$(( 2 + 3 ))` calcula con enteros y `$(comando)` reemplaza por lo que ese comando muestra.', 'saludar() {\n  local nombre="$1"\n  echo "Hola, $nombre"\n}\nsaludar "Ada"\narchivos=$(ls | wc -l)\necho "Hay $((archivos * 2)) mitades"'),
+            completar('Hacé la cuenta.', 'total=$(( 3 __ 4 ))', ['*', 'x', '**2', ':'], ['*']),
+            completar('Guardá la fecha de hoy en una variable.', 'hoy=__(date +%F)', ['$', '@', '#', '&'], ['$']),
+            elegir('¿Qué hace `local` dentro de una función?', ['Que la variable solo exista dentro de la función', 'Que sea constante', 'Que se exporte', 'Nada']),
+            elegir('¿Puede Bash hacer cuentas con decimales en `$(( ))`?', ['No, solo con enteros', 'Sí, siempre', 'Solo con dos decimales', 'Solo con divisiones']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: copias de seguridad',
+          proyecto: true,
+          intro: 'Vas a escribir un script que comprime una carpeta en un archivo con la fecha en el nombre.',
+          fuentes: [['Manual de tar (en inglés)', 'https://www.gnu.org/software/tar/manual/tar.html'], ['Coreutils: date (en inglés)', `${CORE}/date-invocation.html`]],
+          ejercicios: [
+            teoria('El plan', 'El script recibe la carpeta a respaldar, revisa que exista, la comprime con `tar` en un archivo con la fecha en el nombre y avisa si todo salió bien. Si falta el argumento o la carpeta no existe, termina con error.'),
+            completar('Paso 1: si no hay argumento, mostrá el uso y salí con error.', 'if [ $# -lt 1 ]; then\n  echo "Uso: $0 carpeta"\n  exit __\nfi', ['1', '0', 'true', 'ok'], ['1']),
+            completar('Paso 2: la carpeta tiene que existir.', 'if [ ! __ "$1" ]; then\n  echo "No existe $1"\n  exit 1\nfi', ['-d', '-f', '-z', '-e!'], ['-d']),
+            completar('Paso 3: el nombre del archivo con la fecha.', 'archivo="copia-$(date __).tar.gz"', ['+%F', '%F', '-F', 'today'], ['+%F']),
+            ordenar('Paso 4: ordená la compresión con aviso.', ['tar -czf "$archivo" "$1" \\', '  && echo "Copia lista: $archivo" \\', '  || echo "Falló la copia"']),
+            elegir('Paso 5: ¿qué significan las opciones `-czf` de tar?', ['Crear, comprimir con gzip y el nombre del archivo', 'Copiar, zipear y forzar', 'Cifrar, zipear y filtrar', 'Contar, zipear y formatear']),
+          ],
+        },
+      ],
+    },
+    {
+      id: 'automatizar',
+      titulo: 'Automatizar',
+      descripcion: 'Buscar archivos, procesarlos en lote y escribir scripts robustos.',
+      lecciones: [
+        {
+          titulo: 'Buscar archivos',
+          intro: '`find` busca archivos por nombre, tipo, tamaño o fecha, y puede ejecutar algo con cada uno.',
+          fuentes: [['Manual de find (en inglés)', 'https://www.gnu.org/software/findutils/manual/html_mono/find.html']],
+          ejercicios: [
+            teoria('find', '`find carpeta condiciones` recorre todas las subcarpetas. `-name "*.log"` filtra por nombre, `-type f` deja solo archivos, `-mtime +30` los modificados hace más de 30 días y `-size +100M` los de más de 100 MB. Con `-exec ... {} +` ejecuta un comando sobre lo encontrado.', 'find . -type f -name "*.log"\nfind ~/Descargas -type f -mtime +30\nfind . -name "*.tmp" -exec rm {} +'),
+            completar('Solo archivos, no carpetas.', 'find . -type __ -name "*.txt"', ['f', 'd', 'a', 'file'], ['f']),
+            completar('Los modificados hace más de 7 días.', 'find . -mtime __7', ['+', '-', '>', '='], ['+']),
+            elegir('¿Qué hace `find . -name "*.jpg"`?', ['Busca los .jpg en la carpeta actual y sus subcarpetas', 'Solo en la carpeta actual', 'Borra los .jpg', 'Cuenta los .jpg']),
+            elegir('Antes de borrar con find, ¿qué conviene hacer?', ['Correrlo sin -exec rm para ver qué encuentra', 'Nada', 'Reiniciar', 'Usar sudo']),
+          ],
+        },
+        {
+          titulo: 'Scripts robustos',
+          intro: '`set -euo pipefail` hace que el script se frene ante errores en lugar de seguir como si nada.',
+          fuentes: [['Manual de Bash: el comando set (en inglés)', `${MANUAL}#The-Set-Builtin`], ['Manual de Bash: comandos internos (en inglés)', `${MANUAL}#Bourne-Shell-Builtins`]],
+          ejercicios: [
+            teoria('Frenar a tiempo', 'Por defecto, si un comando falla, Bash sigue con el siguiente: un `cd` que falla seguido de un `rm` puede borrar lo que no querías. Arriba del script, `set -e` frena ante un error, `-u` ante una variable sin definir y `-o pipefail` ante un fallo en medio de una tubería.', '#!/bin/bash\nset -euo pipefail\ncd /ruta/que/no/existe   # acá se frena\nrm -rf ./*               # esto no se ejecuta'),
+            completar('Frená el script ante cualquier error.', 'set __', ['-euo pipefail', '-x', '+e', '-v'], ['-euo pipefail']),
+            elegir('Sin `set -e`, ¿qué pasa si un comando falla?', ['El script sigue con el siguiente', 'Se frena', 'Se reinicia', 'Pide confirmación']),
+            teoria('Limpiar al salir', '`trap comando EXIT` ejecuta algo cuando el script termina, haya salido bien o mal: ideal para borrar archivos temporales. `mktemp` crea uno con nombre único.', 'temporal=$(mktemp)\ntrap \'rm -f "$temporal"\' EXIT\necho "datos" > "$temporal"'),
+            completar('Borrá el temporal al terminar, pase lo que pase.', '__ \'rm -f "$tmp"\' EXIT', ['trap', 'on', 'finally', 'defer'], ['trap']),
+            elegir('¿Qué detecta `set -u`?', ['El uso de variables sin definir', 'Los usuarios conectados', 'Los archivos grandes', 'Nada']),
+          ],
+        },
+        {
+          titulo: 'Proyecto: limpieza de archivos viejos',
+          proyecto: true,
+          intro: 'Vas a escribir un script seguro que mueve a una papelera los archivos de más de 30 días de una carpeta.',
+          fuentes: [['Manual de find: acciones (en inglés)', 'https://www.gnu.org/software/findutils/manual/html_mono/find.html#Actions']],
+          ejercicios: [
+            teoria('El plan', 'En vez de borrar, el script mueve los archivos viejos a una carpeta `papelera`. Usa `set -euo pipefail` y tiene un modo de prueba que solo muestra qué haría, para revisar antes de mover nada.'),
+            completar('Paso 1: que el script se frene ante errores.', '#!/bin/bash\nset __', ['-euo pipefail', '-x', '+e', '-n'], ['-euo pipefail']),
+            completar('Paso 2: la papelera en tu carpeta personal, sin error si ya existe.', 'mkdir -p "$__/papelera"', ['HOME', 'PATH', 'PWD!', 'USER'], ['HOME']),
+            ordenar('Paso 3: ordená el modo de prueba.', ['if [ "${1:-}" = "--prueba" ]; then', '  find "$CARPETA" -type f -mtime +30', '  exit 0', 'fi']),
+            completar('Paso 4: mové los archivos viejos a la papelera.', 'find "$CARPETA" -type f -mtime +30 -exec mv -t "$HOME/papelera" {} __', ['+', ';', '&', '|'], ['+']),
+            elegir('Paso 5: ¿para qué sirve `${1:-}` en vez de `$1`?', ['Evita el error de set -u cuando no hay argumento', 'Toma el último argumento', 'Borra el argumento', 'Es lo mismo']),
           ],
         },
       ],
