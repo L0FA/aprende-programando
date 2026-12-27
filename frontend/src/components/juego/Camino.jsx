@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { motion } from 'motion/react';
-import { Check, Flag, Lock, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react';
+import { Check, Flag, Hammer, Lock, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react';
 import { useJuego } from '../JuegoProvider';
 import { ButtonLink, ProgressBar, Skeleton } from '../ui';
 import { Popover, PopoverContent, PopoverTrigger } from '../shadcn/popover';
@@ -45,7 +45,7 @@ function DetalleLeccion({ leccion, numero, total, estado, alcanza, llena }) {
   const repaso = estado === 'hecha';
   return (
     <>
-      <p className="text-xs font-semibold text-muted">Lección {numero} de {total}{repaso && ' · hecha'}</p>
+      <p className="text-xs font-semibold text-muted">{leccion.proyecto ? 'Proyecto de la unidad' : `Lección ${numero} de ${total}`}{repaso && ' · hecho'}</p>
       <p className="mt-1 font-display text-lg font-semibold leading-6">{leccion.titulo}</p>
       <p className="mt-2 flex items-center gap-3 text-sm text-muted">
         <span className="inline-flex items-center gap-1"><Zap className="h-4 w-4 text-sol" fill="currentColor" aria-hidden />usa {COSTO_LECCION}</span>
@@ -67,7 +67,7 @@ function DetalleLeccion({ leccion, numero, total, estado, alcanza, llena }) {
 function Nodo({ leccion, numero, total, estado, x, y, alcanza, llena, refActual }) {
   const hecha = estado === 'hecha';
   const actual = estado === 'actual';
-  const etiqueta = `Lección ${numero}: ${leccion.titulo}${hecha ? ', hecha' : actual ? ', estás acá' : ', bloqueada'}`;
+  const etiqueta = `${leccion.proyecto ? 'Proyecto' : `Lección ${numero}`}: ${leccion.titulo}${hecha ? ', hecha' : actual ? ', estás acá' : ', bloqueada'}`;
   return (
     <div className="absolute left-1/2" style={{ top: y, transform: `translate(calc(-50% + ${x}px), -50%)` }} ref={actual ? refActual : undefined}>
       {actual && (
@@ -99,7 +99,7 @@ function Nodo({ leccion, numero, total, estado, x, y, alcanza, llena, refActual 
               aria-hidden
             />
           )}
-          {hecha ? <Check className="h-8 w-8" strokeWidth={3} aria-hidden /> : actual ? <Star className="h-8 w-8" fill="currentColor" aria-hidden /> : <Lock className="h-7 w-7" aria-hidden />}
+          {hecha ? <Check className="h-8 w-8" strokeWidth={3} aria-hidden /> : leccion.proyecto ? <Hammer className="h-8 w-8" aria-hidden /> : actual ? <Star className="h-8 w-8" fill="currentColor" aria-hidden /> : <Lock className="h-7 w-7" aria-hidden />}
         </PopoverTrigger>
         <PopoverContent side="bottom" className="w-72 rounded-xl p-4">
           <DetalleLeccion leccion={leccion} numero={numero} total={total} estado={estado} alcanza={alcanza} llena={llena} />

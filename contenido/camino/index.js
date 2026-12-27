@@ -5,6 +5,10 @@
 //   completar: { enunciado, codigo con "__" por hueco, fichas: [...], respuesta: [ficha por hueco], explicacion? }
 //   ordenar:   { enunciado, lineas: [en el orden correcto] }  (se muestran mezcladas)
 //   codigo:    { enunciado, inicial, solucion, salida, pista? }  (solo lenguajes con `ejecuta`)
+//   teoria:    { enunciado (título), texto, codigo? }  (no se corrige: se lee y sigue)
+//
+// Cada lección lleva `fuentes: [[título, url], ...]` (documentación oficial, MDN o DevDocs) y cada
+// unidad termina con una lección `proyecto: true` que arma un programa entero de a partes.
 //
 // El id de una lección es `${lenguaje}-${unidad}-${n}`: agregá unidades y lecciones al final para no
 // mover ids que ya tienen progreso guardado.
@@ -38,6 +42,8 @@ export const lenguajes = crudos.map((l) => ({
       id: `${l.id}-${u.id}-${li + 1}`,
       lenguaje: l.id,
       unidad: u.id,
+      proyecto: Boolean(lec.proyecto),
+      fuentes: (lec.fuentes ?? []).map(([titulo, url]) => ({ titulo, url })),
       ejercicios: lec.ejercicios.map((e) => ({ ...e, ejecuta: e.tipo === 'codigo' ? l.ejecuta : undefined })),
     })),
   })),

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
-import { BatteryLow, Check, Flame, Lock, Play, RotateCcw, Sparkles, X, Zap } from 'lucide-react';
+import { BatteryLow, BookOpen, Check, ExternalLink, Flame, Hammer, Lock, Play, RotateCcw, Sparkles, X, Zap } from 'lucide-react';
 import { useJuego } from '../JuegoProvider';
 import { useAuth } from '../AuthProvider';
 import { Energia } from './Hud';
@@ -56,6 +56,7 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
   const { user, openAuth } = useAuth();
   const ruta = `/aprender/${lenguaje.id}`;
   const total = leccion.ejercicios.length;
+  const teorias = leccion.ejercicios.filter((e) => e.tipo === 'teoria').length;
 
   // Lo que había al entrar: define si es repaso y cómo venían la racha y la meta
   const inicio = useRef(null);
@@ -112,15 +113,25 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
     setFase('fin');
   }, [terminarLeccion, leccion.id]);
 
-  const continuar = useCallback(() => {
-    if (!resultado) return;
-    const nuevaCola = resultado.correcto ? cola : [...cola, cola[pos]];
+  const avanzar = useCallback((correcto) => {
+    const nuevaCola = correcto ? cola : [...cola, cola[pos]];
     setResultado(null);
     setRespuesta(null);
     if (pos + 1 >= nuevaCola.length) return void guardar(errores);
     setCola(nuevaCola);
     setPos(pos + 1);
-  }, [resultado, guardar, errores, cola, pos]);
+  }, [guardar, errores, cola, pos]);
+
+  const continuar = useCallback(() => {
+    if (resultado) avanzar(resultado.correcto);
+  }, [resultado, avanzar]);
+
+  // La teoría no se corrige: leerla cuenta como paso hecho
+  const entendido = useCallback(() => {
+    setAciertos((n) => n + 1);
+    avanzar(true);
+  }, [avanzar]);
+  const esTeoria = ej?.tipo === 'teoria';
 
   // Enter comprueba y continúa (salvo escribiendo código, donde Enter es salto de línea)
   useEffect(() => {
@@ -128,12 +139,13 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
       if (e.key !== 'Enter' || e.target instanceof HTMLTextAreaElement || salirAbierto) return;
       if (fase !== 'ejercicio') return;
       e.preventDefault();
-      if (resultado) continuar();
+      if (esTeoria) entendido();
+      else if (resultado) continuar();
       else comprobar();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [fase, resultado, continuar, comprobar, salirAbierto]);
+  }, [fase, resultado, continuar, comprobar, salirAbierto, esTeoria, entendido]);
 
   if (!estado) {
     return (
@@ -183,12 +195,27 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
           <h1 className="mt-5 font-display text-3xl font-semibold leading-tight sm:text-4xl">{leccion.titulo}</h1>
           {leccion.intro && <p className="mt-6 text-lg leading-8 text-fg/90"><ConCodigo texto={leccion.intro} /></p>}
           <ul className="mt-8 flex flex-wrap gap-2 text-sm font-semibold">
-            <li className="rounded-xl bg-subtle px-3 py-1.5 text-muted">{total} ejercicios</li>
+            {leccion.proyecto && <li className="inline-flex items-center gap-1 rounded-xl bg-accent-soft px-3 py-1.5 text-accent-text"><Hammer className="h-4 w-4" aria-hidden /> Proyecto</li>}
+            <li className="rounded-xl bg-subtle px-3 py-1.5 text-muted">{total - teorias} de práctica · {teorias} de teoría</li>
             <li className="inline-flex items-center gap-1 rounded-xl bg-sol-soft px-3 py-1.5 text-sol-text">
               <Zap className="h-4 w-4" fill="currentColor" aria-hidden />
               {yaEmpezada ? 'Ya pagada: retomala sin costo' : `Usa ${COSTO_LECCION}, devuelve hasta ${recompensaEnergia(0)}`}
             </li>
           </ul>
+          {leccion.fuentes?.length > 0 && (
+            <div className="mt-10">
+              <h2 className="text-sm font-semibold text-muted">Para profundizar</h2>
+              <ul className="mt-2 space-y-1.5">
+                {leccion.fuentes.map((f) => (
+                  <li key={f.url}>
+                    <a href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text hover:underline">
+                      {f.titulo} <ExternalLink className="h-3.5 w-3.5" aria-hidden /><span className="sr-only">(se abre en otra pestaña)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {falla && <p className="mt-6 text-sm text-danger" role="alert">{falla}</p>}
         </motion.section>
         <div className="sticky bottom-0 border-t border-line bg-bg">
@@ -260,6 +287,7 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
             exit={{ x: -40, opacity: 0 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
           >
+            {esTeoria && <p className="mb-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-text"><BookOpen className="h-4 w-4" aria-hidden /> Teoría</p>}
             <h1 className="mb-8 font-display text-xl font-semibold leading-8 md:text-2xl"><ConCodigo texto={ej.enunciado} /></h1>
             <Widget ej={ej} onCambio={setRespuesta} bloqueado={Boolean(resultado)} />
             {resultado?.consola && (
@@ -305,7 +333,11 @@ export default function Sesion({ leccion, lenguaje, anterior }) {
                 </motion.div>
               )}
             </div>
-            {resultado ? (
+            {esTeoria ? (
+              <button className="tecla shrink-0 bg-accent text-accent-fg sm:ml-auto sm:min-w-44" onClick={entendido} autoFocus>
+                Entendido
+              </button>
+            ) : resultado ? (
               <button
                 className={clsx('tecla shrink-0 sm:min-w-44', resultado.correcto ? 'bg-exito text-white dark:text-bg' : 'bg-danger text-white dark:text-bg')}
                 onClick={continuar}

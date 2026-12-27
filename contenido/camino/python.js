@@ -1,3 +1,7 @@
+import { programar, teoria } from './ayudantes.js';
+
+const DOCS = 'https://docs.python.org/es/3';
+
 export default {
   id: 'python',
   nombre: 'Python',
@@ -14,10 +18,13 @@ export default {
         {
           titulo: 'Hola, Python',
           intro: '`print(...)` muestra en pantalla lo que le pases. Los textos van entre comillas.',
+          fuentes: [['Tutorial de Python: introducción informal', `${DOCS}/tutorial/introduction.html`], ['Funciones incorporadas: print()', `${DOCS}/library/functions.html#print`]],
           ejercicios: [
+            teoria('Tu primer programa', 'Un programa de Python es un archivo de texto con instrucciones que se ejecutan de arriba hacia abajo. `print` muestra en pantalla lo que le pases entre paréntesis.\n\nPython no usa punto y coma al final de cada línea: cada instrucción va en su propia línea.', 'print("Hola mundo")\nprint(42)'),
             { tipo: 'elegir', enunciado: '¿Qué hace `print("Hola")`?', opciones: ['Muestra Hola en pantalla', 'Guarda Hola en un archivo', 'Lo imprime en papel', 'Crea una variable llamada Hola'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá para mostrar el mensaje.', codigo: '__("Hola mundo")', fichas: ['print', 'console.log', 'echo', 'mostrar'], respuesta: ['print'] },
             { tipo: 'ordenar', enunciado: 'Ordená las líneas para que muestre Uno, Dos y Tres.', lineas: ['print("Uno")', 'print("Dos")', 'print("Tres")'] },
+            teoria('Comentarios', 'Todo lo que sigue a un `#` en una línea es un comentario: Python lo ignora. Sirve para dejar notas a quien lea el código, incluida tu versión del futuro.', '# Esto no se ejecuta\nprint("Esto sí")  # y esto tampoco'),
             { tipo: 'codigo', enunciado: 'Mostrá en pantalla `Hola mundo`.', inicial: '# Escribí tu código acá\n', solucion: 'print("Hola mundo")', salida: 'Hola mundo', pista: 'print("Hola mundo")' },
             { tipo: 'elegir', enunciado: '¿Con qué empieza un comentario en Python?', opciones: ['#', '//', '--', '/*'], correcta: 0 },
           ],
@@ -25,10 +32,13 @@ export default {
         {
           titulo: 'Variables',
           intro: 'En Python una variable se crea al asignarle un valor con `=`. No hace falta declarar el tipo.',
+          fuentes: [['Tutorial: números, textos y variables', `${DOCS}/tutorial/introduction.html#numbers`]],
           ejercicios: [
+            teoria('Nombres para los valores', 'Una variable aparece la primera vez que le asignás algo con `=`. No hace falta decir de qué tipo es: Python lo deduce del valor.\n\nLos nombres van en minúscula y, si son varias palabras, separadas con guion bajo: `precio_final`.', 'nombre = "Ada"\nedad = 36\nprint(nombre, edad)'),
             { tipo: 'elegir', enunciado: '¿Cómo se crea una variable en Python?', opciones: ['edad = 30', 'let edad = 30', 'int edad = 30;', 'var edad := 30'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Asigná el valor a la variable.', codigo: 'nombre __ "Ada"\nprint(nombre)', fichas: ['=', '==', ':', '->'], respuesta: ['='] },
             { tipo: 'codigo', enunciado: 'Guardá en `ciudad` el valor `"Rosario"` y mostrala.', inicial: 'ciudad = ""\nprint(ciudad)\n', solucion: 'ciudad = "Rosario"\nprint(ciudad)', salida: 'Rosario' },
+            teoria('Asignar es guardar', '`=` no pregunta si dos cosas son iguales: calcula lo de la derecha y lo guarda en la variable de la izquierda. Por eso `x = x * 3` tiene sentido: toma el valor actual, lo multiplica y lo vuelve a guardar.'),
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'x = 4\nx = x * 3\nprint(x)', opciones: ['12', '4', '7', 'x * 3'], correcta: 0 },
             { tipo: 'ordenar', enunciado: 'Ordená para que muestre 120.', lineas: ['precio = 100', 'precio = precio + 20', 'print(precio)'] },
           ],
@@ -36,12 +46,28 @@ export default {
         {
           titulo: 'Tipos de datos',
           intro: 'Python tiene `int` (enteros), `float` (decimales), `str` (textos) y `bool` (`True`/`False`).',
+          fuentes: [['Tipos incorporados', `${DOCS}/library/stdtypes.html`], ['Funciones incorporadas: type()', `${DOCS}/library/functions.html#type`]],
           ejercicios: [
+            teoria('Cuatro tipos básicos', '`int` son los enteros, `float` los decimales (con punto: `3.5`), `str` los textos y `bool` los valores `True` y `False`, con mayúscula. `type(valor)` te dice de qué tipo es algo.', 'print(type(42))     # <class \'int\'>\nprint(type("hola")) # <class \'str\'>'),
             { tipo: 'elegir', enunciado: '¿De qué tipo es `3.5`?', opciones: ['float', 'int', 'str', 'bool'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Mostrá el tipo del valor 42.', codigo: 'print(__(42))', fichas: ['type', 'typeof', 'tipo', 'kind'], respuesta: ['type'] },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'print("3" + "4")', opciones: ['34', '7', 'Error', '3 + 4'], correcta: 0, explicacion: 'Sumar dos textos los une.' },
+            teoria('Convertir tipos', 'Un número escrito entre comillas es texto. Para hacer cuentas hay que convertirlo: `int("25")` da el número 25 y `str(25)` da el texto `"25"`. Python no mezcla tipos solo: `"3" + 4` da error.'),
             { tipo: 'codigo', enunciado: 'Convertí el texto `"25"` a número con `int` y mostrá ese número más 5.', inicial: 'edad = "25"\nprint(edad)\n', solucion: 'edad = "25"\nprint(int(edad) + 5)', salida: '30', pista: 'int(edad) + 5' },
             { tipo: 'elegir', enunciado: '¿Cuáles son los valores booleanos en Python?', opciones: ['True y False', 'true y false', 'yes y no', 'SI y NO'], correcta: 0 },
+          ],
+        },
+        {
+          titulo: 'Proyecto: tu tarjeta de presentación',
+          proyecto: true,
+          intro: 'Vas a armar un programa que muestra una tarjeta con tus datos, usando variables y f-strings.',
+          fuentes: [['Tutorial: f-strings', `${DOCS}/tutorial/inputoutput.html#formatted-string-literals`]],
+          ejercicios: [
+            teoria('f-strings', 'Si ponés una `f` antes de las comillas, podés meter variables dentro del texto entre llaves. Es la forma más clara de armar mensajes.', 'nombre = "Ada"\nprint(f"Hola, {nombre}")  # Hola, Ada'),
+            programar('Paso 1: guardá tu nombre en `nombre` con el valor `"Ada"` y mostralo.', 'nombre = \n', 'nombre = "Ada"\nprint(nombre)', 'Ada'),
+            programar('Paso 2: agregá `edad` con 36 y mostrá `Ada tiene 36 años` con una f-string.', 'nombre = "Ada"\nedad = 36\nprint()\n', 'nombre = "Ada"\nedad = 36\nprint(f"{nombre} tiene {edad} años")', 'Ada tiene 36 años', 'print(f"{nombre} tiene {edad} años")'),
+            programar('Paso 3: calculá el año de nacimiento restando la edad a 2026 y mostrá `Nació en 1990`.', 'edad = 36\n', 'edad = 36\nnacimiento = 2026 - edad\nprint(f"Nació en {nacimiento}")', 'Nació en 1990'),
+            programar('Paso 4: mostrá la tarjeta en tres líneas: un borde `-----`, `Ada (36)` y otro borde.', 'nombre = "Ada"\nedad = 36\n', 'nombre = "Ada"\nedad = 36\nprint("-----")\nprint(f"{nombre} ({edad})")\nprint("-----")', '-----\nAda (36)\n-----'),
           ],
         },
       ],
@@ -54,10 +80,13 @@ export default {
         {
           titulo: 'Comparaciones',
           intro: 'Comparar devuelve `True` o `False`: `==` igual, `!=` distinto, `>`, `<`, `>=`, `<=`.',
+          fuentes: [['Referencia: comparaciones', `${DOCS}/reference/expressions.html#comparisons`]],
           ejercicios: [
+            teoria('Preguntas de sí o no', 'Una comparación devuelve `True` o `False`. Los operadores son `==` (igual), `!=` (distinto), `>`, `<`, `>=` y `<=`.\n\nOjo: `=` guarda un valor y `==` compara. Confundirlos es el error más común al empezar.', 'print(5 > 3)    # True\nprint(2 == 3)   # False'),
             { tipo: 'elegir', enunciado: '¿Qué devuelve `5 > 3`?', opciones: ['True', 'False', '5', 'Error'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Mostrá si la edad es mayor o igual a 18.', codigo: 'edad = 20\nprint(edad __ 18)', fichas: ['>=', '=>', '=', '=<'], respuesta: ['>='] },
             { tipo: 'elegir', enunciado: '¿Qué operador significa "distinto de"?', opciones: ['!=', '<>', '=/=', '!=='], correcta: 0 },
+            teoria('Textos y números', 'Un texto y un número nunca son iguales, aunque se vean parecidos: `3 == "3"` da `False`. Los textos se comparan letra por letra y distinguen mayúsculas.'),
             { tipo: 'codigo', enunciado: 'Mostrá si 10 es igual a 10 (debe imprimir `True`).', inicial: 'print(10)\n', solucion: 'print(10 == 10)', salida: 'True' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'print(3 == "3")', opciones: ['False', 'True', 'Error', '3'], correcta: 0, explicacion: 'Un número y un texto no son iguales.' },
           ],
@@ -65,10 +94,13 @@ export default {
         {
           titulo: 'if, elif y else',
           intro: 'Después de la condición van dos puntos, y el bloque se marca con sangría (4 espacios).',
+          fuentes: [['Tutorial: la sentencia if', `${DOCS}/tutorial/controlflow.html#if-statements`]],
           ejercicios: [
+            teoria('La sangría manda', 'En Python los bloques no van entre llaves: se marcan con sangría, cuatro espacios. Después de la condición van dos puntos. `elif` agrega otro caso y `else` cubre todo lo demás.', 'nota = 8\nif nota >= 9:\n    print("Excelente")\nelif nota >= 6:\n    print("Aprobado")\nelse:\n    print("A recuperar")'),
             { tipo: 'ordenar', enunciado: 'Ordená el programa que dice si aprobaste.', lineas: ['nota = 8', 'if nota >= 6:', '    print("Aprobado")', 'else:', '    print("Desaprobado")'] },
             { tipo: 'completar', enunciado: 'Completá lo que va después de la condición.', codigo: 'n = 4\nif n > 0__\n    print("positivo")', fichas: [':', ';', '{', 'then'], respuesta: [':'] },
             { tipo: 'elegir', enunciado: '¿Qué marca el bloque de un `if` en Python?', opciones: ['La sangría', 'Las llaves { }', 'La palabra end', 'Los paréntesis'], correcta: 0 },
+            teoria('Solo entra en uno', 'Python prueba las condiciones en orden y ejecuta el primer bloque cuya condición es verdadera. Los siguientes se saltean aunque también se cumplan, así que el orden de los `elif` importa.'),
             { tipo: 'codigo', enunciado: 'Si `temperatura` es mayor a 25 mostrá `Calor`; si no, `Fresco`.', inicial: 'temperatura = 30\n', solucion: 'temperatura = 30\nif temperatura > 25:\n    print("Calor")\nelse:\n    print("Fresco")', salida: 'Calor' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'x = 7\nif x > 10:\n    print("A")\nelif x > 5:\n    print("B")\nelse:\n    print("C")', opciones: ['B', 'A', 'C', 'A y B'], correcta: 0 },
           ],
@@ -76,12 +108,27 @@ export default {
         {
           titulo: 'Lógica',
           intro: 'En Python los operadores lógicos son palabras: `and`, `or` y `not`.',
+          fuentes: [['Referencia: operaciones booleanas', `${DOCS}/reference/expressions.html#boolean-operations`]],
           ejercicios: [
+            teoria('and, or y not', '`a and b` es verdadero solo si las dos lo son; `a or b`, si alguna lo es; `not a` da vuelta el valor. En Python se escriben con palabras, no con símbolos.', 'tiene_entrada = True\nes_mayor = False\nprint(tiene_entrada and es_mayor)  # False\nprint(tiene_entrada or es_mayor)   # True'),
             { tipo: 'elegir', enunciado: '¿Cómo se escribe el "y" lógico en Python?', opciones: ['and', '&&', '&', 'y'], correcta: 0 },
             { tipo: 'elegir', enunciado: '¿Qué muestra `print(True or False)`?', opciones: ['True', 'False'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Entra solo si tiene entrada y además es mayor.', codigo: 'tiene_entrada = True\nes_mayor = True\nprint(tiene_entrada __ es_mayor)', fichas: ['and', 'or', 'not', '&&'], respuesta: ['and'] },
             { tipo: 'codigo', enunciado: 'Mostrá lo contrario de `llueve` usando `not`.', inicial: 'llueve = True\nprint(llueve)\n', solucion: 'llueve = True\nprint(not llueve)', salida: 'False' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'print(not (2 > 1))', opciones: ['False', 'True', 'Error', '1'], correcta: 0 },
+          ],
+        },
+        {
+          titulo: 'Proyecto: ¿puedo entrar al recital?',
+          proyecto: true,
+          intro: 'Vas a escribir el control de la puerta de un recital: edad, entrada y lista de invitados.',
+          fuentes: [['Tutorial: control de flujo', `${DOCS}/tutorial/controlflow.html`]],
+          ejercicios: [
+            teoria('El plan', 'Las reglas: hay que tener 18 años o más y entrada. Quien está en la lista de invitados entra sin entrada. Lo vas a construir de a una regla, probando cada paso.'),
+            programar('Paso 1: si `edad` es 18 o más mostrá `Edad OK`; si no, `Menor`.', 'edad = 20\n', 'edad = 20\nif edad >= 18:\n    print("Edad OK")\nelse:\n    print("Menor")', 'Edad OK'),
+            programar('Paso 2: mostrá `Pasa` solo si es mayor y además tiene entrada; si no, `No pasa`.', 'edad = 20\ntiene_entrada = False\n', 'edad = 20\ntiene_entrada = False\nif edad >= 18 and tiene_entrada:\n    print("Pasa")\nelse:\n    print("No pasa")', 'No pasa'),
+            programar('Paso 3: los invitados entran aunque no tengan entrada. Con `invitado = True`, mostrá `Pasa`.', 'edad = 20\ntiene_entrada = False\ninvitado = True\n', 'edad = 20\ntiene_entrada = False\ninvitado = True\nif edad >= 18 and (tiene_entrada or invitado):\n    print("Pasa")\nelse:\n    print("No pasa")', 'Pasa', 'edad >= 18 and (tiene_entrada or invitado)'),
+            programar('Paso 4: explicá el motivo. Si es menor mostrá `Es menor`; si no, si no tiene entrada ni es invitado, `Falta la entrada`; si no, `Bienvenido`.', 'edad = 25\ntiene_entrada = False\ninvitado = False\n', 'edad = 25\ntiene_entrada = False\ninvitado = False\nif edad < 18:\n    print("Es menor")\nelif not tiene_entrada and not invitado:\n    print("Falta la entrada")\nelse:\n    print("Bienvenido")', 'Falta la entrada'),
           ],
         },
       ],
@@ -94,10 +141,13 @@ export default {
         {
           titulo: 'for y range',
           intro: '`for i in range(3):` repite el bloque con i = 0, 1 y 2. `range(a, b)` no incluye b.',
+          fuentes: [['Tutorial: la sentencia for', `${DOCS}/tutorial/controlflow.html#for-statements`], ['Tutorial: la función range()', `${DOCS}/tutorial/controlflow.html#the-range-function`]],
           ejercicios: [
+            teoria('Repetir con for', '`for` recorre una secuencia y ejecuta el bloque una vez por cada elemento. `range(n)` genera los números de 0 a n - 1; `range(a, b)` va de a hasta b - 1, sin incluir b.', 'for i in range(1, 4):\n    print("Vuelta", i)'),
             { tipo: 'elegir', enunciado: '¿Cuántas veces muestra "hola"?', codigo: 'for i in range(3):\n    print("hola")', opciones: ['3', '2', '4', 'Infinitas'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá el bucle.', codigo: 'for i __ range(5):\n    print(i)', fichas: ['in', 'of', '=', 'from'], respuesta: ['in'] },
             { tipo: 'codigo', enunciado: 'Mostrá los números del 1 al 5 con `for` y `range`.', inicial: '# range(inicio, fin) no incluye el fin\n', solucion: 'for i in range(1, 6):\n    print(i)', salida: '1\n2\n3\n4\n5', pista: 'range(1, 6)' },
+            teoria('Acumular', 'Para sumar en un bucle se usa una variable que arranca en 0 y en cada vuelta suma algo: es un acumulador. `total += n` es lo mismo que `total = total + n`.'),
             { tipo: 'elegir', enunciado: '¿Qué números genera `range(2, 5)`?', opciones: ['2, 3, 4', '2, 3, 4, 5', '3, 4, 5', '2 y 5'], correcta: 0 },
             { tipo: 'ordenar', enunciado: 'Ordená el programa que suma 1 + 2 + 3.', lineas: ['total = 0', 'for n in range(1, 4):', '    total = total + n', 'print(total)'] },
           ],
@@ -105,7 +155,9 @@ export default {
         {
           titulo: 'while',
           intro: '`while condición:` repite mientras se cumpla. Cambiá algo adentro para que termine.',
+          fuentes: [['Referencia: la sentencia while', `${DOCS}/reference/compound_stmts.html#the-while-statement`]],
           ejercicios: [
+            teoria('Mientras se cumpla', '`while` repite el bloque mientras la condición sea verdadera. Se usa cuando no sabés cuántas vueltas hacen falta. Si nada adentro cambia la condición, el bucle no termina nunca.', 'n = 3\nwhile n > 0:\n    print(n)\n    n -= 1  # sin esto, no termina'),
             { tipo: 'elegir', enunciado: '¿Cuándo se detiene un `while`?', opciones: ['Cuando la condición es falsa', 'Cuando la condición es verdadera', 'Después de 10 vueltas', 'Nunca'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá el bucle.', codigo: 'n = 3\n__ n > 0:\n    print(n)\n    n -= 1', fichas: ['while', 'if', 'for', 'loop'], respuesta: ['while'] },
             { tipo: 'codigo', enunciado: 'Con `while`, mostrá una cuenta regresiva de 3 a 1.', inicial: 'n = 3\n', solucion: 'n = 3\nwhile n > 0:\n    print(n)\n    n -= 1', salida: '3\n2\n1' },
@@ -116,12 +168,28 @@ export default {
         {
           titulo: 'Listas',
           intro: 'Una lista guarda varios valores en orden: `["a", "b"]`. El índice 0 es el primero y -1 el último.',
+          fuentes: [['Tutorial: listas', `${DOCS}/tutorial/introduction.html#lists`], ['Tutorial: más sobre listas', `${DOCS}/tutorial/datastructures.html#more-on-lists`]],
           ejercicios: [
+            teoria('Listas', 'Una lista guarda varios valores en orden, entre corchetes. El índice 0 es el primero y -1 el último. `len(lista)` dice cuántos hay y `lista.append(x)` agrega uno al final.', 'frutas = ["pera", "uva"]\nfrutas.append("kiwi")\nprint(frutas[0])    # pera\nprint(len(frutas))  # 3'),
             { tipo: 'elegir', enunciado: '¿Cómo se crea una lista?', opciones: ['[1, 2, 3]', '{1: 2, 3: 4}', '(1; 2; 3)', '<1, 2, 3>'], correcta: 0 },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'frutas = ["pera", "uva", "kiwi"]\nprint(frutas[-1])', opciones: ['kiwi', 'pera', 'uva', 'Error'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Agregá el 10 al final de la lista.', codigo: 'notas = [7, 9]\nnotas.__(10)\nprint(len(notas))', fichas: ['append', 'push', 'add', 'insert_end'], respuesta: ['append'] },
+            teoria('Recorrer una lista', '`for elemento in lista:` recorre la lista de a un elemento, sin manejar índices. Es la forma habitual de procesar listas en Python.'),
             { tipo: 'codigo', enunciado: 'Mostrá cuántos elementos tiene `colores` usando `len`.', inicial: 'colores = ["rojo", "verde", "azul", "negro"]\nprint(colores)\n', solucion: 'colores = ["rojo", "verde", "azul", "negro"]\nprint(len(colores))', salida: '4' },
             { tipo: 'codigo', enunciado: 'Recorré `nombres` y mostrá cada uno.', inicial: 'nombres = ["Ana", "Luis", "Sol"]\n', solucion: 'nombres = ["Ana", "Luis", "Sol"]\nfor n in nombres:\n    print(n)', salida: 'Ana\nLuis\nSol' },
+          ],
+        },
+        {
+          titulo: 'Proyecto: planilla de notas',
+          proyecto: true,
+          intro: 'Vas a procesar las notas de un curso: recorrerlas, sumarlas, promediarlas y contar aprobados.',
+          fuentes: [['Funciones incorporadas: sum() y len()', `${DOCS}/library/functions.html#sum`]],
+          ejercicios: [
+            teoria('El plan', 'Con una lista de notas vas a mostrar cada una, calcular el total con un acumulador, sacar el promedio y contar cuántos aprobaron. Al final vas a ver que Python trae `sum` para hacer lo mismo en una línea.'),
+            programar('Paso 1: mostrá cada nota de `notas`, una por línea.', 'notas = [7, 4, 9, 6]\n', 'notas = [7, 4, 9, 6]\nfor n in notas:\n    print(n)', '7\n4\n9\n6'),
+            programar('Paso 2: sumá las notas con un acumulador y mostrá el total.', 'notas = [7, 4, 9, 6]\ntotal = 0\n', 'notas = [7, 4, 9, 6]\ntotal = 0\nfor n in notas:\n    total += n\nprint(total)', '26'),
+            programar('Paso 3: mostrá el promedio usando `sum` y `len`.', 'notas = [7, 4, 9, 6]\n', 'notas = [7, 4, 9, 6]\nprint(sum(notas) / len(notas))', '6.5', 'print(sum(notas) / len(notas))'),
+            programar('Paso 4: contá cuántas notas son 6 o más y mostrá `Aprobaron 3`.', 'notas = [7, 4, 9, 6]\naprobados = 0\n', 'notas = [7, 4, 9, 6]\naprobados = 0\nfor n in notas:\n    if n >= 6:\n        aprobados += 1\nprint(f"Aprobaron {aprobados}")', 'Aprobaron 3'),
           ],
         },
       ],
@@ -134,10 +202,13 @@ export default {
         {
           titulo: 'Definir con def',
           intro: '`def nombre():` define una función. Se ejecuta recién cuando la llamás con `nombre()`.',
+          fuentes: [['Tutorial: definir funciones', `${DOCS}/tutorial/controlflow.html#defining-functions`]],
           ejercicios: [
+            teoria('Pasos con nombre', 'Una función agrupa instrucciones bajo un nombre. `def` la define, pero no la ejecuta: corre recién cuando la llamás escribiendo su nombre con paréntesis.', 'def saludar():\n    print("Hola")\n\nsaludar()\nsaludar()'),
             { tipo: 'completar', enunciado: 'Definí la función.', codigo: '__ saludar():\n    print("Hola")\n\nsaludar()', fichas: ['def', 'function', 'func', 'fn'], respuesta: ['def'] },
             { tipo: 'ordenar', enunciado: 'Ordená: definir la función y después llamarla.', lineas: ['def saludar():', '    print("Hola")', 'saludar()'] },
             { tipo: 'elegir', enunciado: '¿Qué pasa si definís una función y no la llamás?', opciones: ['No se ejecuta', 'Se ejecuta sola', 'Da un error', 'Se ejecuta dos veces'], correcta: 0 },
+            teoria('Un bloque vacío', 'Python no acepta bloques vacíos. Si todavía no sabés qué va adentro de una función, escribí `pass`: no hace nada, pero deja el código válido.'),
             { tipo: 'codigo', enunciado: 'Definí `aplaudir()` que muestre `👏` y llamala dos veces.', inicial: 'def aplaudir():\n    pass\n', solucion: 'def aplaudir():\n    print("👏")\n\naplaudir()\naplaudir()', salida: '👏\n👏' },
             { tipo: 'elegir', enunciado: '¿Qué palabra deja un bloque vacío sin dar error?', opciones: ['pass', 'skip', 'empty', 'null'], correcta: 0 },
           ],
@@ -145,9 +216,12 @@ export default {
         {
           titulo: 'Parámetros y return',
           intro: 'Los parámetros van entre paréntesis. `return` devuelve el resultado.',
+          fuentes: [['Tutorial: más sobre funciones', `${DOCS}/tutorial/controlflow.html#more-on-defining-functions`]],
           ejercicios: [
+            teoria('Entradas y salida', 'Los parámetros son los datos que la función recibe. `return` termina la función y entrega un valor a quien la llamó, que lo puede guardar o usar en una cuenta.', 'def sumar(a, b):\n    return a + b\n\ntotal = sumar(2, 3)\nprint(total)  # 5'),
             { tipo: 'completar', enunciado: 'Hacé que la función devuelva el doble.', codigo: 'def doble(n):\n    __ n * 2\n\nprint(doble(4))', fichas: ['return', 'print', 'give', 'send'], respuesta: ['return'] },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'def sumar(a, b):\n    return a + b\n\nprint(sumar(2, 3))', opciones: ['5', '23', 'a + b', 'None'], correcta: 0 },
+            teoria('Mostrar no es devolver', 'Un `print` dentro de una función solo escribe en pantalla: quien la llamó no recibe nada y obtiene `None`. Si el resultado se va a usar después, tiene que salir con `return`.'),
             { tipo: 'codigo', enunciado: 'Escribí `cuadrado(n)` que devuelva n por n y mostrá `cuadrado(6)`.', inicial: 'def cuadrado(n):\n    pass\n\nprint(cuadrado(6))\n', solucion: 'def cuadrado(n):\n    return n * n\n\nprint(cuadrado(6))', salida: '36' },
             { tipo: 'elegir', enunciado: '¿Qué devuelve una función que no tiene `return`?', opciones: ['None', '0', 'False', 'Un error'], correcta: 0 },
             { tipo: 'ordenar', enunciado: 'Ordená la función que saluda por nombre.', lineas: ['def saludo(nombre):', '    return "Hola " + nombre', 'print(saludo("Ada"))'] },
@@ -156,12 +230,28 @@ export default {
         {
           titulo: 'Comprensiones',
           intro: 'Una comprensión arma una lista en una línea: `[n * 2 for n in numeros]`.',
+          fuentes: [['Tutorial: comprensión de listas', `${DOCS}/tutorial/datastructures.html#list-comprehensions`]],
           ejercicios: [
+            teoria('Listas en una línea', 'Una comprensión crea una lista nueva a partir de otra: `[expresión for x in lista]`. Podés filtrar agregando `if` al final. Reemplaza el patrón de lista vacía más `for` más `append`.', 'dobles = [n * 2 for n in [1, 2, 3]]\npares = [n for n in range(10) if n % 2 == 0]'),
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'print([n * 2 for n in [1, 2, 3]])', opciones: ['[2, 4, 6]', '[1, 2, 3]', '12', '[2, 4, 6, 8]'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Quedate solo con los pares.', codigo: 'pares = [n for n in range(10) __ n % 2 == 0]\nprint(pares)', fichas: ['if', 'where', 'and', 'when'], respuesta: ['if'] },
             { tipo: 'codigo', enunciado: 'Con una comprensión, armá la lista de los cuadrados de 1 a 4 y mostrala.', inicial: 'cuadrados = []\nprint(cuadrados)\n', solucion: 'cuadrados = [n * n for n in range(1, 5)]\nprint(cuadrados)', salida: '[1, 4, 9, 16]' },
             { tipo: 'codigo', enunciado: 'Sumá los precios con `sum` y mostrá el total.', inicial: 'precios = [100, 250, 50]\ntotal = 0\nprint(total)\n', solucion: 'precios = [100, 250, 50]\nprint(sum(precios))', salida: '400' },
             { tipo: 'elegir', enunciado: '¿Qué devuelve `len("hola")`?', opciones: ['4', '"hola"', '3', 'None'], correcta: 0 },
+          ],
+        },
+        {
+          titulo: 'Proyecto: carrito de compras',
+          proyecto: true,
+          intro: 'Vas a programar las cuentas de un carrito: subtotal, descuento y envío, cada cosa en su función.',
+          fuentes: [['Tutorial: diccionarios', `${DOCS}/tutorial/datastructures.html#dictionaries`]],
+          ejercicios: [
+            teoria('Diccionarios', 'Un diccionario guarda datos con nombre entre llaves: `{"nombre": "Yerba", "precio": 3000}`. Se leen con corchetes: `producto["precio"]`. Un carrito es una lista de diccionarios.', 'producto = {"nombre": "Yerba", "precio": 3000}\nprint(producto["precio"])  # 3000'),
+            teoria('Una función por tarea', 'El programa va a tener funciones chicas: una para el subtotal, otra para el descuento y otra para el envío. Cada una se prueba por separado y al final se combinan.'),
+            programar('Paso 1: escribí `subtotal(items)` que sume los precios y mostrá el resultado.', 'carrito = [\n    {"nombre": "Yerba", "precio": 3000},\n    {"nombre": "Galletitas", "precio": 1500},\n    {"nombre": "Café", "precio": 5500},\n]\n\ndef subtotal(items):\n    pass\n\nprint(subtotal(carrito))\n', 'carrito = [\n    {"nombre": "Yerba", "precio": 3000},\n    {"nombre": "Galletitas", "precio": 1500},\n    {"nombre": "Café", "precio": 5500},\n]\n\ndef subtotal(items):\n    return sum(p["precio"] for p in items)\n\nprint(subtotal(carrito))', '10000', 'return sum(p["precio"] for p in items)'),
+            programar('Paso 2: `descuento(monto)` devuelve el 10 % (con `monto // 10`) si supera 8000; si no, 0. Mostrá `descuento(10000)`.', 'def descuento(monto):\n    pass\n\nprint(descuento(10000))\n', 'def descuento(monto):\n    if monto > 8000:\n        return monto // 10\n    return 0\n\nprint(descuento(10000))', '1000'),
+            programar('Paso 3: `envio(monto)` cuesta 2000, gratis desde 9000. Mostrá `envio(5000)` y después `envio(9000)`.', 'def envio(monto):\n    pass\n', 'def envio(monto):\n    if monto >= 9000:\n        return 0\n    return 2000\n\nprint(envio(5000))\nprint(envio(9000))', '2000\n0'),
+            programar('Paso 4: juntá todo y mostrá `Total: 9000` (subtotal menos descuento más envío, calculado sobre el subtotal).', 'carrito = [{"precio": 3000}, {"precio": 1500}, {"precio": 5500}]\n\ndef subtotal(items):\n    return sum(p["precio"] for p in items)\n\ndef descuento(m):\n    return m // 10 if m > 8000 else 0\n\ndef envio(m):\n    return 0 if m >= 9000 else 2000\n', 'carrito = [{"precio": 3000}, {"precio": 1500}, {"precio": 5500}]\n\ndef subtotal(items):\n    return sum(p["precio"] for p in items)\n\ndef descuento(m):\n    return m // 10 if m > 8000 else 0\n\ndef envio(m):\n    return 0 if m >= 9000 else 2000\n\ns = subtotal(carrito)\nprint(f"Total: {s - descuento(s) + envio(s)}")', 'Total: 9000'),
           ],
         },
       ],

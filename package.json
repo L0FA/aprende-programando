@@ -8,6 +8,7 @@
     "start": "node server/index.js",
     "server": "node --env-file-if-exists=.env server/index.js",
     "dev": "npm --prefix frontend run dev",
+    "fuentes": "node scripts/revisar-fuentes.mjs",
     "test": "node --test \"compartido/*.test.js\" \"contenido/**/*.test.js\""
   },
   "dependencies": {

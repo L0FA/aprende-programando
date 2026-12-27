@@ -1,5 +1,5 @@
 'use client';
-// Los cuatro tipos de ejercicio del camino. Cada uno avisa su respuesta con onCambio (null = incompleta)
+// Los tipos de paso del camino (cuatro de práctica y la tarjeta de teoría). Cada uno avisa su respuesta con onCambio (null = incompleta)
 // y `corregir` decide si está bien. Mezclan opciones y fichas al montarse (solo en el navegador).
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
@@ -51,6 +51,20 @@ export function respuestaCorrecta(ej) {
 export function ConCodigo({ texto }) {
   return texto.split(/(`[^`]+`)/g).map((p, i) =>
     p.startsWith('`') ? <code key={i} className="rounded bg-subtle px-1.5 py-0.5 font-mono text-[0.9em]">{p.slice(1, -1)}</code> : p,
+  );
+}
+
+/** Tarjeta de teoría: se lee y se sigue, no se corrige. Párrafos separados por una línea en blanco. */
+export function Teoria({ ej }) {
+  return (
+    <div className="rounded-2xl border-2 border-accent/25 bg-accent-soft/50 p-5 sm:p-6">
+      <div className="space-y-4 text-lg leading-8 text-fg">
+        {ej.texto.split(/\n\n+/).map((p, i) => <p key={i}><ConCodigo texto={p} /></p>)}
+      </div>
+      {ej.codigo && (
+        <pre className="mt-5 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-sm leading-6 text-fg">{ej.codigo}</pre>
+      )}
+    </div>
   );
 }
 
@@ -268,4 +282,4 @@ function Codigo({ ej, onCambio, bloqueado }) {
   );
 }
 
-export const WIDGETS = { elegir: Elegir, completar: Completar, ordenar: Ordenar, codigo: Codigo };
+export const WIDGETS = { elegir: Elegir, completar: Completar, ordenar: Ordenar, codigo: Codigo, teoria: Teoria };

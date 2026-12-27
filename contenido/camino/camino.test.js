@@ -74,8 +74,40 @@ for (const l of lenguajes) {
             }
             break;
           }
+          case 'teoria':
+            assert.ok(typeof e.texto === 'string' && e.texto.length >= 40, `${donde}: teoría sin texto`);
+            break;
           default:
             assert.fail(`${donde}: tipo desconocido ${e.tipo}`);
+        }
+      }
+    }
+  });
+}
+
+// Documentación oficial de cada lenguaje, MDN y DevDocs: nada de blogs ni sitios que copian.
+const FUENTES_OK = [
+  'developer.mozilla.org', 'devdocs.io', 'docs.python.org', 'www.typescriptlang.org', 'go.dev', 'doc.rust-lang.org',
+  'www.php.net', 'docs.ruby-lang.org', 'www.ruby-lang.org', 'kotlinlang.org', 'docs.swift.org', 'www.swift.org',
+  'www.gnu.org', 'learn.microsoft.com', 'dev.java', 'docs.oracle.com', 'en.cppreference.com', 'www.postgresql.org',
+  'sqlite.org', 'www.sqlite.org', 'html.spec.whatwg.org', 'nodejs.org',
+];
+
+for (const l of lenguajes) {
+  test(`${l.nombre}: 75 % práctica y 25 % teoría, proyectos y fuentes`, () => {
+    const pasos = l.unidades.flatMap((u) => u.lecciones.flatMap((lec) => lec.ejercicios));
+    const teoria = pasos.filter((e) => e.tipo === 'teoria').length / pasos.length;
+    assert.ok(teoria >= 0.2 && teoria <= 0.3, `${l.id}: teoría en ${Math.round(teoria * 100)} % (tiene que estar entre 20 y 30 %)`);
+    assert.ok(l.unidades.length >= 4, `${l.id}: tiene ${l.unidades.length} unidades, se esperan al menos 4`);
+    for (const u of l.unidades) {
+      assert.ok(u.lecciones.at(-1).proyecto, `${l.id}/${u.id}: la unidad tiene que terminar con un proyecto`);
+      for (const lec of u.lecciones) {
+        const practica = lec.ejercicios.filter((e) => e.tipo !== 'teoria').length;
+        assert.ok(practica >= 3, `${lec.id}: menos de 3 ejercicios de práctica`);
+        assert.ok(lec.fuentes.length >= 1, `${lec.id}: sin fuentes`);
+        for (const f of lec.fuentes) {
+          const url = new URL(f.url);
+          assert.ok(f.titulo && url.protocol === 'https:' && FUENTES_OK.includes(url.hostname), `${lec.id}: fuente no permitida ${f.url}`);
         }
       }
     }

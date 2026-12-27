@@ -1,4 +1,8 @@
 // En `elegir` la opción correcta se escribe primero (correcta: 0); la app mezcla opciones y fichas al mostrarlas.
+import { programar, teoria } from './ayudantes.js';
+
+const MDN = 'https://developer.mozilla.org/es/docs/Web/JavaScript';
+
 export default {
   id: 'javascript',
   nombre: 'JavaScript',
@@ -15,10 +19,13 @@ export default {
         {
           titulo: 'Hola, consola',
           intro: '`console.log(...)` muestra en la consola lo que le pases. Los textos van entre comillas.',
+          fuentes: [['MDN: console.log()', 'https://developer.mozilla.org/es/docs/Web/API/console/log_static'], ['MDN: Gramática y tipos', `${MDN}/Guide/Grammar_and_types`]],
           ejercicios: [
+            teoria('La consola', 'Un programa es una lista de instrucciones que se ejecutan de arriba hacia abajo. La primera que vas a usar es `console.log`, que muestra un valor en la consola: la ventana donde los programas escriben sus resultados.\n\nCada instrucción termina, por costumbre, con punto y coma.', 'console.log("Hola mundo");\nconsole.log(42);'),
             { tipo: 'elegir', enunciado: '¿Qué hace `console.log("Hola")`?', opciones: ['Muestra Hola en la consola', 'Crea una variable llamada Hola', 'Borra la consola', 'Abre una ventana nueva'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá para mostrar el mensaje.', codigo: '__("Hola mundo");', fichas: ['console.log', 'print', 'echo', 'console'], respuesta: ['console.log'] },
             { tipo: 'ordenar', enunciado: 'Ordená las líneas para que muestre Uno, Dos y Tres.', lineas: ['console.log("Uno");', 'console.log("Dos");', 'console.log("Tres");'] },
+            teoria('Textos', 'Los textos se llaman strings y van entre comillas: dobles (`"hola"`), simples (`\'hola\'`) o invertidas, que vas a usar en el proyecto de esta unidad. Sin comillas, JavaScript cree que es el nombre de algo y se queja si no existe.'),
             { tipo: 'codigo', enunciado: 'Mostrá en la consola el texto `Hola mundo`.', inicial: '// Escribí tu código acá\n', solucion: 'console.log("Hola mundo");', salida: 'Hola mundo', pista: 'console.log("Hola mundo");' },
             { tipo: 'elegir', enunciado: '¿Cuál de estos es un texto (string) válido?', opciones: ['"Hola"', 'Hola', '(Hola)', '<Hola>'], correcta: 0, explicacion: 'Los textos se escriben entre comillas dobles, simples o invertidas.' },
           ],
@@ -26,10 +33,13 @@ export default {
         {
           titulo: 'Variables',
           intro: 'Una variable es un nombre que guarda un valor. `let` permite cambiarlo después; `const` no.',
+          fuentes: [['MDN: let', `${MDN}/Reference/Statements/let`], ['MDN: const', `${MDN}/Reference/Statements/const`]],
           ejercicios: [
+            teoria('Guardar valores', 'Una variable es una caja con nombre. Con `let` la creás y después podés cambiarle el contenido; con `const` el valor queda fijo.\n\nUsá `const` por defecto y `let` solo cuando el valor tenga que cambiar: así el código avisa qué cosas se mueven.', 'const nombre = "Ada";\nlet puntos = 0;\npuntos = puntos + 10;'),
             { tipo: 'elegir', enunciado: '¿Qué palabra crea una variable que no se puede reasignar?', opciones: ['const', 'let', 'var', 'fixed'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Declará la variable `edad`.', codigo: '__ edad = 30;\nconsole.log(edad);', fichas: ['let', 'print', 'edad', '=='], respuesta: ['let'] },
             { tipo: 'codigo', enunciado: 'Creá una variable `nombre` con el valor `"Ada"` y mostrala.', inicial: 'let nombre = \nconsole.log(nombre);\n', solucion: 'let nombre = "Ada";\nconsole.log(nombre);', salida: 'Ada', pista: 'Los textos van entre comillas: let nombre = "Ada";' },
+            teoria('El signo igual', 'En programación `=` no significa "es igual": significa "guardá". `x = x + 2` se lee "calculá x + 2 y guardalo en x". Para comparar se usa otro operador, `===`, que vas a ver en la unidad que viene.'),
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'let x = 5;\nx = x + 2;\nconsole.log(x);', opciones: ['7', '5', 'x + 2', '52'], correcta: 0 },
             { tipo: 'ordenar', enunciado: 'Ordená para que muestre 20.', lineas: ['let total = 10;', 'total = total * 2;', 'console.log(total);'] },
           ],
@@ -37,12 +47,27 @@ export default {
         {
           titulo: 'Tipos de datos',
           intro: 'Los valores tienen tipo: números (`42`), textos (`"hola"`), booleanos (`true`/`false`) y más.',
+          fuentes: [['MDN: Tipos y estructuras de datos', `${MDN}/Data_structures`], ['MDN: typeof', `${MDN}/Reference/Operators/typeof`]],
           ejercicios: [
+            teoria('Cada valor tiene un tipo', 'Los tipos que más vas a usar son `number` (enteros y decimales, con punto: `3.14`), `string` (texto) y `boolean` (`true` o `false`). El operador `typeof` te dice de qué tipo es un valor.', 'console.log(typeof 42);      // number\nconsole.log(typeof "hola");  // string\nconsole.log(typeof true);    // boolean'),
             { tipo: 'elegir', enunciado: '¿De qué tipo es `true`?', opciones: ['boolean', 'string', 'number', 'undefined'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Mostrá el tipo del valor 42.', codigo: 'console.log(__ 42);', fichas: ['typeof', 'type', 'tipo', 'typeOf'], respuesta: ['typeof'] },
             { tipo: 'codigo', enunciado: 'Mostrá el resultado de sumar el número 10 y el número 5.', inicial: 'console.log();\n', solucion: 'console.log(10 + 5);', salida: '15' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'console.log("5" + 3);', opciones: ['53', '8', 'Error', 'NaN'], correcta: 0, explicacion: 'Si uno de los dos lados es texto, `+` los concatena.' },
             { tipo: 'elegir', enunciado: '¿Cuál es un número decimal válido en JavaScript?', opciones: ['3.14', '3,14', '3:14', 'tres coma catorce'], correcta: 0, explicacion: 'Los decimales se escriben con punto.' },
+          ],
+        },
+        {
+          titulo: 'Proyecto: tu tarjeta de presentación',
+          proyecto: true,
+          intro: 'Vas a armar un programa que muestra una tarjeta con tus datos, usando variables y plantillas de texto.',
+          fuentes: [['MDN: Plantillas de texto', `${MDN}/Reference/Template_literals`]],
+          ejercicios: [
+            teoria('Plantillas de texto', 'Con comillas invertidas podés meter variables adentro de un texto usando `${...}`. Es más claro que sumar textos con `+`.', 'const nombre = "Ada";\nconsole.log(`Hola, ${nombre}`); // Hola, Ada'),
+            programar('Paso 1: guardá tu nombre en una constante `nombre` con el valor `"Ada"` y mostralo.', 'const nombre = \n', 'const nombre = "Ada";\nconsole.log(nombre);', 'Ada'),
+            programar('Paso 2: agregá `edad` con 36 y mostrá `Ada tiene 36 años` con una plantilla.', 'const nombre = "Ada";\nconst edad = 36;\nconsole.log();\n', 'const nombre = "Ada";\nconst edad = 36;\nconsole.log(`${nombre} tiene ${edad} años`);', 'Ada tiene 36 años', 'console.log(`${nombre} tiene ${edad} años`);'),
+            programar('Paso 3: calculá en qué año nació, restando la edad a 2026, y mostrá `Nació en 1990`.', 'const edad = 36;\n', 'const edad = 36;\nconst nacimiento = 2026 - edad;\nconsole.log(`Nació en ${nacimiento}`);', 'Nació en 1990'),
+            programar('Paso 4: mostrá la tarjeta completa, en tres líneas: un borde `-----`, `Ada (36)` y otro borde.', 'const nombre = "Ada";\nconst edad = 36;\n', 'const nombre = "Ada";\nconst edad = 36;\nconsole.log("-----");\nconsole.log(`${nombre} (${edad})`);\nconsole.log("-----");', '-----\nAda (36)\n-----'),
           ],
         },
       ],
@@ -55,10 +80,13 @@ export default {
         {
           titulo: 'Comparaciones',
           intro: 'Comparar devuelve `true` o `false`. Usá `===` para igual y `!==` para distinto.',
+          fuentes: [['MDN: Expresiones y operadores', `${MDN}/Guide/Expressions_and_operators`], ['MDN: Igualdad estricta', `${MDN}/Reference/Operators/Strict_equality`]],
           ejercicios: [
+            teoria('Preguntas de sí o no', 'Una comparación es una pregunta que el programa responde con `true` o `false`: `>` mayor, `<` menor, `>=` mayor o igual, `<=` menor o igual, `===` igual y `!==` distinto.\n\nExiste también `==`, pero convierte tipos por su cuenta (`"10" == 10` da `true`) y eso trae sorpresas. Usá siempre `===`.'),
             { tipo: 'elegir', enunciado: '¿Qué devuelve `5 > 3`?', opciones: ['true', 'false', '5', '3'], correcta: 0 },
             { tipo: 'elegir', enunciado: '¿Qué operador compara valor y tipo a la vez?', opciones: ['===', '=', '=>', '=<'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Mostrá si la edad es mayor o igual a 18.', codigo: 'const edad = 20;\nconsole.log(edad __ 18);', fichas: ['>=', '=', '=>', '+'], respuesta: ['>='] },
+            teoria('Textos también se comparan', 'Dos textos son iguales con `===` solo si son idénticos, mayúsculas incluidas: `"Hola" === "hola"` da `false`.', 'console.log("sol" === "sol"); // true\nconsole.log("Sol" === "sol"); // false'),
             { tipo: 'codigo', enunciado: 'Mostrá si 7 es distinto de 3 (debe imprimir `true`).', inicial: 'console.log(7  3);\n', solucion: 'console.log(7 !== 3);', salida: 'true', pista: 'El operador "distinto" es !==' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'console.log(10 === "10");', opciones: ['false', 'true', '10', 'Error'], correcta: 0, explicacion: 'Un número y un texto nunca son estrictamente iguales.' },
           ],
@@ -66,10 +94,13 @@ export default {
         {
           titulo: 'if y else',
           intro: '`if (condición) { ... }` ejecuta el bloque solo si la condición es verdadera. `else` cubre el otro caso.',
+          fuentes: [['MDN: if...else', `${MDN}/Reference/Statements/if...else`]],
           ejercicios: [
+            teoria('Tomar decisiones', 'El `if` ejecuta un bloque entre llaves solo si la condición es verdadera. El `else`, que es opcional, se ejecuta cuando no lo es. Con `else if` podés encadenar más casos.', 'const nota = 8;\nif (nota >= 9) {\n  console.log("Excelente");\n} else if (nota >= 6) {\n  console.log("Aprobado");\n} else {\n  console.log("A recuperar");\n}'),
             { tipo: 'ordenar', enunciado: 'Ordená el programa que dice si aprobaste.', lineas: ['const nota = 8;', 'if (nota >= 6) {', '  console.log("Aprobado");', '} else {', '  console.log("Desaprobado");', '}'] },
             { tipo: 'completar', enunciado: 'Completá la condición.', codigo: 'const n = 4;\n__ (n > 0) {\n  console.log("positivo");\n}', fichas: ['if', 'for', 'when', 'else'], respuesta: ['if'] },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'const x = 2;\nif (x > 5) {\n  console.log("grande");\n} else {\n  console.log("chico");\n}', opciones: ['chico', 'grande', 'nada', 'x'], correcta: 0 },
+            teoria('Solo entra en uno', 'En una cadena de `if` / `else if` / `else`, JavaScript prueba las condiciones en orden y entra en el primer bloque que da verdadero. Los demás se saltean, aunque también se cumplan.'),
             { tipo: 'codigo', enunciado: 'Si `temperatura` es mayor a 25 mostrá `Calor`; si no, `Fresco`.', inicial: 'const temperatura = 30;\n\n', solucion: 'const temperatura = 30;\nif (temperatura > 25) {\n  console.log("Calor");\n} else {\n  console.log("Fresco");\n}', salida: 'Calor' },
             { tipo: 'elegir', enunciado: '¿Qué bloque se ejecuta cuando la condición del `if` es falsa?', opciones: ['El del else', 'El del if', 'Los dos', 'Ninguno: da error'], correcta: 0 },
           ],
@@ -77,12 +108,27 @@ export default {
         {
           titulo: 'Lógica',
           intro: '`&&` es "y" (las dos cosas), `||` es "o" (alguna) y `!` da vuelta un booleano.',
+          fuentes: [['MDN: AND lógico (&&)', `${MDN}/Reference/Operators/Logical_AND`], ['MDN: OR lógico (||)', `${MDN}/Reference/Operators/Logical_OR`]],
           ejercicios: [
+            teoria('Combinar condiciones', '`a && b` es verdadero solo si las dos lo son. `a || b` es verdadero si al menos una lo es. `!a` da vuelta el valor: `!true` es `false`.', 'const tieneEntrada = true;\nconst esMayor = false;\nconsole.log(tieneEntrada && esMayor); // false\nconsole.log(tieneEntrada || esMayor); // true'),
             { tipo: 'elegir', enunciado: '¿Qué devuelve `true && false`?', opciones: ['false', 'true'], correcta: 0 },
             { tipo: 'elegir', enunciado: '¿Qué devuelve `true || false`?', opciones: ['true', 'false'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Puede entrar solo si tiene entrada y además es mayor.', codigo: 'const tieneEntrada = true;\nconst esMayor = true;\nconsole.log(tieneEntrada __ esMayor);', fichas: ['&&', '||', '!', '+'], respuesta: ['&&'] },
             { tipo: 'codigo', enunciado: 'Mostrá lo contrario de `llueve` usando `!` (debe imprimir `false`).', inicial: 'const llueve = true;\nconsole.log(llueve);\n', solucion: 'const llueve = true;\nconsole.log(!llueve);', salida: 'false' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'console.log(!(3 > 1));', opciones: ['false', 'true', '3', 'Error'], correcta: 0 },
+          ],
+        },
+        {
+          titulo: 'Proyecto: ¿puedo entrar al recital?',
+          proyecto: true,
+          intro: 'Vas a escribir el control de la puerta de un recital: edad, entrada y lista de invitados.',
+          fuentes: [['MDN: if...else', `${MDN}/Reference/Statements/if...else`], ['MDN: NOT lógico (!), en inglés', 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_NOT']],
+          ejercicios: [
+            teoria('El plan', 'Las reglas de la puerta: hay que tener 18 años o más y entrada. Quien está en la lista de invitados entra sin entrada. Vas a construirlo de a una regla, probando cada paso.'),
+            programar('Paso 1: si `edad` es 18 o más mostrá `Edad OK`; si no, `Menor`.', 'const edad = 20;\n', 'const edad = 20;\nif (edad >= 18) {\n  console.log("Edad OK");\n} else {\n  console.log("Menor");\n}', 'Edad OK'),
+            programar('Paso 2: mostrá `Pasa` solo si es mayor y además tiene entrada; si no, `No pasa`.', 'const edad = 20;\nconst tieneEntrada = false;\n', 'const edad = 20;\nconst tieneEntrada = false;\nif (edad >= 18 && tieneEntrada) {\n  console.log("Pasa");\n} else {\n  console.log("No pasa");\n}', 'No pasa'),
+            programar('Paso 3: los invitados entran aunque no tengan entrada. Con `invitado` en `true`, mostrá `Pasa`.', 'const edad = 20;\nconst tieneEntrada = false;\nconst invitado = true;\n', 'const edad = 20;\nconst tieneEntrada = false;\nconst invitado = true;\nif (edad >= 18 && (tieneEntrada || invitado)) {\n  console.log("Pasa");\n} else {\n  console.log("No pasa");\n}', 'Pasa', 'edad >= 18 && (tieneEntrada || invitado)'),
+            programar('Paso 4: explicá el motivo. Si es menor mostrá `Es menor`; si no, si no tiene entrada ni es invitado, `Falta la entrada`; si no, `Bienvenido`.', 'const edad = 25;\nconst tieneEntrada = false;\nconst invitado = false;\n', 'const edad = 25;\nconst tieneEntrada = false;\nconst invitado = false;\nif (edad < 18) {\n  console.log("Es menor");\n} else if (!tieneEntrada && !invitado) {\n  console.log("Falta la entrada");\n} else {\n  console.log("Bienvenido");\n}', 'Falta la entrada'),
           ],
         },
       ],
@@ -95,10 +141,13 @@ export default {
         {
           titulo: 'El bucle for',
           intro: '`for (inicio; condición; paso)` repite un bloque mientras la condición sea verdadera.',
+          fuentes: [['MDN: for', `${MDN}/Reference/Statements/for`], ['MDN: Bucles e iteración', `${MDN}/Guide/Loops_and_iteration`]],
           ejercicios: [
+            teoria('Repetir sin copiar', 'Un bucle repite un bloque de código. El `for` tiene tres partes entre paréntesis: dónde empieza el contador, la condición para seguir y cómo cambia el contador en cada vuelta.', 'for (let i = 1; i <= 3; i++) {\n  console.log("Vuelta " + i);\n}'),
             { tipo: 'ordenar', enunciado: 'Ordená el bucle que muestra 1, 2 y 3.', lineas: ['for (let i = 1; i <= 3; i++) {', '  console.log(i);', '}'] },
             { tipo: 'elegir', enunciado: '¿Cuántas veces muestra "hola"?', codigo: 'for (let i = 0; i < 3; i++) {\n  console.log("hola");\n}', opciones: ['3', '2', '4', 'Infinitas'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá el paso del bucle.', codigo: 'for (let i = 0; i < 5; __) {\n  console.log(i);\n}', fichas: ['i++', 'i--', 'i = 0', 'i < 5'], respuesta: ['i++'] },
+            teoria('Empezar en 0', 'Por costumbre los contadores arrancan en 0 y la condición usa `<`: `for (let i = 0; i < 3; i++)` da 3 vueltas (0, 1 y 2). Es la misma forma en que se numeran las posiciones de un array.'),
             { tipo: 'codigo', enunciado: 'Usá un `for` para mostrar los números del 1 al 5, uno por línea.', inicial: '// for (let i = ...; ...; ...) { ... }\n', solucion: 'for (let i = 1; i <= 5; i++) {\n  console.log(i);\n}', salida: '1\n2\n3\n4\n5' },
             { tipo: 'elegir', enunciado: '¿Qué significa `i++`?', opciones: ['Suma 1 a i', 'Resta 1 a i', 'Duplica i', 'Compara i con otro valor'], correcta: 0 },
           ],
@@ -106,7 +155,9 @@ export default {
         {
           titulo: 'El bucle while',
           intro: '`while (condición)` repite mientras la condición se cumpla. Acordate de cambiar algo adentro para que termine.',
+          fuentes: [['MDN: while', `${MDN}/Reference/Statements/while`]],
           ejercicios: [
+            teoria('Mientras se cumpla', 'El `while` solo tiene condición: repite mientras sea verdadera. Sirve cuando no sabés de antemano cuántas vueltas hacen falta.\n\nSi nada adentro del bucle cambia la condición, no termina nunca: es un bucle infinito.', 'let n = 3;\nwhile (n > 0) {\n  console.log(n);\n  n--; // sin esto, no termina\n}'),
             { tipo: 'elegir', enunciado: '¿Cuándo se detiene un `while`?', opciones: ['Cuando la condición es falsa', 'Después de 10 vueltas', 'Cuando la condición es verdadera', 'Nunca'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá el bucle.', codigo: 'let n = 3;\n__ (n > 0) {\n  console.log(n);\n  n--;\n}', fichas: ['while', 'if', 'repeat', 'loop'], respuesta: ['while'] },
             { tipo: 'codigo', enunciado: 'Con un `while`, mostrá una cuenta regresiva de 3 a 1.', inicial: 'let n = 3;\n', solucion: 'let n = 3;\nwhile (n > 0) {\n  console.log(n);\n  n--;\n}', salida: '3\n2\n1' },
@@ -117,12 +168,28 @@ export default {
         {
           titulo: 'Arrays',
           intro: 'Un array es una lista ordenada: `["a", "b"]`. El primer elemento está en la posición 0.',
+          fuentes: [['MDN: Array', `${MDN}/Reference/Global_Objects/Array`], ['MDN: for...of', `${MDN}/Reference/Statements/for...of`]],
           ejercicios: [
+            teoria('Listas de valores', 'Un array guarda varios valores en orden, entre corchetes. Cada uno tiene una posición que empieza en 0: `lista[0]` es el primero. `lista.length` dice cuántos hay y `lista.push(x)` agrega uno al final.', 'const frutas = ["pera", "uva"];\nfrutas.push("kiwi");\nconsole.log(frutas[0]);     // pera\nconsole.log(frutas.length); // 3'),
             { tipo: 'elegir', enunciado: '¿Cómo se crea un array?', opciones: ['[1, 2, 3]', '{1, 2, 3}', '(1, 2, 3)', '<1, 2, 3>'], correcta: 0 },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'const frutas = ["pera", "uva", "kiwi"];\nconsole.log(frutas[0]);', opciones: ['pera', 'uva', 'kiwi', 'undefined'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Agregá el 10 al final de la lista.', codigo: 'const notas = [7, 9];\nnotas.__(10);\nconsole.log(notas.length);', fichas: ['push', 'add', 'append', 'insert'], respuesta: ['push'] },
+            teoria('Recorrer una lista', '`for...of` recorre un array elemento por elemento, sin manejar posiciones: en cada vuelta la variable toma el valor siguiente.', 'for (const fruta of ["pera", "uva"]) {\n  console.log(fruta);\n}'),
             { tipo: 'codigo', enunciado: 'Mostrá cuántos elementos tiene el array `colores`.', inicial: 'const colores = ["rojo", "verde", "azul", "negro"];\nconsole.log(colores);\n', solucion: 'const colores = ["rojo", "verde", "azul", "negro"];\nconsole.log(colores.length);', salida: '4', pista: 'Todos los arrays tienen .length' },
             { tipo: 'codigo', enunciado: 'Recorré `nombres` con `for...of` y mostrá cada uno.', inicial: 'const nombres = ["Ana", "Luis", "Sol"];\n', solucion: 'const nombres = ["Ana", "Luis", "Sol"];\nfor (const n of nombres) {\n  console.log(n);\n}', salida: 'Ana\nLuis\nSol' },
+          ],
+        },
+        {
+          titulo: 'Proyecto: planilla de notas',
+          proyecto: true,
+          intro: 'Vas a procesar las notas de un curso: recorrerlas, sumarlas, promediarlas y contar aprobados.',
+          fuentes: [['MDN: Bucles e iteración', `${MDN}/Guide/Loops_and_iteration`], ['MDN: Array.length', `${MDN}/Reference/Global_Objects/Array/length`]],
+          ejercicios: [
+            teoria('Acumular', 'Para sumar todos los valores de una lista se usa un acumulador: una variable que arranca en 0 y en cada vuelta suma el elemento actual. El mismo truco sirve para contar: sumás 1 cuando se cumple algo.', 'let total = 0;\nfor (const n of [4, 6]) {\n  total = total + n;\n}\nconsole.log(total); // 10'),
+            programar('Paso 1: mostrá cada nota de `notas`, una por línea.', 'const notas = [7, 4, 9, 6];\n', 'const notas = [7, 4, 9, 6];\nfor (const n of notas) {\n  console.log(n);\n}', '7\n4\n9\n6'),
+            programar('Paso 2: sumá todas las notas con un acumulador y mostrá el total.', 'const notas = [7, 4, 9, 6];\nlet total = 0;\n', 'const notas = [7, 4, 9, 6];\nlet total = 0;\nfor (const n of notas) {\n  total = total + n;\n}\nconsole.log(total);', '26'),
+            programar('Paso 3: mostrá el promedio (total dividido la cantidad de notas).', 'const notas = [7, 4, 9, 6];\nlet total = 0;\nfor (const n of notas) {\n  total = total + n;\n}\n', 'const notas = [7, 4, 9, 6];\nlet total = 0;\nfor (const n of notas) {\n  total = total + n;\n}\nconsole.log(total / notas.length);', '6.5', 'console.log(total / notas.length);'),
+            programar('Paso 4: contá cuántas notas son 6 o más y mostrá `Aprobaron 3`.', 'const notas = [7, 4, 9, 6];\nlet aprobados = 0;\n', 'const notas = [7, 4, 9, 6];\nlet aprobados = 0;\nfor (const n of notas) {\n  if (n >= 6) {\n    aprobados++;\n  }\n}\nconsole.log(`Aprobaron ${aprobados}`);', 'Aprobaron 3'),
           ],
         },
       ],
@@ -135,10 +202,13 @@ export default {
         {
           titulo: 'Declarar y llamar',
           intro: 'Una función agrupa pasos bajo un nombre. Se ejecuta recién cuando la llamás con `()`.',
+          fuentes: [['MDN: Funciones', `${MDN}/Guide/Functions`]],
           ejercicios: [
+            teoria('Pasos con nombre', 'Una función es un bloque de código con nombre que podés ejecutar las veces que quieras. Declararla solo la define; para que corra hay que llamarla, escribiendo su nombre con paréntesis.', 'function saludar() {\n  console.log("Hola");\n}\nsaludar(); // Hola\nsaludar(); // Hola'),
             { tipo: 'elegir', enunciado: '¿Qué pasa si declarás una función y nunca la llamás?', opciones: ['No se ejecuta', 'Se ejecuta al cargar la página', 'Da un error', 'Se ejecuta dos veces'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Declará la función.', codigo: '__ saludar() {\n  console.log("Hola");\n}\nsaludar();', fichas: ['function', 'def', 'func', 'fn'], respuesta: ['function'] },
             { tipo: 'ordenar', enunciado: 'Ordená: declarar la función y después llamarla.', lineas: ['function saludar() {', '  console.log("Hola");', '}', 'saludar();'] },
+            teoria('Por qué usarlas', 'Las funciones evitan copiar y pegar: si algo se repite, lo escribís una vez y lo llamás. Además, un buen nombre (`calcularTotal`, `mostrarMenu`) explica qué hace ese pedazo de código sin tener que leerlo.'),
             { tipo: 'codigo', enunciado: 'Creá una función `aplaudir` que muestre `👏` y llamala dos veces.', inicial: 'function aplaudir() {\n  \n}\n', solucion: 'function aplaudir() {\n  console.log("👏");\n}\naplaudir();\naplaudir();', salida: '👏\n👏' },
             { tipo: 'elegir', enunciado: '¿Qué indican los paréntesis en `saludar()`?', opciones: ['Que se llama a la función', 'Un comentario', 'Una variable', 'Un array vacío'], correcta: 0 },
           ],
@@ -146,9 +216,12 @@ export default {
         {
           titulo: 'Parámetros y return',
           intro: 'Los parámetros son datos de entrada. `return` devuelve un resultado a quien llamó la función.',
+          fuentes: [['MDN: return', `${MDN}/Reference/Statements/return`], ['MDN: Funciones', `${MDN}/Guide/Functions`]],
           ejercicios: [
+            teoria('Entradas y salida', 'Los parámetros son variables que la función recibe entre paréntesis. `return` termina la función y entrega un valor, que podés guardar o mostrar donde la llamaste.', 'function sumar(a, b) {\n  return a + b;\n}\nconst total = sumar(2, 3);\nconsole.log(total); // 5'),
             { tipo: 'completar', enunciado: 'Hacé que la función devuelva el doble.', codigo: 'function doble(n) {\n  __ n * 2;\n}\nconsole.log(doble(4));', fichas: ['return', 'print', 'console.log', 'give'], respuesta: ['return'] },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'function sumar(a, b) {\n  return a + b;\n}\nconsole.log(sumar(2, 3));', opciones: ['5', '23', 'a + b', 'undefined'], correcta: 0 },
+            teoria('Mostrar no es devolver', '`console.log` dentro de una función solo escribe en la consola: quien la llamó no recibe nada. Si querés usar el resultado después, tiene que salir con `return`.'),
             { tipo: 'codigo', enunciado: 'Escribí `cuadrado(n)` que devuelva n por n, y mostrá `cuadrado(6)`.', inicial: 'function cuadrado(n) {\n  \n}\nconsole.log(cuadrado(6));\n', solucion: 'function cuadrado(n) {\n  return n * n;\n}\nconsole.log(cuadrado(6));', salida: '36' },
             { tipo: 'elegir', enunciado: '¿Qué devuelve una función que no tiene `return`?', opciones: ['undefined', '0', 'null', 'Un error'], correcta: 0 },
             { tipo: 'ordenar', enunciado: 'Ordená la función que saluda por nombre.', lineas: ['function saludo(nombre) {', '  return "Hola " + nombre;', '}', 'console.log(saludo("Ada"));'] },
@@ -157,12 +230,28 @@ export default {
         {
           titulo: 'Flechas y arrays',
           intro: 'Las funciones flecha (`(x) => x + 1`) son cortas y se usan mucho con `map`, `filter` y `reduce`.',
+          fuentes: [['MDN: Funciones flecha', `${MDN}/Reference/Functions/Arrow_functions`], ['MDN: Array.map()', `${MDN}/Reference/Global_Objects/Array/map`], ['MDN: Array.filter()', `${MDN}/Reference/Global_Objects/Array/filter`]],
           ejercicios: [
+            teoria('Funciones cortas', 'Una función flecha se escribe `(parámetros) => resultado`. Si el cuerpo es una sola expresión, se devuelve sola, sin `return`.\n\nLos arrays tienen métodos que reciben funciones: `map` transforma cada elemento, `filter` se queda con los que cumplen algo y `reduce` los combina en un solo valor.', 'const dobles = [1, 2, 3].map((n) => n * 2);\nconsole.log(dobles); // [2,4,6]'),
             { tipo: 'elegir', enunciado: '¿Cuál es una función flecha válida?', opciones: ['const f = (x) => x + 1;', 'const f = x -> x + 1;', 'function => f(x)', 'const f = [x] => x + 1;'], correcta: 0 },
             { tipo: 'completar', enunciado: 'Completá la función flecha.', codigo: 'const triple = (n) __ n * 3;\nconsole.log(triple(3));', fichas: ['=>', '->', '==', '>='], respuesta: ['=>'] },
             { tipo: 'codigo', enunciado: 'Usá `map` para obtener el doble de cada número y mostrá el array.', inicial: 'const numeros = [1, 2, 3];\nconst dobles = numeros;\nconsole.log(dobles);\n', solucion: 'const numeros = [1, 2, 3];\nconst dobles = numeros.map((n) => n * 2);\nconsole.log(dobles);', salida: '[2,4,6]' },
             { tipo: 'elegir', enunciado: '¿Qué muestra este código?', codigo: 'const pares = [1, 2, 3, 4].filter((n) => n % 2 === 0);\nconsole.log(pares);', opciones: ['[2,4]', '[1,3]', '[1,2,3,4]', '2'], correcta: 0 },
             { tipo: 'codigo', enunciado: 'Sumá todos los precios con `reduce` y mostrá el total.', inicial: 'const precios = [100, 250, 50];\nconst total = 0;\nconsole.log(total);\n', solucion: 'const precios = [100, 250, 50];\nconst total = precios.reduce((acc, p) => acc + p, 0);\nconsole.log(total);', salida: '400', pista: 'precios.reduce((acc, p) => acc + p, 0)' },
+          ],
+        },
+        {
+          titulo: 'Proyecto: carrito de compras',
+          proyecto: true,
+          intro: 'Vas a programar las cuentas de un carrito: subtotal, descuento y envío, cada cosa en su función.',
+          fuentes: [['MDN: Array.reduce()', `${MDN}/Reference/Global_Objects/Array/reduce`], ['MDN: Objetos', `${MDN}/Guide/Working_with_objects`]],
+          ejercicios: [
+            teoria('Objetos', 'Un objeto agrupa datos con nombre entre llaves: `{ nombre: "Yerba", precio: 3000 }`. Se leen con punto: `producto.precio`. Un carrito es un array de objetos.', 'const producto = { nombre: "Yerba", precio: 3000 };\nconsole.log(producto.precio); // 3000'),
+            teoria('Una función por tarea', 'En vez de un bloque largo, el programa va a tener funciones chicas: una calcula el subtotal, otra el descuento, otra el envío. Cada una se prueba sola y después se combinan.'),
+            programar('Paso 1: escribí `subtotal(carrito)` que sume los precios con `reduce`, y mostrá el resultado.', 'const carrito = [\n  { nombre: "Yerba", precio: 3000 },\n  { nombre: "Galletitas", precio: 1500 },\n  { nombre: "Café", precio: 5500 },\n];\nfunction subtotal(items) {\n  \n}\nconsole.log(subtotal(carrito));\n', 'const carrito = [\n  { nombre: "Yerba", precio: 3000 },\n  { nombre: "Galletitas", precio: 1500 },\n  { nombre: "Café", precio: 5500 },\n];\nfunction subtotal(items) {\n  return items.reduce((acc, p) => acc + p.precio, 0);\n}\nconsole.log(subtotal(carrito));', '10000', 'return items.reduce((acc, p) => acc + p.precio, 0);'),
+            programar('Paso 2: `descuento(monto)` devuelve el 10 % del monto si supera 8000; si no, 0. Mostrá `descuento(10000)`.', 'function descuento(monto) {\n  \n}\nconsole.log(descuento(10000));\n', 'function descuento(monto) {\n  if (monto > 8000) {\n    return monto * 0.1;\n  }\n  return 0;\n}\nconsole.log(descuento(10000));', '1000'),
+            programar('Paso 3: `envio(monto)` cuesta 2000, gratis desde 9000. Mostrá `envio(5000)` y después `envio(9000)`.', 'function envio(monto) {\n  \n}\n', 'function envio(monto) {\n  return monto >= 9000 ? 0 : 2000;\n}\nconsole.log(envio(5000));\nconsole.log(envio(9000));', '2000\n0', 'Podés usar if, o el operador ternario: condición ? siValor : noValor'),
+            programar('Paso 4: juntá todo. Mostrá `Total: 9000` (subtotal menos descuento más envío, calculado sobre el subtotal).', 'const carrito = [{ precio: 3000 }, { precio: 1500 }, { precio: 5500 }];\nconst subtotal = (items) => items.reduce((acc, p) => acc + p.precio, 0);\nconst descuento = (m) => (m > 8000 ? m * 0.1 : 0);\nconst envio = (m) => (m >= 9000 ? 0 : 2000);\n', 'const carrito = [{ precio: 3000 }, { precio: 1500 }, { precio: 5500 }];\nconst subtotal = (items) => items.reduce((acc, p) => acc + p.precio, 0);\nconst descuento = (m) => (m > 8000 ? m * 0.1 : 0);\nconst envio = (m) => (m >= 9000 ? 0 : 2000);\nconst s = subtotal(carrito);\nconsole.log(`Total: ${s - descuento(s) + envio(s)}`);', 'Total: 9000'),
           ],
         },
       ],

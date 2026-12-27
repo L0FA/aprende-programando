@@ -17,7 +17,7 @@ export default function CaminoPage({ params }) {
   // Al cliente solo le llega la estructura del camino, sin los ejercicios
   const lenguaje = {
     id: l.id, nombre: l.nombre, corto: l.corto, color: l.color, descripcion: l.descripcion, ejecuta: l.ejecuta,
-    unidades: l.unidades.map((u) => ({ id: u.id, numero: u.numero, titulo: u.titulo, descripcion: u.descripcion, lecciones: u.lecciones.map(({ id, titulo }) => ({ id, titulo })) })),
+    unidades: l.unidades.map((u) => ({ id: u.id, numero: u.numero, titulo: u.titulo, descripcion: u.descripcion, lecciones: u.lecciones.map(({ id, titulo, proyecto }) => ({ id, titulo, proyecto })) })),
   };
   return <Camino lenguaje={lenguaje} />;
 }
